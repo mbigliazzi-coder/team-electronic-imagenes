@@ -1,0 +1,76 @@
+{
+ "productos": [
+  {
+   "carpeta": "1-burbujero-mochila",
+   "listo": false,
+   "fotos": [
+    "01.jpg",
+    "02.jpg",
+    "03.jpg",
+    "04.jpg",
+    "05.jpg",
+    "06.jpg"
+   ]
+  },
+  {
+   "carpeta": "2-pistola-agua-electrica",
+   "listo": false,
+   "fotos": [
+    "01.jpg",
+    "02.jpg",
+    "03.jpg",
+    "04.jpg",
+    "05.jpg",
+    "06.jpg"
+   ]
+  },
+  {
+   "carpeta": "3-acuario-dinosaurios",
+   "listo": false,
+   "fotos": [
+    "01.jpg",
+    "02.jpg",
+    "03.jpg",
+    "04.jpg",
+    "05.jpg",
+    "06.jpg"
+   ]
+  },
+  {
+   "carpeta": "4-kit-squishies-gel",
+   "listo": false,
+   "fotos": [
+    "01.jpg",
+    "02.jpg",
+    "03.jpg",
+    "04.jpg",
+    "05.jpg",
+    "06.jpg"
+   ]
+  },
+  {
+   "carpeta": "5-magic-water-elf-30",
+   "listo": false,
+   "fotos": [
+    "01.jpg",
+    "02.jpg",
+    "03.jpg",
+    "04.jpg",
+    "05.jpg",
+    "06.jpg"
+   ]
+  },
+  {
+   "carpeta": "6-pistola-agua-tanque",
+   "listo": false,
+   "fotos": [
+    "01.jpg",
+    "02.jpg",
+    "03.jpg",
+    "04.jpg",
+    "05.jpg",
+    "06.jpg"
+   ]
+  }
+ ]
+}
