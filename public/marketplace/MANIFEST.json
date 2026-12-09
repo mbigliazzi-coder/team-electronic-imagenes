@@ -2,7 +2,7 @@
  "productos": [
   {
    "carpeta": "1-burbujero-mochila",
-   "listo": false,
+   "listo": true,
    "fotos": [
     "01.jpg",
     "02.jpg",
@@ -14,7 +14,7 @@
   },
   {
    "carpeta": "2-pistola-agua-electrica",
-   "listo": false,
+   "listo": true,
    "fotos": [
     "01.jpg",
     "02.jpg",
@@ -26,7 +26,7 @@
   },
   {
    "carpeta": "3-acuario-dinosaurios",
-   "listo": false,
+   "listo": true,
    "fotos": [
     "01.jpg",
     "02.jpg",
@@ -38,7 +38,7 @@
   },
   {
    "carpeta": "4-kit-squishies-gel",
-   "listo": false,
+   "listo": true,
    "fotos": [
     "01.jpg",
     "02.jpg",
@@ -50,7 +50,7 @@
   },
   {
    "carpeta": "5-magic-water-elf-30",
-   "listo": false,
+   "listo": true,
    "fotos": [
     "01.jpg",
     "02.jpg",
@@ -62,7 +62,7 @@
   },
   {
    "carpeta": "6-pistola-agua-tanque",
-   "listo": false,
+   "listo": true,
    "fotos": [
     "01.jpg",
     "02.jpg",
@@ -72,5 +72,13 @@
     "06.jpg"
    ]
   }
+ ],
+ "patron": [
+  "01 portada en estudio (Codex) con logo",
+  "02 foto real",
+  "03 foto real: otro modelo o detalle",
+  "04 detalles con íconos",
+  "05 en uso (Codex)",
+  "06 retiro en el local"
  ]
 }
