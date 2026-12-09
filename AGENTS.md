@@ -1,7 +1,7 @@
 # Team Electronic: imágenes con Codex
 
-Este repositorio sirve para que Codex genere imágenes para Team Electronic
-(tienda de tecnología y accesorios de celular). Los pedidos llegan como issues
+Este repositorio sirve para que Codex genere imágenes para Martin: principalmente
+Team Electronic (tienda de tecnología y accesorios de celular) y otras marcas suyas. Los pedidos llegan como issues
 o comentarios que mencionan a @codex.
 
 ## Cómo trabajar un pedido
@@ -17,6 +17,10 @@ o comentarios que mencionan a @codex.
 5. No toques otros archivos ni borres imágenes existentes.
 
 ## Reglas de marca
+
+El issue indica la marca o proyecto. Las reglas de abajo valen solo para Team Electronic;
+para otra marca, seguí las reglas que traiga el issue.
+
 
 - Violeta Team #4F378B como color principal; fondos claros y limpios.
 - Tipografía Montserrat o Nunito si la imagen lleva texto; poco texto, en español de Argentina.
