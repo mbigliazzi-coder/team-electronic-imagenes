@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>Fotos Team Electronic</title>
+<body style="font:16px system-ui;padding:24px">
+<p id="s">Cargando fotos…</p>
+<script>
+(async () => {
+  const s = document.getElementById('s');
+  const q = new URLSearchParams(location.search);
+  const carpeta = q.get('carpeta');
+  const n = parseInt(q.get('n') || '6', 10);
+  const destino = q.get('origen') || 'https://www.facebook.com';
+  if (!carpeta || !/^[0-9a-z-]+$/.test(carpeta)) { s.textContent = 'Falta ?carpeta='; return; }
+  const archivos = [];
+  for (let i = 1; i <= n; i++) {
+    const nombre = String(i).padStart(2, '0') + '.jpg';
+    const r = await fetch(carpeta + '/' + nombre, {cache: 'no-store'});
+    if (!r.ok) { s.textContent = 'No encontré ' + carpeta + '/' + nombre; return; }
+    archivos.push({nombre: carpeta + '-' + nombre, blob: await r.blob()});
+  }
+  const enviar = () => {
+    if (!window.opener) { s.textContent = 'Sin ventana de origen: abrí esta página desde la pestaña de Facebook.'; return; }
+    window.opener.postMessage({tipo: 'fotos-te', carpeta, archivos}, destino);
+    s.textContent = 'Enviadas ' + archivos.length + ' fotos de ' + carpeta + '. Podés cerrar esta pestaña.';
+  };
+  window.addEventListener('message', e => { if (e.origin === destino && e.data === 'pedir-fotos-te') enviar(); });
+  enviar();
+})();
+</script>
+</body></html>
