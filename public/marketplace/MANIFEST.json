@@ -74,11 +74,11 @@
   }
  ],
  "patron": [
-  "01 portada en estudio (Codex) con logo",
-  "02 foto real",
+  "01 PORTADA: foto limpia del producto, sola, centrada y bien ubicada en el cuadrado. Sin título, sin precios, sin placas de texto (como mucho el logo chico). En los kits, una foto donde se vean todas las piezas del kit",
+  "02 placa de presentación con título (y precios si corresponde)",
   "03 foto real: otro modelo o detalle",
   "04 detalles con íconos",
-  "05 en uso (Codex)",
+  "05 en uso",
   "06 retiro en el local"
  ]
 }
