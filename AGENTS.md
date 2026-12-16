@@ -28,3 +28,12 @@ para otra marca, seguí las reglas que traiga el issue.
 - No inventar productos con marca o modelo reales: si el pedido trae una foto de
   producto, respetala tal cual.
 - Etiquetas de precio, si aparecen: "Precio efectivo" y "Precio de lista".
+
+## Fotos de Marketplace (Team Electronic)
+
+- La primera foto (01, la portada) es SIEMPRE una foto limpia y explícita del producto:
+  el producto solo, centrado y bien ubicado en el cuadrado, que llame la atención.
+  Sin título, sin precios y sin placas de texto; como mucho el logo chico de Team.
+  Si es un kit, que se vean todas las piezas del kit.
+- La placa con título, los precios, los íconos con detalles, el uso y el retiro en el
+  local van de la foto 02 en adelante.
