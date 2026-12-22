@@ -1,0 +1,201 @@
+[
+ {
+  "id": "glam_jarra750_jarro",
+  "archivo": "imagenes/2026-12-22-bipo-glam-jarra750-jarro.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/glam_jarra750_jarro_ref1.jpg",
+   "referencias/bipo/lote_mano/glam_jarra750_jarro_ref2.jpg"
+  ],
+  "escena": "Mano sirve leche desde la jarra 750 rosa Glam al jarro rosa Glam, mesa de madera clara, desayuno simple."
+ },
+ {
+  "id": "glam_bowl25_ensalada",
+  "archivo": "imagenes/2026-12-22-bipo-glam-bowl25-ensalada.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/glam_bowl25_ensalada_ref1.jpg",
+   "referencias/bipo/lote_mano/glam_bowl25_ensalada_ref2.jpg"
+  ],
+  "escena": "Manos mezclan hojas verdes con la cuchara de servir Glam en el bowl 2,5 L Glam (color pastel de la foto)."
+ },
+ {
+  "id": "glam_bowl25_batidor",
+  "archivo": "imagenes/2026-12-22-bipo-glam-bowl25-batidor.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/glam_bowl25_batidor_ref1.jpg"
+  ],
+  "escena": "Una mano bate con un batidor de alambre genérico (sin marca) dentro del bowl 2,5 L Glam. Fondo liso claro, toma simple."
+ },
+ {
+  "id": "glam_mate",
+  "archivo": "imagenes/2026-12-22-bipo-glam-mate.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/glam_mate_ref1.jpg",
+   "referencias/bipo/lote_mano/glam_mate_ref2.jpg"
+  ],
+  "escena": "Mano sostiene el mate Glam con yerba y bombilla; al lado el despolvillador Glam. Sin café ni té en la escena."
+ },
+ {
+  "id": "glam_rect_heladera",
+  "archivo": "imagenes/2026-12-22-bipo-glam-rect-heladera.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/glam_rect_heladera_ref1.jpg"
+  ],
+  "escena": "Mano saca de una heladera ordenada el contenedor rectangular Glam con frutillas cortadas."
+ },
+ {
+  "id": "glam_jarra_mezcladora",
+  "archivo": "imagenes/2026-12-22-bipo-glam-jarra-mezcladora.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/glam_jarra_mezcladora_ref1.jpg"
+  ],
+  "escena": "Mano gira la perilla de la jarra medidora mezcladora Glam con mezcla de panqueques adentro."
+ },
+ {
+  "id": "jp_trago_largo_limonada",
+  "archivo": "imagenes/2026-12-22-bipo-jp-trago-largo-limonada.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/jp_trago_largo_limonada_ref1.jpg"
+  ],
+  "escena": "Mano sostiene el vaso trago largo Joven Premium (color traslúcido de la foto) con limonada y hielo, gotas de condensación."
+ },
+ {
+  "id": "jp_plato_postre_frutillas",
+  "archivo": "imagenes/2026-12-22-bipo-jp-plato-postre-frutillas.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/jp_plato_postre_frutillas_ref1.jpg"
+  ],
+  "escena": "Mano apoya el plato postre Joven Premium traslúcido con frutillas sobre una mesa clara."
+ },
+ {
+  "id": "jp_vaso300_hielo",
+  "archivo": "imagenes/2026-12-22-bipo-jp-vaso300-hielo.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/jp_vaso300_hielo_ref1.jpg"
+  ],
+  "escena": "Mano deja caer cubitos de hielo en el vaso 300 cc Joven Premium; luz natural que atraviesa el color."
+ },
+ {
+  "id": "jp_bowl25_ensalada",
+  "archivo": "imagenes/2026-12-22-bipo-jp-bowl25-ensalada.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/jp_bowl25_ensalada_ref1.jpg"
+  ],
+  "escena": "Bowl 2,5 L Joven Premium transparente con ensalada de colores en el centro de una mesa de verano; una mano toma una hoja."
+ },
+ {
+  "id": "aura_jarro_borravino",
+  "archivo": "imagenes/2026-12-22-bipo-aura-jarro-borravino.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/aura_jarro_borravino_ref1.jpg"
+  ],
+  "escena": "Mano toma el jarro Aura (color de la foto) con café con leche humeante. SIN mate en la escena."
+ },
+ {
+  "id": "aura_cucharon_sopa",
+  "archivo": "imagenes/2026-12-22-bipo-aura-cucharon-sopa.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/aura_cucharon_sopa_ref1.jpg",
+   "referencias/bipo/lote_mano/aura_cucharon_sopa_ref2.jpg"
+  ],
+  "escena": "Mano sirve sopa con el cucharón Aura en el plato hondo Aura del mismo color."
+ },
+ {
+  "id": "aura_tarros_mesada",
+  "archivo": "imagenes/2026-12-22-bipo-aura-tarros-mesada.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/aura_tarros_mesada_ref1.jpg",
+   "referencias/bipo/lote_mano/aura_tarros_mesada_ref2.jpg"
+  ],
+  "escena": "Mano abre un tarro cilíndrico Aura con arroz sobre una mesada clara; al lado el de 500 cc con lentejas."
+ },
+ {
+  "id": "aura_espumadera_sarten",
+  "archivo": "imagenes/2026-12-22-bipo-aura-espumadera-sarten.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/aura_espumadera_sarten_ref1.jpg"
+  ],
+  "escena": "Mano saca papas fritas de una sartén con la espumadera Aura (nylon con fibra de vidrio, mango del color de la foto)."
+ },
+ {
+  "id": "joven_mate_termo",
+  "archivo": "imagenes/2026-12-22-bipo-joven-mate-termo.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/joven_mate_termo_ref1.jpg"
+  ],
+  "escena": "Mano ceba el mate Joven con un termo genérico de acero sin marca, en escala real (termo 3-3,7 veces el alto del mate). Sin café ni té."
+ },
+ {
+  "id": "joven_vianda600",
+  "archivo": "imagenes/2026-12-22-bipo-joven-vianda600.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/joven_vianda600_ref1.jpg"
+  ],
+  "escena": "Mano cierra el contenedor rectangular 600 cc Joven con una vianda de arroz y pollo, sobre un escritorio de oficina."
+ },
+ {
+  "id": "joven_yerbero",
+  "archivo": "imagenes/2026-12-22-bipo-joven-yerbero.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/joven_yerbero_ref1.jpg"
+  ],
+  "escena": "Mano gira la perilla del yerbero azucarero Joven sobre una mesa con un mate Bipo Joven."
+ },
+ {
+  "id": "joven_cuenco_tapa",
+  "archivo": "imagenes/2026-12-22-bipo-joven-cuenco-tapa.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/joven_cuenco_tapa_ref1.jpg"
+  ],
+  "escena": "Mano pone la tapa al cuenco 400 cc Joven con frutas cortadas, en una mochila escolar abierta."
+ },
+ {
+  "id": "elab_pelador_zanahoria",
+  "archivo": "imagenes/2026-12-22-bipo-elab-pelador-zanahoria.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/elab_pelador_zanahoria_ref1.jpg"
+  ],
+  "escena": "Mano pela una zanahoria con el pelador multiuso Bipo; la cáscara fina cae en espiral."
+ },
+ {
+  "id": "elab_centrifugador",
+  "archivo": "imagenes/2026-12-22-bipo-elab-centrifugador.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/elab_centrifugador_ref1.jpg"
+  ],
+  "escena": "Mano gira la manija del centrifugador de vegetales Bipo con lechuga adentro, sobre una mesada."
+ },
+ {
+  "id": "elab_panquequero",
+  "archivo": "imagenes/2026-12-22-bipo-elab-panquequero.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/elab_panquequero_ref1.jpg"
+  ],
+  "escena": "Mano da vuelta un panqueque en una sartén antiadherente con el panquequero Bipo."
+ },
+ {
+  "id": "esp_tabla_bifas",
+  "archivo": "imagenes/2026-12-22-bipo-esp-tabla-bifas.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/esp_tabla_bifas_ref1.jpg"
+  ],
+  "escena": "Manos acomodan quesos y aceitunas sobre la tabla Bifas Esplendor; vista cenital."
+ },
+ {
+  "id": "esp_ensaladera_bicolor",
+  "archivo": "imagenes/2026-12-22-bipo-esp-ensaladera-bicolor.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/esp_ensaladera_bicolor_ref1.jpg",
+   "referencias/bipo/lote_mano/esp_ensaladera_bicolor_ref2.jpg"
+  ],
+  "escena": "Ensaladera bicolor 3 L con ensalada y dos cuencos 250 cc bicolor; una mano sirve."
+ },
+ {
+  "id": "verano_jarra_facetada",
+  "archivo": "imagenes/2026-12-22-bipo-verano-jarra-facetada.png",
+  "referencias": [
+   "referencias/bipo/lote_mano/verano_jarra_facetada_ref1.jpg",
+   "referencias/bipo/lote_mano/verano_jarra_facetada_ref2.jpg"
+  ],
+  "escena": "Mano sirve limonada con hielo desde la jarra facetada 2 L a un vaso facetado, al sol de la tarde."
+ }
+]
