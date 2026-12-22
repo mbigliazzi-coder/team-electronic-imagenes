@@ -152,9 +152,10 @@
   "id": "elab_pelador_zanahoria",
   "archivo": "imagenes/2026-12-22-bipo-elab-pelador-zanahoria.png",
   "referencias": [
-   "referencias/bipo/lote_mano/elab_pelador_zanahoria_ref1.jpg"
+   "referencias/bipo/lote_mano/elab_pelador_zanahoria_ref1.jpg",
+   "referencias/bipo/lote_mano/elab_pelador_zanahoria_ref2_frente_dorso_perfil.jpg"
   ],
-  "escena": "Mano pela una zanahoria con el pelador multiuso Bipo; la cáscara fina cae en espiral."
+  "escena": "Mano pela una zanahoria con el pelador multiuso Bipo; la cáscara fina cae en espiral. La foto ref2 (frente, dorso y perfil reales) manda: cuchilla de acero con dientes, punta triangular, ojal arriba y «bipo» en relieve en el dorso."
  },
  {
   "id": "elab_centrifugador",
