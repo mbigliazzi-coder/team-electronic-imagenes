@@ -1,6 +1,6 @@
 # Correcciones del lote «mano + producto» · 27/12/2026
 
-Rehacé SOLO estas 8 imágenes. Mismo estilo, misma escena y mismo nombre de archivo (pisá el PNG y actualizá su .md). Copiá el producto EXACTO de las referencias nuevas:
+Rehacé SOLO estas 9 imágenes. Mismo estilo, misma escena y mismo nombre de archivo (pisá el PNG y actualizá su .md). Copiá el producto EXACTO de las referencias nuevas:
 
 1. `imagenes/2026-12-22-bipo-aura-espumadera-sarten.png`: la cabeza de la espumadera es redonda y lisa, con agujeros CHICOS y redondos en una grilla circular apretada en el centro, y un borde liso sin agujeros alrededor. Hoy salen agujeros grandes en toda la cabeza. Referencia: `referencias/bipo/lote_mano/aura_espumadera_ref2_agujeros.jpg`.
 2. `imagenes/2026-12-22-bipo-joven-yerbero.png`: la tapa tiene DOS perillas planas ovaladas, como dos paletas acostadas, una para cada compartimento (yerba y azúcar). Mirá `joven_yerbero_ref2_frente_perillas.jpg` y `joven_yerbero_ref3_frente_perillas.jpg`; en el Joven blanco las perillas son del mismo color que la tapa. El cuerpo es esmerilado traslúcido, alto, con la división interna visible.
@@ -16,4 +16,6 @@ Rehacé SOLO estas 8 imágenes. Mismo estilo, misma escena y mismo nombre de arc
 
 8. `imagenes/2026-12-22-bipo-aura-cucharon-sopa.png`: el cucharón está casi bien (90 %); falta ajustar la PARTE CENTRAL, donde el mango se une con la cabeza. En el real (`aura_cucharon_sopa_ref1.jpg`) el mango baja angosto y recto hasta el borde de la cabeza, y la cabeza es un círculo honda y redonda, sin forma de gota. Hoy el mango se ensancha de a poco y la cabeza sale alargada. Dejá todo lo demás igual (plato, sopa, mano, luz).
 
-No toques las otras 16.
+9. `imagenes/2026-12-22-bipo-joven-mate-termo.png`: al mate Joven le falta la TRANSPARENCIA. El mate real es de plástico TRASLÚCIDO ESMERILADO (como en `joven_mate_termo_ref1.jpg`): a través de la pared se adivina la yerba verde adentro, con la luz pasando por el plástico. Hoy sale blanco opaco, como cerámica. Misma forma, mismo tamaño, mismo termo y misma escena.
+
+No toques las otras 15.
