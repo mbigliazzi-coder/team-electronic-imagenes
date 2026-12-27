@@ -1,0 +1,11 @@
+# verano_jarra_facetada
+
+- Tamaño: 1080x1350 px
+- Issue: no indicado en el encargo.
+- Herramienta: image_gen integrada.
+- Referencias: referencias/bipo/lote_mano/verano_jarra_facetada_ref1.jpg, referencias/bipo/lote_mano/verano_jarra_facetada_ref2.jpg
+
+## Prompt exacto
+
+Generá una sola foto publicitaria hiperrealista para Bipo, vertical 4:5, tamaño solicitado 1080x1350 píxeles. Las imágenes adjuntas son referencias exactas de los productos: copiá EXACTAMENTE forma, proporciones, color, textura y reflejos de cada pieza. No inventes modelos, asas, tapas ni colores. Escala real respecto de la mano: vaso 300 cc aproximadamente 10 cm de alto, jarra 750 cc aproximadamente 17 cm, bowl 2,5 L aproximadamente 24 cm de diámetro, mate aproximadamente 9 cm. Estética de fotografía profesional real, no render: escena simple poco ambientada, fondo liso o mesada clara, luz natural suave, poca profundidad de campo. Paleta cálida neutra crema, blanco y madera clara; el color lo pone el producto. Manos naturales anatómicamente correctas, uñas cortas sin esmalte llamativo, sin anillos de marca. Sin caras, sin texto ni logos agregados ni marcas reales de terceros. Accesorios genéricos. Fondo negro de una referencia es solo fondo de catálogo: reemplazarlo por escena clara. Una sola imagen, no collage. Escena: Mano sirve limonada con hielo desde la jarra facetada 2 L a un vaso facetado, al sol de la tarde. Referencia 1: jarra facetada 2 L de plástico transparente casi incoloro con leve tinte lavanda, alta y cónica invertida, base poligonal, facetas verticales largas con terminaciones curvas arriba, asa cerrada rectangular translúcida y tapa plana lavanda muy clara con pestaña rectangular horizontal central. Preservar EXACTO pico pequeño, asa, tapa y facetas; no reemplazar por jarra de vidrio acanalado. Referencia 2: elegir únicamente el vaso facetado ROSA transparente que está solo adelante a la izquierda, idéntica forma y color; no usar vasos apilados. Una mano sirve limonada y hielo de la jarra inclinada, con su tapa colocada, al vaso rosa sobre madera clara. Luz suave dorada de tarde atraviesa facetas, fondo crema simple. Mostrar jarra y vaso enteros, proporciones reales jarra 2 L mucho mayor que vaso, no miniatura. Sin textos ni logos agregados.
+
