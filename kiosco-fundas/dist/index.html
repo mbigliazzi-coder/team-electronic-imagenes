@@ -272,9 +272,9 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 /* ---------- Configuración comercial ---------- */
 const CFG = {
   wa: "5493462591003",
-  lista: 30000,            // precio de lista por funda (incluye la funda)
-  descEfectivo: 0.10,      // efectivo / transferencia
-  escalas: [[1, 0], [2, 1 / 6]], // promo Martin 28/12: 2 fundas por $50.000 (lista $25.000 c/u desde 2)
+  descEfectivo: 0.10,      // lista = efectivo / (1 - 10%)
+  // Martin 28/12: precios EN EFECTIVO por funda (incluye la funda): 1 = $30.000; promo 2 por $50.000 ($25.000 c/u, también desde 3)
+  escalas: [[1, 30000], [2, 25000]], // [desde cantidad, precio efectivo c/u]
   pxmm: 12,                // archivo de impresión: 12 px por mm (~305 DPI)
 };
 
@@ -706,9 +706,9 @@ const toBlob = (c, type = "image/png", q) => new Promise(r => c.toBlob(r, type, 
 
 /* ---------- Paso 3: cotizador ---------- */
 function unitPrice(q = S.qty) {
-  const esc = CFG.escalas.filter(e => q >= e[0]).pop()[1];
-  const lista = round100(CFG.lista * (1 - esc)); const ef = round100(lista * (1 - CFG.descEfectivo));
-  return { lista, ef, regular: ef * 2, esc };
+  const ef = CFG.escalas.filter(e => q >= e[0]).pop()[1];
+  const lista = round100(ef / (1 - CFG.descEfectivo));
+  return { lista, ef, regular: ef * 2, esc: ef < CFG.escalas[0][1] };
 }
 function renderQuote() {
   const m = model(); const u = unitPrice();
@@ -718,7 +718,7 @@ function renderQuote() {
   $("#pLista").textContent = money(u.lista * S.qty);
   $("#pEf").textContent = money(u.ef * S.qty);
   $("#pUnit").textContent = S.qty > 1 ? `${money(u.ef)} c/u en efectivo` + (u.esc ? " · Promo 2 fundas por $50.000" : "") : "";
-  const next = CFG.escalas.find(e => e[0] > S.qty); $("#pNext").textContent = next ? "🔥 Promo: llevando 2 fundas pagás $50.000 (precio de lista)." : "Promo aplicada: $25.000 c/u de lista.";
+  const next = CFG.escalas.find(e => e[0] > S.qty); $("#pNext").textContent = next ? "🔥 Promo: llevando 2 fundas pagás $50.000 en efectivo." : "Promo aplicada: $25.000 c/u en efectivo.";
   $$("#envio input").forEach(i => i.checked = i.value === S.envio);
   $("#fName").value = S.name; $("#fPhone").value = S.phone; $("#fNote").value = S.note; $("#fMejora").checked = S.mejora;
   const pc = $("#qThumb"); const pv = previewFile(); pc.width = pv.width; pc.height = pv.height; pc.getContext("2d").drawImage(pv, 0, 0);
