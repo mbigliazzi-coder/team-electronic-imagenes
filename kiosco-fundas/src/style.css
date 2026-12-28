@@ -150,3 +150,39 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 .show-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.show-duo figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px}.show-duo figcaption{padding:8px 4px 4px;font-size:13px;color:#5b4b6b;line-height:1.35}.show-duo figcaption b{display:block;color:#22112D;font:800 15px Montserrat;margin-bottom:2px}
 @media (min-width:860px){.show-ba{grid-template-columns:1.2fr 1fr;padding:16px}.show-ba h2{font-size:28px}.show-promo{grid-template-columns:320px 1fr;padding:18px}.show-promo b{font-size:36px}}
 @media (max-width:640px){.show-duo{grid-template-columns:1fr}.show-promo b{font-size:20px}}
+
+/* ---- Portada v3: jerarquía ---- */
+.lp .eyebrow{margin:0 0 6px;font:800 12px Montserrat;letter-spacing:.12em;text-transform:uppercase;color:var(--o)}
+.lp .eyebrow.light{color:#ffd9b0}
+.lp h2{font:900 24px/1.12 Montserrat;color:var(--vd);margin:0 0 10px;letter-spacing:-.01em}
+.lp .lead{margin:0 0 16px;font-size:16px;line-height:1.45;color:#e7def5}.lp .lead.dark{color:#6b5f80;font-size:15px}
+.lp-hero{background:linear-gradient(160deg,#2a1546,#4F378B 60%,#6a46a8);border-radius:26px;overflow:hidden;color:#fff;margin-bottom:14px}
+.lp-hero-img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.lp-hero-txt{padding:20px 20px 22px}
+.lp-hero h1{font:900 34px/1.02 Montserrat;margin:0 0 10px;letter-spacing:-.02em}.lp-hero h1 em{font-style:normal;color:#ffc48a}
+.lp-price{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 16px;background:#ffffff14;border:1px solid #ffffff26;border-radius:18px;margin-bottom:10px}
+.lp-ef{display:grid;line-height:1.05}.lp-ef small{font:700 12px Nunito;color:#cfc3e6}.lp-ef b{font:900 34px Montserrat;color:#fff}.lp-ef span{font:600 12px Nunito;color:#cfc3e6;margin-top:2px}
+.lp-other{display:grid;gap:2px;text-align:right;font-size:13px;color:#cfc3e6}.lp-other b{color:#fff}.lp-other s{opacity:.8}
+.lp-promo{display:inline-block;margin:0 0 16px;background:var(--o);color:var(--vd);font:800 14px Montserrat;padding:6px 14px;border-radius:99px}
+.lp-cta{box-shadow:0 10px 26px rgba(245,159,73,.35)}
+.trust{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.trust li{display:grid;justify-items:center;gap:2px;text-align:center;font:800 11px/1.2 Nunito;color:#5b4b6b;padding:8px 2px}.trust i{font-style:normal;font-size:20px}
+.lp-sec{margin:34px 0}
+.lp-uv{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px}.lp-uv img{width:100%;border-radius:16px;display:block;aspect-ratio:16/10;object-fit:cover}
+.feats{list-style:none;margin:0;padding:4px;display:grid;gap:14px}.feats li{display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center}.feats i{grid-row:span 2;font-style:normal;font-size:20px;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#f1ebf9}.feats b{font:800 16px Montserrat;color:var(--vd)}.feats span{font-size:14px;color:#6b5f80;line-height:1.35}
+.lp-wide{display:block;width:100%;border-radius:22px;margin:4px 0 12px}
+.lp-promo-card{display:grid;grid-template-columns:44% 1fr;gap:16px;align-items:center;background:linear-gradient(135deg,#4F378B,#7a4fb8);color:#fff;border-radius:24px;padding:12px;margin:34px 0}.lp-promo-card img{width:100%;border-radius:16px;display:block}.lp-promo-card div{display:grid;gap:8px}.lp-promo-card b{font:900 26px/1.02 Montserrat}.lp-promo-card span{font-size:14px;color:#e7def5;line-height:1.35}.lp-promo-card .btn{justify-self:start}
+.lp .how{margin:34px 0}.lp .how h2{margin-bottom:14px}.lp .how li b{font:800 16px Montserrat}.lp .how li span{font-size:14px;color:#6b5f80}
+.lp-gift{display:grid;gap:14px;align-items:center}.lp-gift img{width:100%;border-radius:22px;display:block}.lp-gift .btn{justify-self:start}
+.lp .nomodel{font-size:14px;margin-top:12px}
+@media (min-width:860px){
+ .lp-hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center}.lp-hero-img{height:100%;aspect-ratio:auto;min-height:440px;order:2}.lp-hero-txt{padding:40px 44px}.lp-hero h1{font-size:52px}
+ .lp-hero .lp-cta{width:auto;padding:14px 30px}
+ .trust{max-width:720px;margin:0 auto 8px}.trust li{font-size:13px}
+ .lp h2{font-size:32px}
+ .lp-uv{grid-template-columns:1.1fr 1fr;padding:18px;align-items:center}
+ .lp-wide{max-width:900px}
+ .lp-promo-card{grid-template-columns:300px 1fr;padding:18px 28px 18px 18px}.lp-promo-card b{font-size:40px}
+ .lp-gift{grid-template-columns:1.2fr 1fr}
+}
+.toast:not(.on){opacity:0}.models .more{grid-column:1/-1;border:1.5px dashed var(--v);background:#fff;color:var(--v);border-radius:14px;padding:12px;font:800 14px Montserrat}
+@media (min-width:860px){.lp-wide{max-width:640px}.lp .how img{max-height:210px;object-fit:contain}.lp-promo-card img{max-height:340px;object-fit:cover}.lp-gift img{max-height:380px;object-fit:cover}.lp-hero-img{min-height:400px}}

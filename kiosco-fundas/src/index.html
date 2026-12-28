@@ -30,31 +30,71 @@
 
 <main>
 <!-- Paso 1 -->
-<section class="pane" data-step="1">
-  <div class="hero"><img class="hero-img" src="/fundas/img/hero.webp" alt="" onerror="this.remove()">
-    <h1>Tu foto favorita, <em>en tu funda</em></h1>
-    <p>Diseñala desde tu celu con tus fotos, tu nombre o un diseño con IA, y mirá cómo queda antes de pedirla.</p>
-    <div class="hero-prices"><span>Precio regular <s id="hReg"></s></span><span>Precio de lista <b id="hLista"></b></span><strong>Precio efectivo <b id="hEf"></b></strong></div>
-    <p class="hero-promo">🔥 Promo: 2 fundas por <b id="hPromo"></b> en efectivo, con diseños distintos</p>
-    <ul class="perks"><li>Funda incluida</li><li>Transparente o de color</li><li>Impresión UV con brillo</li><li>Atención humana</li></ul>
+<section class="pane lp" data-step="1">
+  <div class="lp-hero">
+    <img class="lp-hero-img" src="/fundas/img/hero.webp" alt="Tres fundas personalizadas: collage de fotos, nombre y mascota" onerror="this.remove()">
+    <div class="lp-hero-txt">
+      <p class="eyebrow">Impresión UV premium</p>
+      <h1>Tu foto favorita,<br><em>en tu funda</em></h1>
+      <p class="lead">Diseñala en minutos desde tu celu y mirá cómo queda antes de pedirla.</p>
+      <div class="lp-price">
+        <div class="lp-ef"><small>Precio efectivo</small><b id="hEf"></b><span>funda incluida</span></div>
+        <div class="lp-other"><span>Lista <b id="hLista"></b></span><span>Regular <s id="hReg"></s></span></div>
+      </div>
+      <p class="lp-promo">🔥 2 fundas por <b id="hPromo"></b></p>
+      <a href="#elegir" class="btn big lp-cta">Diseñar mi funda →</a>
+    </div>
   </div>
-  <h2>¿Qué celular tenés?</h2>
-  <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: Samsung A15, 16 Pro, G24)" aria-label="Buscar modelo"></div>
-  <div id="brands" class="brands" role="tablist"></div>
-  <div id="models" class="models"></div>
-  <p class="nomodel">¿No está tu celular? <a id="noModel" target="_blank" rel="noopener">Consultanos por WhatsApp</a>, trabajamos con muchos más modelos.</p>
-  <section class="show" aria-label="Ejemplos">
-    <div class="show-ba"><img src="/fundas/img/antes-despues.webp" alt="Una foto de un gato convertida en funda con ilustración acuarela" loading="lazy"><div><h2>Tu foto, convertida en funda</h2><p>Subí una foto común y transformala en ilustración, acuarela o pop art con IA. O usala tal cual: la imprimimos full color con brillo UV.</p></div></div>
-    <div class="show-promo"><img src="/fundas/img/promo-dos.webp" alt="Dos fundas personalizadas distintas en una mano" loading="lazy"><div><b>🔥 2 fundas por $50.000</b><span>en efectivo · pueden ser diseños y celulares distintos</span><small>Una para vos y otra para regalar: te ahorrás $10.000.</small><a href="#q" class="btn">Elegí tu celular</a></div></div>
-    <div class="show-duo"><figure><img src="/fundas/img/macro-uv.webp" alt="Detalle de impresión UV con brillo en relieve" loading="lazy"><figcaption><b>Impresión UV premium</b>Colores vivos, blanco de base y brillo en relieve que se siente al tacto.</figcaption></figure><figure><img src="/fundas/img/regalo.webp" alt="Funda con collage de fotos familiares en caja de regalo" loading="lazy"><figcaption><b>El regalo más personal</b>Fotos de familia, pareja o amigas en una funda única.</figcaption></figure></div>
+  <ul class="trust"><li><i>📦</i>Funda incluida</li><li><i>✨</i>Brillo UV</li><li><i>👀</i>Ves el resultado</li><li><i>💬</i>Atención humana</li></ul>
+
+  <section id="elegir" class="lp-sec">
+    <p class="eyebrow">Paso 1</p>
+    <h2>¿Qué celular tenés?</h2>
+    <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: Samsung A15, 16 Pro)" aria-label="Buscar modelo"></div>
+    <div id="brands" class="brands" role="tablist"></div>
+    <div id="models" class="models"></div>
+    <p class="nomodel">¿No está tu celular? <a id="noModel" target="_blank" rel="noopener">Consultanos por WhatsApp</a></p>
   </section>
-  <section class="how" aria-label="Cómo funciona">
-    <h2>Así de fácil</h2>
+
+  <section class="lp-sec lp-pain">
+    <p class="eyebrow">¿Por qué una funda Team?</p>
+    <h2>Basta de fundas iguales a las de todos</h2>
+    <p class="lead dark">Las fundas genéricas se repiten y las impresas comunes se despintan con el uso. La tuya es única y está hecha para durar.</p>
+    <div class="lp-uv"><img src="/fundas/img/macro-uv.webp" alt="Detalle de impresión UV con brillo en relieve" loading="lazy">
+      <ul class="feats">
+        <li><i>🎨</i><b>Colores que duran</b><span>Tinta UV curada al instante, resiste el uso diario.</span></li>
+        <li><i>✨</i><b>Brillo en relieve</b><span>Barniz que se siente al tacto, donde vos elijas.</span></li>
+        <li><i>⚪</i><b>Blanco de base</b><span>En fundas transparentes los colores no se lavan.</span></li>
+        <li><i>👀</i><b>Lo ves antes</b><span>Lo que aprobás es exactamente lo que imprimimos.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <p class="eyebrow">Con IA, si querés</p>
+    <h2>Tu foto, convertida en arte</h2>
+    <img class="lp-wide" src="/fundas/img/antes-despues.webp" alt="Una foto de un gato convertida en funda con ilustración acuarela" loading="lazy">
+    <p class="lead dark">Usala tal cual o pasala a acuarela, ilustración o pop art.</p>
+  </section>
+
+  <section class="lp-promo-card">
+    <img src="/fundas/img/promo-dos.webp" alt="Dos fundas personalizadas distintas en una mano" loading="lazy">
+    <div><p class="eyebrow light">Promo</p><b>2 fundas<br>por $50.000</b><span>Diseños y celulares distintos. Una para vos y otra para regalar.</span><a href="#elegir" class="btn">Empezar</a></div>
+  </section>
+
+  <section class="lp-sec how" aria-label="Cómo funciona">
+    <p class="eyebrow">Así de fácil</p>
+    <h2>Tu funda en 3 pasos</h2>
     <ol>
-      <li><img src="/fundas/img/paso1.webp" alt="" loading="lazy" onerror="this.remove()"><b>1. Elegí tu celular</b><span>Más de 50 modelos de iPhone, Samsung, Motorola y Xiaomi.</span></li>
-      <li><img src="/fundas/img/paso2.webp" alt="" loading="lazy" onerror="this.remove()"><b>2. Diseñala a tu gusto</b><span>Fotos, textos, stickers, plantillas e IA. La ves tal cual va a quedar.</span></li>
-      <li><img src="/fundas/img/paso3.webp" alt="" loading="lazy" onerror="this.remove()"><b>3. La imprimimos en UV</b><span>Full color con blanco y brillo. Retirala en el local o te la enviamos.</span></li>
+      <li><img src="/fundas/img/paso1.webp" alt="" loading="lazy" onerror="this.remove()"><b>Elegí tu celular</b><span>iPhone, Samsung, Motorola y Xiaomi.</span></li>
+      <li><img src="/fundas/img/paso2.webp" alt="" loading="lazy" onerror="this.remove()"><b>Diseñala</b><span>Fotos, nombre, stickers o IA.</span></li>
+      <li><img src="/fundas/img/paso3.webp" alt="" loading="lazy" onerror="this.remove()"><b>La imprimimos</b><span>Retirala en el local o te la enviamos.</span></li>
     </ol>
+  </section>
+
+  <section class="lp-sec lp-gift">
+    <img src="/fundas/img/regalo.webp" alt="Funda con collage de fotos familiares en caja de regalo" loading="lazy">
+    <div><p class="eyebrow">Para regalar</p><h2>El regalo más personal</h2><p class="lead dark">Familia, pareja o amigas, en una funda única.</p><a href="#elegir" class="btn alt">Crear un regalo</a></div>
   </section>
 </section>
 

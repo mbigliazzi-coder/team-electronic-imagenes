@@ -178,8 +178,9 @@ function renderModels() {
   const brandName = id => (BRANDS.find(b => b[0] === id) || [0, ""])[1];
   const list = M.filter(m => { if (!q) return m.brand === S.brand; const txt = norm(`${m.brand} ${brandName(m.brand)} ${m.name}`).replace(/galaxy|moto /g, x => x + " ").replace(/\s+/g, ""); return toks.every(t => txt.includes(t.replace(/\s/g, ""))); });
   const grid = $("#models");
-  grid.innerHTML = list.length ? list.map(m => `<button class="model${S.model === m.id ? " sel" : ""}" data-m="${m.id}">${miniSVG(m)}<span>${m.name}</span></button>`).join("")
-    : `<p class="empty">No lo encontramos en la lista. Escribinos y te confirmamos si lo hacemos.</p>`;
+  let shown = q ? list : list.slice().reverse(); const more = !q && !renderModels.all && shown.length > 8; if (more) shown = shown.slice(0, 8);
+  grid.innerHTML = (list.length ? shown.map(m => `<button class="model${S.model === m.id ? " sel" : ""}" data-m="${m.id}">${miniSVG(m)}<span>${m.name}</span></button>`).join("")
+    : `<p class="empty">No lo encontramos en la lista. Escribinos y te confirmamos si lo hacemos.</p>`) + (more ? `<button class="more" data-all="1">Ver todos los modelos (${list.length}) ↓</button>` : "");
 }
 
 /* ---------- Paso 2: editor ---------- */
@@ -670,9 +671,9 @@ async function init() {
   $$("#aiIdeas button").forEach(b => b.onclick = () => { $("#aiPrompt").value = b.textContent; });
   if (S.qty < 1) S.qty = 1;
   // Paso 1
-  $("#brands").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; S.brand = b.dataset.b; $("#q").value = ""; renderBrands(); renderModels(); });
+  $("#brands").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; S.brand = b.dataset.b; $("#q").value = ""; renderModels.all = false; renderBrands(); renderModels(); });
   $("#q").addEventListener("input", renderModels);
-  $("#models").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; const prev = S.model; S.model = b.dataset.m; if (prev && prev !== S.model) S.layers.forEach(l => { const m = model(); l.x = Math.min(l.x, m.w); l.y = Math.min(l.y, m.h); }); track("ViewContent", { content_name: model().name }); $("#modelName").textContent = model().name; go(2); });
+  $("#models").addEventListener("click", e => { if (e.target.closest("[data-all]")) { renderModels.all = true; renderModels(); return; } const b = e.target.closest("[data-m]"); if (!b) return; const prev = S.model; S.model = b.dataset.m; if (prev && prev !== S.model) S.layers.forEach(l => { const m = model(); l.x = Math.min(l.x, m.w); l.y = Math.min(l.y, m.h); }); track("ViewContent", { content_name: model().name }); $("#modelName").textContent = model().name; go(2); });
   $("#noModel").href = `https://wa.me/${CFG.wa}?text=${encodeURIComponent("Hola Team! No encuentro mi celular en el kiosco de fundas. Tengo un ")}`;
   // Paso 2
   const c = cv();

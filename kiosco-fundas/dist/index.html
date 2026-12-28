@@ -165,6 +165,42 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 .show-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.show-duo figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px}.show-duo figcaption{padding:8px 4px 4px;font-size:13px;color:#5b4b6b;line-height:1.35}.show-duo figcaption b{display:block;color:#22112D;font:800 15px Montserrat;margin-bottom:2px}
 @media (min-width:860px){.show-ba{grid-template-columns:1.2fr 1fr;padding:16px}.show-ba h2{font-size:28px}.show-promo{grid-template-columns:320px 1fr;padding:18px}.show-promo b{font-size:36px}}
 @media (max-width:640px){.show-duo{grid-template-columns:1fr}.show-promo b{font-size:20px}}
+
+/* ---- Portada v3: jerarquía ---- */
+.lp .eyebrow{margin:0 0 6px;font:800 12px Montserrat;letter-spacing:.12em;text-transform:uppercase;color:var(--o)}
+.lp .eyebrow.light{color:#ffd9b0}
+.lp h2{font:900 24px/1.12 Montserrat;color:var(--vd);margin:0 0 10px;letter-spacing:-.01em}
+.lp .lead{margin:0 0 16px;font-size:16px;line-height:1.45;color:#e7def5}.lp .lead.dark{color:#6b5f80;font-size:15px}
+.lp-hero{background:linear-gradient(160deg,#2a1546,#4F378B 60%,#6a46a8);border-radius:26px;overflow:hidden;color:#fff;margin-bottom:14px}
+.lp-hero-img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.lp-hero-txt{padding:20px 20px 22px}
+.lp-hero h1{font:900 34px/1.02 Montserrat;margin:0 0 10px;letter-spacing:-.02em}.lp-hero h1 em{font-style:normal;color:#ffc48a}
+.lp-price{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 16px;background:#ffffff14;border:1px solid #ffffff26;border-radius:18px;margin-bottom:10px}
+.lp-ef{display:grid;line-height:1.05}.lp-ef small{font:700 12px Nunito;color:#cfc3e6}.lp-ef b{font:900 34px Montserrat;color:#fff}.lp-ef span{font:600 12px Nunito;color:#cfc3e6;margin-top:2px}
+.lp-other{display:grid;gap:2px;text-align:right;font-size:13px;color:#cfc3e6}.lp-other b{color:#fff}.lp-other s{opacity:.8}
+.lp-promo{display:inline-block;margin:0 0 16px;background:var(--o);color:var(--vd);font:800 14px Montserrat;padding:6px 14px;border-radius:99px}
+.lp-cta{box-shadow:0 10px 26px rgba(245,159,73,.35)}
+.trust{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.trust li{display:grid;justify-items:center;gap:2px;text-align:center;font:800 11px/1.2 Nunito;color:#5b4b6b;padding:8px 2px}.trust i{font-style:normal;font-size:20px}
+.lp-sec{margin:34px 0}
+.lp-uv{display:grid;gap:14px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:12px}.lp-uv img{width:100%;border-radius:16px;display:block;aspect-ratio:16/10;object-fit:cover}
+.feats{list-style:none;margin:0;padding:4px;display:grid;gap:14px}.feats li{display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center}.feats i{grid-row:span 2;font-style:normal;font-size:20px;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#f1ebf9}.feats b{font:800 16px Montserrat;color:var(--vd)}.feats span{font-size:14px;color:#6b5f80;line-height:1.35}
+.lp-wide{display:block;width:100%;border-radius:22px;margin:4px 0 12px}
+.lp-promo-card{display:grid;grid-template-columns:44% 1fr;gap:16px;align-items:center;background:linear-gradient(135deg,#4F378B,#7a4fb8);color:#fff;border-radius:24px;padding:12px;margin:34px 0}.lp-promo-card img{width:100%;border-radius:16px;display:block}.lp-promo-card div{display:grid;gap:8px}.lp-promo-card b{font:900 26px/1.02 Montserrat}.lp-promo-card span{font-size:14px;color:#e7def5;line-height:1.35}.lp-promo-card .btn{justify-self:start}
+.lp .how{margin:34px 0}.lp .how h2{margin-bottom:14px}.lp .how li b{font:800 16px Montserrat}.lp .how li span{font-size:14px;color:#6b5f80}
+.lp-gift{display:grid;gap:14px;align-items:center}.lp-gift img{width:100%;border-radius:22px;display:block}.lp-gift .btn{justify-self:start}
+.lp .nomodel{font-size:14px;margin-top:12px}
+@media (min-width:860px){
+ .lp-hero{display:grid;grid-template-columns:1.1fr 1fr;align-items:center}.lp-hero-img{height:100%;aspect-ratio:auto;min-height:440px;order:2}.lp-hero-txt{padding:40px 44px}.lp-hero h1{font-size:52px}
+ .lp-hero .lp-cta{width:auto;padding:14px 30px}
+ .trust{max-width:720px;margin:0 auto 8px}.trust li{font-size:13px}
+ .lp h2{font-size:32px}
+ .lp-uv{grid-template-columns:1.1fr 1fr;padding:18px;align-items:center}
+ .lp-wide{max-width:900px}
+ .lp-promo-card{grid-template-columns:300px 1fr;padding:18px 28px 18px 18px}.lp-promo-card b{font-size:40px}
+ .lp-gift{grid-template-columns:1.2fr 1fr}
+}
+.toast:not(.on){opacity:0}.models .more{grid-column:1/-1;border:1.5px dashed var(--v);background:#fff;color:var(--v);border-radius:14px;padding:12px;font:800 14px Montserrat}
+@media (min-width:860px){.lp-wide{max-width:640px}.lp .how img{max-height:210px;object-fit:contain}.lp-promo-card img{max-height:340px;object-fit:cover}.lp-gift img{max-height:380px;object-fit:cover}.lp-hero-img{min-height:400px}}
 </style>
 </head>
 <body>
@@ -182,31 +218,71 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 
 <main>
 <!-- Paso 1 -->
-<section class="pane" data-step="1">
-  <div class="hero"><img class="hero-img" src="/fundas/img/hero.webp" alt="" onerror="this.remove()">
-    <h1>Tu foto favorita, <em>en tu funda</em></h1>
-    <p>Diseñala desde tu celu con tus fotos, tu nombre o un diseño con IA, y mirá cómo queda antes de pedirla.</p>
-    <div class="hero-prices"><span>Precio regular <s id="hReg"></s></span><span>Precio de lista <b id="hLista"></b></span><strong>Precio efectivo <b id="hEf"></b></strong></div>
-    <p class="hero-promo">🔥 Promo: 2 fundas por <b id="hPromo"></b> en efectivo, con diseños distintos</p>
-    <ul class="perks"><li>Funda incluida</li><li>Transparente o de color</li><li>Impresión UV con brillo</li><li>Atención humana</li></ul>
+<section class="pane lp" data-step="1">
+  <div class="lp-hero">
+    <img class="lp-hero-img" src="/fundas/img/hero.webp" alt="Tres fundas personalizadas: collage de fotos, nombre y mascota" onerror="this.remove()">
+    <div class="lp-hero-txt">
+      <p class="eyebrow">Impresión UV premium</p>
+      <h1>Tu foto favorita,<br><em>en tu funda</em></h1>
+      <p class="lead">Diseñala en minutos desde tu celu y mirá cómo queda antes de pedirla.</p>
+      <div class="lp-price">
+        <div class="lp-ef"><small>Precio efectivo</small><b id="hEf"></b><span>funda incluida</span></div>
+        <div class="lp-other"><span>Lista <b id="hLista"></b></span><span>Regular <s id="hReg"></s></span></div>
+      </div>
+      <p class="lp-promo">🔥 2 fundas por <b id="hPromo"></b></p>
+      <a href="#elegir" class="btn big lp-cta">Diseñar mi funda →</a>
+    </div>
   </div>
-  <h2>¿Qué celular tenés?</h2>
-  <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: Samsung A15, 16 Pro, G24)" aria-label="Buscar modelo"></div>
-  <div id="brands" class="brands" role="tablist"></div>
-  <div id="models" class="models"></div>
-  <p class="nomodel">¿No está tu celular? <a id="noModel" target="_blank" rel="noopener">Consultanos por WhatsApp</a>, trabajamos con muchos más modelos.</p>
-  <section class="show" aria-label="Ejemplos">
-    <div class="show-ba"><img src="/fundas/img/antes-despues.webp" alt="Una foto de un gato convertida en funda con ilustración acuarela" loading="lazy"><div><h2>Tu foto, convertida en funda</h2><p>Subí una foto común y transformala en ilustración, acuarela o pop art con IA. O usala tal cual: la imprimimos full color con brillo UV.</p></div></div>
-    <div class="show-promo"><img src="/fundas/img/promo-dos.webp" alt="Dos fundas personalizadas distintas en una mano" loading="lazy"><div><b>🔥 2 fundas por $50.000</b><span>en efectivo · pueden ser diseños y celulares distintos</span><small>Una para vos y otra para regalar: te ahorrás $10.000.</small><a href="#q" class="btn">Elegí tu celular</a></div></div>
-    <div class="show-duo"><figure><img src="/fundas/img/macro-uv.webp" alt="Detalle de impresión UV con brillo en relieve" loading="lazy"><figcaption><b>Impresión UV premium</b>Colores vivos, blanco de base y brillo en relieve que se siente al tacto.</figcaption></figure><figure><img src="/fundas/img/regalo.webp" alt="Funda con collage de fotos familiares en caja de regalo" loading="lazy"><figcaption><b>El regalo más personal</b>Fotos de familia, pareja o amigas en una funda única.</figcaption></figure></div>
+  <ul class="trust"><li><i>📦</i>Funda incluida</li><li><i>✨</i>Brillo UV</li><li><i>👀</i>Ves el resultado</li><li><i>💬</i>Atención humana</li></ul>
+
+  <section id="elegir" class="lp-sec">
+    <p class="eyebrow">Paso 1</p>
+    <h2>¿Qué celular tenés?</h2>
+    <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: Samsung A15, 16 Pro)" aria-label="Buscar modelo"></div>
+    <div id="brands" class="brands" role="tablist"></div>
+    <div id="models" class="models"></div>
+    <p class="nomodel">¿No está tu celular? <a id="noModel" target="_blank" rel="noopener">Consultanos por WhatsApp</a></p>
   </section>
-  <section class="how" aria-label="Cómo funciona">
-    <h2>Así de fácil</h2>
+
+  <section class="lp-sec lp-pain">
+    <p class="eyebrow">¿Por qué una funda Team?</p>
+    <h2>Basta de fundas iguales a las de todos</h2>
+    <p class="lead dark">Las fundas genéricas se repiten y las impresas comunes se despintan con el uso. La tuya es única y está hecha para durar.</p>
+    <div class="lp-uv"><img src="/fundas/img/macro-uv.webp" alt="Detalle de impresión UV con brillo en relieve" loading="lazy">
+      <ul class="feats">
+        <li><i>🎨</i><b>Colores que duran</b><span>Tinta UV curada al instante, resiste el uso diario.</span></li>
+        <li><i>✨</i><b>Brillo en relieve</b><span>Barniz que se siente al tacto, donde vos elijas.</span></li>
+        <li><i>⚪</i><b>Blanco de base</b><span>En fundas transparentes los colores no se lavan.</span></li>
+        <li><i>👀</i><b>Lo ves antes</b><span>Lo que aprobás es exactamente lo que imprimimos.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="lp-sec">
+    <p class="eyebrow">Con IA, si querés</p>
+    <h2>Tu foto, convertida en arte</h2>
+    <img class="lp-wide" src="/fundas/img/antes-despues.webp" alt="Una foto de un gato convertida en funda con ilustración acuarela" loading="lazy">
+    <p class="lead dark">Usala tal cual o pasala a acuarela, ilustración o pop art.</p>
+  </section>
+
+  <section class="lp-promo-card">
+    <img src="/fundas/img/promo-dos.webp" alt="Dos fundas personalizadas distintas en una mano" loading="lazy">
+    <div><p class="eyebrow light">Promo</p><b>2 fundas<br>por $50.000</b><span>Diseños y celulares distintos. Una para vos y otra para regalar.</span><a href="#elegir" class="btn">Empezar</a></div>
+  </section>
+
+  <section class="lp-sec how" aria-label="Cómo funciona">
+    <p class="eyebrow">Así de fácil</p>
+    <h2>Tu funda en 3 pasos</h2>
     <ol>
-      <li><img src="/fundas/img/paso1.webp" alt="" loading="lazy" onerror="this.remove()"><b>1. Elegí tu celular</b><span>Más de 50 modelos de iPhone, Samsung, Motorola y Xiaomi.</span></li>
-      <li><img src="/fundas/img/paso2.webp" alt="" loading="lazy" onerror="this.remove()"><b>2. Diseñala a tu gusto</b><span>Fotos, textos, stickers, plantillas e IA. La ves tal cual va a quedar.</span></li>
-      <li><img src="/fundas/img/paso3.webp" alt="" loading="lazy" onerror="this.remove()"><b>3. La imprimimos en UV</b><span>Full color con blanco y brillo. Retirala en el local o te la enviamos.</span></li>
+      <li><img src="/fundas/img/paso1.webp" alt="" loading="lazy" onerror="this.remove()"><b>Elegí tu celular</b><span>iPhone, Samsung, Motorola y Xiaomi.</span></li>
+      <li><img src="/fundas/img/paso2.webp" alt="" loading="lazy" onerror="this.remove()"><b>Diseñala</b><span>Fotos, nombre, stickers o IA.</span></li>
+      <li><img src="/fundas/img/paso3.webp" alt="" loading="lazy" onerror="this.remove()"><b>La imprimimos</b><span>Retirala en el local o te la enviamos.</span></li>
     </ol>
+  </section>
+
+  <section class="lp-sec lp-gift">
+    <img src="/fundas/img/regalo.webp" alt="Funda con collage de fotos familiares en caja de regalo" loading="lazy">
+    <div><p class="eyebrow">Para regalar</p><h2>El regalo más personal</h2><p class="lead dark">Familia, pareja o amigas, en una funda única.</p><a href="#elegir" class="btn alt">Crear un regalo</a></div>
   </section>
 </section>
 
@@ -503,8 +579,9 @@ function renderModels() {
   const brandName = id => (BRANDS.find(b => b[0] === id) || [0, ""])[1];
   const list = M.filter(m => { if (!q) return m.brand === S.brand; const txt = norm(`${m.brand} ${brandName(m.brand)} ${m.name}`).replace(/galaxy|moto /g, x => x + " ").replace(/\s+/g, ""); return toks.every(t => txt.includes(t.replace(/\s/g, ""))); });
   const grid = $("#models");
-  grid.innerHTML = list.length ? list.map(m => `<button class="model${S.model === m.id ? " sel" : ""}" data-m="${m.id}">${miniSVG(m)}<span>${m.name}</span></button>`).join("")
-    : `<p class="empty">No lo encontramos en la lista. Escribinos y te confirmamos si lo hacemos.</p>`;
+  let shown = q ? list : list.slice().reverse(); const more = !q && !renderModels.all && shown.length > 8; if (more) shown = shown.slice(0, 8);
+  grid.innerHTML = (list.length ? shown.map(m => `<button class="model${S.model === m.id ? " sel" : ""}" data-m="${m.id}">${miniSVG(m)}<span>${m.name}</span></button>`).join("")
+    : `<p class="empty">No lo encontramos en la lista. Escribinos y te confirmamos si lo hacemos.</p>`) + (more ? `<button class="more" data-all="1">Ver todos los modelos (${list.length}) ↓</button>` : "");
 }
 
 /* ---------- Paso 2: editor ---------- */
@@ -995,9 +1072,9 @@ async function init() {
   $$("#aiIdeas button").forEach(b => b.onclick = () => { $("#aiPrompt").value = b.textContent; });
   if (S.qty < 1) S.qty = 1;
   // Paso 1
-  $("#brands").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; S.brand = b.dataset.b; $("#q").value = ""; renderBrands(); renderModels(); });
+  $("#brands").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; S.brand = b.dataset.b; $("#q").value = ""; renderModels.all = false; renderBrands(); renderModels(); });
   $("#q").addEventListener("input", renderModels);
-  $("#models").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; const prev = S.model; S.model = b.dataset.m; if (prev && prev !== S.model) S.layers.forEach(l => { const m = model(); l.x = Math.min(l.x, m.w); l.y = Math.min(l.y, m.h); }); track("ViewContent", { content_name: model().name }); $("#modelName").textContent = model().name; go(2); });
+  $("#models").addEventListener("click", e => { if (e.target.closest("[data-all]")) { renderModels.all = true; renderModels(); return; } const b = e.target.closest("[data-m]"); if (!b) return; const prev = S.model; S.model = b.dataset.m; if (prev && prev !== S.model) S.layers.forEach(l => { const m = model(); l.x = Math.min(l.x, m.w); l.y = Math.min(l.y, m.h); }); track("ViewContent", { content_name: model().name }); $("#modelName").textContent = model().name; go(2); });
   $("#noModel").href = `https://wa.me/${CFG.wa}?text=${encodeURIComponent("Hola Team! No encuentro mi celular en el kiosco de fundas. Tengo un ")}`;
   // Paso 2
   const c = cv();
