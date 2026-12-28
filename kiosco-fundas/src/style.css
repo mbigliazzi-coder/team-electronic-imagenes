@@ -95,3 +95,10 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .ai2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ai.alt{background:linear-gradient(90deg,#7a4fb8,var(--o));font-size:14px}
 .ai.big{margin:12px 0 8px;padding:14px;font-size:16px}#tab-ia textarea{margin-bottom:8px}.ideas button{font-size:13px;font-weight:600}
+.undo{position:absolute;top:10px;right:10px;display:flex;gap:6px}.undo button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:800}.undo button:disabled{opacity:.35}
+.tabs{overflow-x:auto}.tabs button{white-space:nowrap;padding:10px 8px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.tpls button{display:grid;justify-items:center;gap:6px;padding:10px 6px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:800;font-size:13px}
+.tpls i{width:34px;height:60px;border-radius:7px;border:2px solid var(--v);display:grid;place-items:center;font-style:normal;font:800 11px Montserrat;color:var(--v);background:#efe9f7}
+.t-dos{background:linear-gradient(#efe9f7 48%,var(--v) 48% 52%,#efe9f7 52%)!important}.t-tres{background:linear-gradient(#efe9f7 44%,var(--v) 44% 48%,transparent 48%),linear-gradient(90deg,#efe9f7 47%,var(--v) 47% 53%,#efe9f7 53%)!important}
+.t-grilla{background:linear-gradient(transparent 48%,var(--v) 48% 52%,transparent 52%),linear-gradient(90deg,#efe9f7 47%,var(--v) 47% 53%,#efe9f7 53%)!important}.t-pol{background:linear-gradient(#fff 18%,#cabfd9 18% 62%,#fff 62%)!important}
+.ed-grid>*{min-width:0}body{overflow-x:hidden}

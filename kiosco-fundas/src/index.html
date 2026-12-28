@@ -54,6 +54,8 @@
       <div id="stage" class="stage">
         <canvas id="cv" aria-label="Vista previa de tu funda. Arrastrá para mover, dos dedos para agrandar o girar." role="img"></canvas>
         <div id="emptyHint" class="hint">Empezá subiendo una foto ⬇</div>
+        <div id="tplHint" class="hint" hidden>Tocá cada recuadro para poner tu foto</div>
+        <div class="undo"><button id="undo" aria-label="Deshacer" title="Deshacer">↶</button><button id="redo" aria-label="Rehacer" title="Rehacer">↷</button></div>
       </div>
       <div id="quality" class="quality" hidden></div>
       <p class="gest">Arrastrá para mover · dos dedos para agrandar o girar</p>
@@ -66,6 +68,7 @@
       <div id="layerTools" class="layer-tools" hidden></div>
       <div id="tabs" class="tabs" role="tablist">
         <button role="tab" data-tab="ia" aria-selected="true">✨ IA</button>
+        <button role="tab" data-tab="plantillas" aria-selected="false">Plantillas</button>
         <button role="tab" data-tab="funda" aria-selected="false">Funda</button>
         <button role="tab" data-tab="fondo" aria-selected="false">Fondo</button>
         <button role="tab" data-tab="stickers" aria-selected="false">Stickers</button>
@@ -80,6 +83,10 @@
         <button id="aiGo" class="ai big">✨ Crear diseño con IA</button>
         <p class="fine">Para mejorar una foto o pasarla a dibujo, tocá tu foto en la funda y usá los botones ✨.</p>
       </div>
+      <div class="tab" id="tab-plantillas" hidden><div id="tpls" class="tpls">
+        <button data-tpl="full"><i class="t-full"></i>Foto completa</button><button data-tpl="dos"><i class="t-dos"></i>2 fotos</button><button data-tpl="tres"><i class="t-tres"></i>3 fotos</button>
+        <button data-tpl="grilla"><i class="t-grilla"></i>Grilla de 4</button><button data-tpl="polaroid"><i class="t-pol"></i>Polaroid</button><button data-tpl="nombre"><i class="t-nom">Aa</i>Nombre grande</button><button data-tpl="iniciales"><i class="t-ini">M.B.</i>Iniciales</button>
+      </div></div>
       <div class="tab" id="tab-funda" hidden><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
       <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso (cubre toda la funda)</p><div id="bgs" class="sw bgs"></div></div>
       <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
