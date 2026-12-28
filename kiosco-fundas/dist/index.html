@@ -406,7 +406,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 /* ---------- Configuración comercial ---------- */
 const CFG = {
   wa: "5493462591003",
-  descEfectivo: 0.10,      // lista = efectivo / (1 - 10%)
+  descEfectivo: 0.15,      // lista = efectivo / (1 - 15%), redondeado hacia arriba a $1.000 (Martin 28/12)
   // Martin 28/12: precios EN EFECTIVO por funda (incluye la funda): 1 = $30.000; promo 2 por $50.000 ($25.000 c/u, también desde 3)
   escalas: [[1, 30000], [2, 25000]], // [desde cantidad, precio efectivo c/u]
   pxmm: 12,                // archivo de impresión: 12 px por mm (~305 DPI)
@@ -929,7 +929,7 @@ function itemLabel(it) { return withItem(it, () => `${model().name} · ${caseNam
 function newDesign(keepModel) { S.cart.push(currentItem()); S.layers = []; S.bg = "none"; S.qty = 1; S._dpi = null; S.sel = null; HIST.length = 0; REDO.length = 0; updUndo(); if (!keepModel) S.model = null; save(); }
 function unitPrice(q = totalQty()) {
   const ef = CFG.escalas.filter(e => q >= e[0]).pop()[1];
-  const lista = round100(ef / (1 - CFG.descEfectivo));
+  const lista = Math.ceil(ef / (1 - CFG.descEfectivo) / 1000) * 1000;
   return { lista, ef, regular: ef * 2, esc: ef < CFG.escalas[0][1] };
 }
 function renderPrices() {
