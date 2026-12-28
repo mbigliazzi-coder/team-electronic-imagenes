@@ -44,9 +44,15 @@ async function inspect(root,code,k){
  if(!/blanca/i.test(base)||files.has(white))names.push(white);
  check(/mate|sin barniz|brillo|laca/i.test(finish),'Acabado desconocido.');
  if(!/mate|sin barniz/i.test(finish))names.push(coat);else check(!files.has(coat),'Hay barniz en una funda mate. Revisá las capas.');
- let size;
- for(const name of names){const bmp=await createImageBitmap(await read(name));let d=bmp.width+' × '+bmp.height+' px';bmp.close();check(!size||size===d,'Las capas tienen distintas dimensiones.');size=d;put(info,'div',name)}
- put(info,'small',size+' · Dimensiones coincidentes. Verificá cobertura y escala manualmente.');
+ let size,mm;
+ for(const name of names){const bmp=await createImageBitmap(await read(name));let d=bmp.width+' × '+bmp.height+' px';mm=(bmp.width/12).toFixed(1)+' × '+(bmp.height/12).toFixed(1)+' mm';
+ const canvas=document.createElement('canvas');canvas.width=bmp.width;canvas.height=bmp.height;
+ const context=canvas.getContext('2d');context.drawImage(bmp,0,0);bmp.close();
+ const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
+ let ink=0;for(let j=3;j<pixels.length;j+=4)if(pixels[j]>0)ink++;
+ check(ink>0,'Capa vacía · '+name);
+ check(!size||size===d,'Las capas tienen distintas dimensiones.');size=d;put(info,'div',name+' · '+(ink*400/pixels.length).toFixed(1)+'% con contenido')}
+ put(info,'small',size+' · '+mm+' a 12 px/mm. Verificá plantilla, cobertura y escala manualmente.');
  }
  if(k===run){area.append(fragment);msg.textContent='Archivos disponibles para revisión del operador · '+code}
 }
