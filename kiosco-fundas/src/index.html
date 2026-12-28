@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Creá tu funda personalizada · Team Electronic</title>
+<meta name="description" content="Diseñá tu funda con tus fotos, textos y stickers, mirala en tu celular y pedila por WhatsApp. Impresión UV con brillo.">
+<meta name="theme-color" content="#4F378B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Creá tu funda personalizada · Team Electronic">
+<meta property="og:description" content="Tus fotos, tus textos, tu estilo. Impresión UV full color con brillo.">
+<meta property="og:locale" content="es_AR">
+<!--NOINDEX-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Nunito:wght@400;600;800&family=Pacifico&family=Bebas+Neue&family=Permanent+Marker&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="https://teamelectronic.com.ar/" aria-label="Team Electronic, ir a la tienda"><!--LOGO--></a>
+  <span class="tag">Fundas personalizadas</span>
+  <a class="wa-top" href="https://wa.me/5493462591003?text=Hola%20Team!%20Tengo%20una%20consulta%20sobre%20las%20fundas%20personalizadas." target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">WhatsApp</a>
+</header>
+
+<ol class="steps" aria-label="Pasos">
+  <li data-step="1"><i>1</i>Modelo</li>
+  <li data-step="2"><i>2</i>Diseño</li>
+  <li data-step="3"><i>3</i>Pedido</li>
+</ol>
+
+<main>
+<!-- Paso 1 -->
+<section class="pane" data-step="1">
+  <div class="hero">
+    <h1>Tu funda, <em>tu estilo</em></h1>
+    <p>Subí tus fotos, sumá textos y stickers y mirala en tu celular antes de pedirla. Impresión UV full color con brillo.</p>
+    <ul class="perks"><li>Funda incluida</li><li>Transparente o de color</li><li>Impresión UV con brillo</li><li>Atención humana</li></ul>
+  </div>
+  <h2>¿Para qué celular es?</h2>
+  <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: A15, 16 Pro, G24)" aria-label="Buscar modelo"></div>
+  <div id="brands" class="brands" role="tablist"></div>
+  <div id="models" class="models"></div>
+  <p class="nomodel">¿No está tu celular? <a id="noModel" target="_blank" rel="noopener">Consultanos por WhatsApp</a>, trabajamos con muchos más modelos.</p>
+</section>
+
+<!-- Paso 2 -->
+<section class="pane editor" data-step="2" hidden>
+  <div class="ed-bar">
+    <div><b id="modelName"></b><button id="changeModel" class="link">Cambiar modelo</button></div>
+    <button id="toQuote" class="btn">Ver precio →</button>
+  </div>
+  <div class="ed-grid">
+    <div class="ed-left">
+      <div id="stage" class="stage">
+        <canvas id="cv" aria-label="Vista previa de tu funda. Arrastrá para mover, dos dedos para agrandar o girar." role="img"></canvas>
+        <div id="emptyHint" class="hint">Empezá subiendo una foto ⬇</div>
+      </div>
+      <div id="quality" class="quality" hidden></div>
+      <p class="gest">Arrastrá para mover · dos dedos para agrandar o girar</p>
+    </div>
+    <div class="ed-right">
+      <div class="quick">
+        <label class="btn big"><input id="file" type="file" accept="image/*" hidden>📷 Subir foto</label>
+        <button id="addText" class="btn big alt">Aa Agregar texto</button>
+      </div>
+      <div id="layerTools" class="layer-tools" hidden></div>
+      <div id="tabs" class="tabs" role="tablist">
+        <button role="tab" data-tab="funda" aria-selected="true">Funda</button>
+        <button role="tab" data-tab="fondo" aria-selected="false">Fondo</button>
+        <button role="tab" data-tab="stickers" aria-selected="false">Stickers</button>
+        <button role="tab" data-tab="acabado" aria-selected="false">Brillo</button>
+      </div>
+      <div class="tab" id="tab-funda"><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
+      <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso (cubre toda la funda)</p><div id="bgs" class="sw bgs"></div></div>
+      <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
+      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts"></div><p class="sub">La laca UV le da brillo y protege la impresión.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Paso 3 -->
+<section class="pane quote" data-step="3" hidden>
+  <div class="q-grid">
+    <div class="q-prev"><canvas id="qThumb" aria-label="Vista de tu funda"></canvas><button id="editAgain" class="link">← Editar diseño</button></div>
+    <div class="q-box">
+      <h2>Tu funda</h2>
+      <p id="qModel" class="sub"></p>
+      <p id="qWarn" class="warn" hidden>Tu foto tiene poca resolución y puede salir pixelada. Podés achicarla o marcar abajo que la mejoremos.</p>
+      <div class="qty"><span>Cantidad</span><button id="qMinus" aria-label="Una menos">−</button><input id="qty" type="number" min="1" max="50" inputmode="numeric" aria-label="Cantidad"><button id="qPlus" aria-label="Una más">+</button></div>
+      <div class="prices">
+        <div class="p-reg">Precio regular <s id="pRegular"></s></div>
+        <div class="p-lista">Precio de lista <b id="pLista"></b></div>
+        <div class="p-ef">Precio efectivo <b id="pEf"></b></div>
+        <small id="pUnit"></small>
+        <small id="pNext" class="next"></small>
+      </div>
+      <form id="order">
+        <fieldset id="envio"><legend>Entrega</legend>
+          <label><input type="radio" name="envio" value="retiro"> Retiro en el local, sin cargo</label>
+          <label><input type="radio" name="envio" value="envio"> Envío a todo el país (te cotizamos por WhatsApp)</label>
+        </fieldset>
+        <label>Nombre y apellido<input id="fName" autocomplete="name" required maxlength="80"></label>
+        <label>Teléfono (opcional)<input id="fPhone" type="tel" autocomplete="tel" maxlength="30"></label>
+        <label>Nota para el taller (opcional)<textarea id="fNote" rows="2" maxlength="300" placeholder="Ej: quiero el texto más arriba"></textarea></label>
+        <label class="check"><input id="fMejora" type="checkbox"> Quiero que retoquen o mejoren mi foto antes de imprimir</label>
+        <button id="send" class="btn big wa">Enviar pedido por WhatsApp</button>
+        <p class="fine">Te confirmamos el diseño y el pago por WhatsApp antes de imprimir. Pagás en efectivo, transferencia o tarjeta.</p>
+      </form>
+      <div id="done" class="done" hidden>
+        <h3>¡Listo! Pedido <span id="doneCode"></span></h3>
+        <p>Ahora mandanos el diseño por WhatsApp. El mensaje ya está copiado: pegalo si no aparece.</p>
+        <button id="doneShare" class="btn big wa">1. Compartir diseño por WhatsApp</button>
+        <a id="doneWa" class="btn big alt" target="_blank" rel="noopener">Abrir chat con Team</a>
+        <button id="doneDl" class="link">Descargar los archivos otra vez</button>
+        <button id="newCase" class="link">Crear otra funda</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p>Team Electronic · Más de 2 años vendiendo tecnología · Garantía Team · Atención humana</p>
+  <p class="fine">Usamos tus fotos solo para preparar tu pedido (Ley 25.326). Tu diseño queda guardado en este navegador.</p>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>/*JS*/</script>
+</body>
+</html>
