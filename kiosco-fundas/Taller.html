@@ -1,0 +1,54 @@
+<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:; form-action 'none'; base-uri 'none'">
+<title>Team Electronic · Control de fundas</title>
+<style>
+body{font:17px/1.5 system-ui;background:#f6f5fa;color:#241a39;margin:4vh auto;padding:0 4vw;max-width:1024px}
+h1{margin:0;font-size:36px}button,input{padding:15px;border:1px solid #ddd;border-radius:12px;font:inherit;margin:4px}button{background:#50368a;color:white;cursor:pointer;font-weight:bold}button[type=submit]{background:#ffa851;color:#251735}pre,article{background:white;border-radius:18px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}article{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px}img{max-height:270px;max-width:190px;object-fit:contain}strong{color:#823509}small{color:#564571}
+</style>
+<small>TEAM ELECTRONIC  /  USO INTERNO</small>
+<h1>Control de fundas</h1>
+<p>Abrí este archivo localmente en Chrome o Edge de la PC del taller. Elegí la carpeta <b>Pedidos fundas</b> de Drive sincronizada. La lectura es local y de solo consulta.</p>
+<button id="open">Elegir carpeta</button><span id="root"></span>
+<form><input required aria-label="Código TF" placeholder="TF-2812-AB12" maxlength="24" autocomplete="off"><button type="submit">Revisar pedido</button><button type="button" id="clear">Limpiar</button></form>
+<p role="status"></p><section></section>
+<footer>Verificá en el software de Ocamaster el modelo, la plantilla, escala, posición y capas. Confirmá pago y aprobación final con el cliente. Esta pantalla no envía a imprimir.</footer>
+<script>
+const $=s=>document.querySelector(s), msg=$('[role=status]'), area=$('section');
+let dir, run=0, urls=[];
+function clearAll(){run++;area.replaceChildren();msg.textContent='';urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
+$('#clear').onclick=()=>{clearAll();$('input').value='';$('input').focus()};
+$('input').oninput=clearAll;
+$('#open').onclick=async()=>{clearAll();dir=null;$('#root').textContent='';try{dir=await window.showDirectoryPicker({mode:'read'});$('#root').textContent=dir.name;$('input').focus()}catch{msg.textContent='Elegí la carpeta en Chrome o Edge y permití la lectura local.'}};
+function check(v,s){if(!v)throw Error(s)}
+function put(el,tag,s){let a=document.createElement(tag);a.textContent=s;el.append(a);return a}
+async function inspect(root,code,k){
+ check(/^TF-\d{4}-[A-Z0-9]{4}$/.test(code),'Revisá el código TF completo.');
+ const folder=await root.getDirectoryHandle(code), files=new Map();
+ for await (const [n,h] of folder.entries()){if(h.kind==='file'&&n.startsWith(code+'-'))files.set(n,h)}
+ async function read(n){check(files.has(n),'Falta '+n+'. Esperá la sincronización.');let f=await files.get(n).getFile();check(f.size>0,'Archivo vacío '+n);return f}
+ const note=await (await read(code+'-pedido.txt')).text();
+ check(note.includes('Pedido: '+code),'La ficha y la carpeta no coinciden.');
+ const list=[...note.matchAll(/^Funda: (.+) · (.+)\r?$/gm)];
+ check(list.length,'Formato de ficha desconocido. Revisá manualmente.');
+ const fragment=document.createDocumentFragment();
+ put(fragment,'pre',note);
+ if(/retoc|mejoren|reaproba/i.test(note))put(fragment,'strong','Atención • Verificá si hay retoques pendientes y pedí aprobación del resultado final.');
+ for(let i=0;i<list.length;i++){
+ const pre=code+(list.length>1?'-funda'+(i+1):'')+'-', [_,base,finish]=list[i];
+ const images=[...files.keys()].filter(n=>n.startsWith(pre+'impresion-')&&n.endsWith('.png'));
+ check(images.length===1,'Falta o se duplicó la capa de color de la funda '+(i+1));
+ const item=put(fragment,'article',''),photo=put(item,'img',''), info=put(item,'div','');
+ put(info,'b','Funda '+(i+1)+' · '+base+' · '+finish);
+ const preview=await read(pre+'vista.jpg');check(k===run,'Cancelado');photo.src=URL.createObjectURL(preview);urls.push(photo.src);await photo.decode();
+ let names=[images[0]],white=pre+'capa-blanco.png',coat=pre+'capa-barniz.png';
+ if(!/blanca/i.test(base)||files.has(white))names.push(white);
+ check(/mate|sin barniz|brillo|laca/i.test(finish),'Acabado desconocido.');
+ if(!/mate|sin barniz/i.test(finish))names.push(coat);else check(!files.has(coat),'Hay barniz en una funda mate. Revisá las capas.');
+ let size;
+ for(const name of names){const bmp=await createImageBitmap(await read(name));let d=bmp.width+' × '+bmp.height+' px';bmp.close();check(!size||size===d,'Las capas tienen distintas dimensiones.');size=d;put(info,'div',name)}
+ put(info,'small',size+' · Dimensiones coincidentes. Verificá cobertura y escala manualmente.');
+ }
+ if(k===run){area.append(fragment);msg.textContent='Archivos disponibles para revisión del operador · '+code}
+}
+$('form').onsubmit=async e=>{e.preventDefault();clearAll();let k=run;msg.textContent='Leyendo…';try{check(dir,'Primero seleccioná Pedidos fundas.');await inspect(dir,$('input').value.trim().toUpperCase(),k)}catch(e){if(k===run){clearAll();msg.textContent=e.name==='NotFoundError'?'Pedido sin sincronizar o código incorrecto.':e.message}}}
+</script></html>
