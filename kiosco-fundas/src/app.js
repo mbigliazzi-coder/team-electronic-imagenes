@@ -552,7 +552,7 @@ function renderOptions() {
   $("#caseColors").innerHTML = CASE_COLORS.map(([c, n]) => `<button class="${S.caseColor === c ? "on" : ""}" data-cc="${c}" style="background:${c}" aria-label="Funda ${n}" title="${n}"></button>`).join("") + `<small>Según stock del modelo; te confirmamos por WhatsApp.</small>`;
   $("#finOpts").innerHTML = FIN.map(([v, n, d]) => `<button class="opt ${S.finish === v ? "on" : ""}" data-fin="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
   $("#bgs").innerHTML = BGS.map(b => `<button class="${S.bg === b ? "on" : ""} ${b === "none" ? "nobg" : ""}" data-bg="${b}" aria-label="Fondo ${b === "none" ? "sin color" : b}" style="background:${b === "none" ? "" : b.startsWith("lg:") ? `linear-gradient(135deg,${b.split(":")[1]},${b.split(":")[2]})` : b}">${b === "none" ? "∅" : ""}</button>`).join("");
-  $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="img/${f}.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
+  $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="img/${f}-t.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
   $("#stickers").innerHTML = STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
 
