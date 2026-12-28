@@ -7,7 +7,7 @@ const CFG = {
   wa: "5493462591003",
   lista: 30000,            // precio de lista por funda (incluye la funda)
   descEfectivo: 0.10,      // efectivo / transferencia
-  escalas: [[1, 0], [2, 0.10], [3, 0.15]], // [desde cantidad, descuento extra]
+  escalas: [[1, 0], [2, 1 / 6]], // promo Martin 28/12: 2 fundas por $50.000 (lista $25.000 c/u desde 2)
   pxmm: 12,                // archivo de impresión: 12 px por mm (~305 DPI)
 };
 
@@ -84,6 +84,7 @@ const track = (ev, data) => { try { window.fbq && fbq("track", ev, data); } catc
 
 /* ---------- Estado ---------- */
 const FONTS = [["Montserrat", "800"], ["Pacifico", "400"], ["Bebas Neue", "400"], ["Permanent Marker", "400"], ["Playfair Display", "700"], ["Nunito", "800"]];
+const DESIGNS = [["dis-marmol", "Mármol"], ["dis-flores", "Flores"], ["dis-galaxia", "Galaxia"], ["dis-mariposas", "Mariposas"], ["dis-ondas", "Ondas"], ["dis-tropical", "Tropical"], ["dis-cuadros", "Retro 70"], ["dis-acuarela", "Acuarela"]];
 const BGS = ["none", "#ffffff", "#000000", "#4F378B", "#CABFD9", "#F59F49", "#E8445A", "#2E86DE", "#1DD1A1", "#FFD32A", "lg:#4F378B:#F59F49", "lg:#22112D:#9C5CE7", "lg:#FF9A9E:#FAD0C4", "lg:#00C6FF:#0072FF"];
 const STICKERS = ["❤️", "⭐", "✨", "🔥", "🌸", "🦋", "⚽", "🎮", "🐶", "🐱", "🌈", "👑", "💜", "😎", "🍀", "🎵"];
 const CASES = [["transparente", "Transparente", "Combina con el color de tu celu. Imprimimos blanco debajo para que los colores no se laven."], ["color", "De color", "Elegí el color de la funda para combinar, o cubrila con un fondo impreso."]];
@@ -128,7 +129,7 @@ function go(step) {
   $$(".steps li").forEach(li => { const n = +li.dataset.step; li.classList.toggle("on", n === step); li.classList.toggle("done", n < step); });
   history.replaceState(null, "", step === 1 ? location.pathname : "?paso=" + ["", "modelo", "diseno", "pedido"][step]);
   if (step === 2) { track("CustomizeProduct"); requestAnimationFrame(() => { fitCanvas(); draw(); }); }
-  if (step === 3) { renderQuote(); track("AddToCart", { value: unitPrice().ef * S.qty, currency: "ARS" }); }
+  if (step === 3) { $("#ok1").checked = $("#ok2").checked = false; $("#send").disabled = true; renderQuote(); track("AddToCart", { value: unitPrice().ef * S.qty, currency: "ARS" }); }
   window.scrollTo({ top: 0, behavior: "smooth" }); save();
 }
 
@@ -449,8 +450,8 @@ function renderQuote() {
   $("#pRegular").textContent = money(u.regular * S.qty);
   $("#pLista").textContent = money(u.lista * S.qty);
   $("#pEf").textContent = money(u.ef * S.qty);
-  $("#pUnit").textContent = S.qty > 1 ? `${money(u.ef)} c/u en efectivo` + (u.esc ? ` · ${Math.round(u.esc * 100)}% off por cantidad` : "") : "";
-  const next = CFG.escalas.find(e => e[0] > S.qty); $("#pNext").textContent = next ? `Llevando ${next[0]} pagás ${Math.round(next[1] * 100)}% menos cada una.` : "Tenés el mejor precio por cantidad.";
+  $("#pUnit").textContent = S.qty > 1 ? `${money(u.ef)} c/u en efectivo` + (u.esc ? " · Promo 2 fundas por $50.000" : "") : "";
+  const next = CFG.escalas.find(e => e[0] > S.qty); $("#pNext").textContent = next ? "🔥 Promo: llevando 2 fundas pagás $50.000 (precio de lista)." : "Promo aplicada: $25.000 c/u de lista.";
   $$("#envio input").forEach(i => i.checked = i.value === S.envio);
   $("#fName").value = S.name; $("#fPhone").value = S.phone; $("#fNote").value = S.note; $("#fMejora").checked = S.mejora;
   const pc = $("#qThumb"); const pv = previewFile(); pc.width = pv.width; pc.height = pv.height; pc.getContext("2d").drawImage(pv, 0, 0);
@@ -472,6 +473,7 @@ function orderText(code) {
     S._dpi ? `Calidad de foto: ${S._dpi} DPI` : "",
     S.mejora ? `Pido que mejoren/retoquen la foto antes de imprimir.` : "",
     `Nombre: ${S.name}`, S.note ? `Nota: ${S.note}` : "",
+    `✅ Revisé y aprobé el diseño para imprimir.`,
     `Te mando el diseño en este chat.`,
   ].filter(Boolean).join("\n");
 }
@@ -479,6 +481,7 @@ async function sendOrder(e) {
   e.preventDefault();
   S.name = $("#fName").value.trim(); S.phone = $("#fPhone").value.trim(); S.note = $("#fNote").value.trim(); S.mejora = $("#fMejora").checked;
   if (S.name.length < 2) { toast("Escribí tu nombre"); $("#fName").focus(); return; }
+  if (!$("#ok1").checked || !$("#ok2").checked) { toast("Antes de enviar, marcá las dos casillas de aprobación"); $(".approve").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   save(); const btn = $("#send"); btn.disabled = true; btn.textContent = "Preparando tu diseño…";
   const code = orderCode(); const txt = orderText(code);
   try {
@@ -505,7 +508,7 @@ async function sendOrder(e) {
     }
     $("#done").scrollIntoView({ behavior: "smooth" });
   } catch (err) { console.error(err); toast("No pudimos preparar el diseño. Probá de nuevo."); }
-  btn.disabled = false; btn.textContent = "Enviar pedido por WhatsApp";
+  btn.disabled = false; btn.textContent = "Aprobar diseño y enviar pedido";
 }
 function downloadFile(f) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
@@ -539,7 +542,7 @@ async function aiEdit(l, mode, btn) {
   renderTools(); draw(); save();
 }
 function renderAI() {
-  $("#aiStyles").innerHTML = Object.entries(STYLE_N).map(([k, n]) => `<button class="${S.aiStyle === k ? "on" : ""}" data-sty="${k}">${n}</button>`).join("");
+  $("#aiStyles").innerHTML = Object.entries(STYLE_N).map(([k, n]) => `<button class="sty ${S.aiStyle === k ? "on" : ""}" data-sty="${k}"><img src="img/sty-${k}.webp" alt="" loading="lazy" onerror="this.remove()"><span>${n}</span></button>`).join("");
 }
 
 /* ---------- Opciones de funda y acabado ---------- */
@@ -549,6 +552,7 @@ function renderOptions() {
   $("#caseColors").innerHTML = CASE_COLORS.map(([c, n]) => `<button class="${S.caseColor === c ? "on" : ""}" data-cc="${c}" style="background:${c}" aria-label="Funda ${n}" title="${n}"></button>`).join("") + `<small>Según stock del modelo; te confirmamos por WhatsApp.</small>`;
   $("#finOpts").innerHTML = FIN.map(([v, n, d]) => `<button class="opt ${S.finish === v ? "on" : ""}" data-fin="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
   $("#bgs").innerHTML = BGS.map(b => `<button class="${S.bg === b ? "on" : ""} ${b === "none" ? "nobg" : ""}" data-bg="${b}" aria-label="Fondo ${b === "none" ? "sin color" : b}" style="background:${b === "none" ? "" : b.startsWith("lg:") ? `linear-gradient(135deg,${b.split(":")[1]},${b.split(":")[2]})` : b}">${b === "none" ? "∅" : ""}</button>`).join("");
+  $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="img/${f}.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
   $("#stickers").innerHTML = STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
 
@@ -580,6 +584,11 @@ async function init() {
   $("#tpls").addEventListener("click", e => { const b = e.target.closest("[data-tpl]"); if (b) applyTemplate(b.dataset.tpl); });
   $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; $$("#tabs button").forEach(x => x.setAttribute("aria-selected", x === b)); $$(".tab").forEach(t => t.hidden = t.id !== "tab-" + b.dataset.tab); });
   $("#bgs").addEventListener("click", e => { const b = e.target.closest("[data-bg]"); if (!b) return; snap(); S.bg = b.dataset.bg; renderOptions(); draw(); save(); });
+  $("#designs").addEventListener("click", async e => {
+    const b = e.target.closest("[data-dis]"); if (!b) return; toast("Cargando diseño…", 1200);
+    try { const blob = await (await fetch(`img/${b.dataset.dis}.webp`)).blob(); pendingSlot = null; const it = await normalize(blob); S.layers = S.layers.filter(l => !l.design); addImageLayer(it, uid()); const l = sel(); if (l) { l.design = true; S.layers = [l].concat(S.layers.filter(x => x !== l)); draw(); save(); } }
+    catch (err) { toast("No pudimos cargar ese diseño."); }
+  });
   $("#stickers").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) addSticker(b.dataset.st); });
   $("#caseOpts").addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (!b) return; S.caseType = b.dataset.case; renderOptions(); draw(); save(); });
   $("#caseColors").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (!b) return; S.caseColor = b.dataset.cc; renderOptions(); draw(); save(); });
@@ -597,7 +606,8 @@ async function init() {
   $("#qty").addEventListener("change", e => { S.qty = Math.min(50, Math.max(1, parseInt(e.target.value) || 1)); renderQuote(); save(); });
   $("#envio").addEventListener("change", e => { S.envio = e.target.value; save(); });
   $("#order").addEventListener("submit", sendOrder);
-  $("#editAgain").onclick = () => go(2);
+  const okUpd = () => { $("#send").disabled = !($("#ok1").checked && $("#ok2").checked); }; $("#ok1").onchange = okUpd; $("#ok2").onchange = okUpd;
+  $("#editAgain").onclick = () => { $("#ok1").checked = $("#ok2").checked = false; $("#send").disabled = true; go(2); };
   $("#newCase").onclick = () => { S.layers = []; S.bg = "none"; S.sel = null; $("#done").hidden = true; go(1); };
   const want = new URLSearchParams(location.search).get("paso");
   if (S.model) $("#modelName").textContent = model().name;
