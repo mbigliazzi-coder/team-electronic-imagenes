@@ -11,7 +11,7 @@ const CFG = {
   pxmm: 12,                // archivo de impresión: 12 px por mm (~305 DPI)
   // Martin 28/12: WhatsApp comprime. Si hay URL, los archivos originales van a su Google Drive (Apps Script, ver drive/Code.gs)
   // y de ahí a la PC de la máquina con Google Drive para escritorio. Vacío = flujo viejo (descargar y mandar por WhatsApp).
-  drive: "",
+  drive: "https://script.google.com/macros/s/AKfycbwexyVuLCRV1wOjeGJ-N4JypQb3CYroZl50r-2gp-l7wQ3prtqfUcaVnwhWcAGS4OUG/exec",
 };
 
 /* ---------- Modelos (medidas de la funda en mm, vista trasera) ---------- */
