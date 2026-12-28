@@ -175,6 +175,7 @@ function go(step, fromPop) {
   if (step > 1 && !S.model) { toast("Primero elegí tu celular"); step = 1; }
   if (step === 3 && designError() && S.cart.length && !S.layers.length && S.bg === "none") loadItem(S.cart.pop());
   if (step === 3 && designError()) { toast(designError(), 3200); step = 2; }
+  if (step === 3 && S.finish === "sector" && !lacaPrintable()) { if (S.step !== 2) step = 2; else return sectorAsk(); }
   $("#done").hidden = true;
   S.step = step; $$(".pane").forEach(p => p.hidden = +p.dataset.step !== step);
   $$(".steps li").forEach(li => { const n = +li.dataset.step; li.classList.toggle("on", n === step); li.classList.toggle("done", n < step); });
@@ -457,7 +458,7 @@ function onTools(e) {
   }
   if (e.type !== "click" || t.tagName !== "BUTTON") return;
   const a = t.dataset.a; if (a === "del") return delSel();
-  if (a === "replace") { pendingReplace = l.id; $("#file").click(); return; }
+  if (a === "replace") { if (KIOSK) return kPhoneAsk(); pendingReplace = l.id; $("#file").click(); return; }
   snap();
   const box = l.clip ? { w: l.clip.w, h: l.clip.h, x: l.clip.x + l.clip.w / 2, y: l.clip.y + l.clip.h / 2 } : { w: m.w, h: m.h, x: m.w / 2, y: m.h / 2 };
   if (a === "center") { l.x = box.x; l.y = box.y; }
@@ -590,8 +591,12 @@ function itemLines(n) {
   const texts = S.layers.filter(l => l.type === "text" && !l.sticker).map(l => `"${l.text.replace(/\n/g, " ")}" (${l.font})`).join(", ");
   return [`${n ? `*Funda ${n}*: ` : "Celular: "}${model().name}`, `Funda: ${caseName()}${S.bg !== "none" ? " con fondo impreso" : ""} · ${finName()}`, `Cantidad: ${S.qty}`, texts ? `Textos: ${texts}` : "", S._dpi ? `Calidad de foto: ${S._dpi} DPI` : ""];
 }
-function itemTech(n, pre) { // datos para el taller (van en el .txt del pedido, no en el WhatsApp)
-  const m = model(); return [`${n ? `Funda ${n}` : "Funda"}: ${m.name} (${m.id})`, `  Archivos: ${pre}-impresion-${m.id}.png (color), ${pre}-capa-blanco.png, ${pre}-capa-barniz.png`, `  Tamaño de impresión: ${m.w} × ${m.h} mm a ${CFG.pxmm} px/mm (${Math.round(CFG.pxmm * 25.4)} dpi)`, `  Funda: ${caseName()} · Terminación: ${finName()}${S.finish === "mate" ? " (sin capa de laca)" : S.finish === "sector" ? " (laca solo en textos y stickers)" : " (laca en todo el diseño)"}`, `  Blanco: ${S.caseType === "color" && S.caseColor === "#fbfbfb" ? "no lleva (funda blanca)" : "capa-blanco = máscara negra donde va blanco"}`, `  Cantidad: ${S.qty}`].join("\n");
+function itemTech(n, pre) { // datos para el taller (van en el .txt del pedido, no en el WhatsApp): solo archivos generados
+  const m = model(), lf = layerFiles();
+  const arch = [`${pre}-impresion-${m.id}.png (color)`, lf.blanco ? `${pre}-capa-blanco.png (blanco)` : "", lf.barniz ? `${pre}-capa-barniz.png (laca)` : ""].filter(Boolean).join(", ");
+  return [`${n ? `Funda ${n}` : "Funda"}: ${m.name} (${m.id})`, `  Archivos: ${arch} + ${pre}-vista.jpg (referencia, no se imprime)`, `  Tamaño de impresión: ${m.w} × ${m.h} mm a ${CFG.pxmm} px/mm (${Math.round(CFG.pxmm * 25.4)} dpi)`,
+    `  Funda: ${caseName()} · Terminación: ${finName()}${!lf.barniz ? " (sin capa de laca)" : S.finish === "sector" ? " (laca solo en textos y stickers)" : " (laca en todo el diseño)"}`,
+    `  Blanco: ${lf.blanco ? "capa-blanco = máscara negra donde va blanco" : "no lleva (funda blanca)"}`, `  Cantidad: ${S.qty}`].join("\n");
 }
 function orderText(code, subido) {
   const u = unitPrice(), N = totalQty(), all = S.cart.concat([currentItem()]);
@@ -620,7 +625,7 @@ async function sendOrder(e) {
     const all = S.cart.concat([currentItem()]), files = [];
     for (let i = 0; i < all.length; i++) {
       const pre = all.length > 1 ? `${code}-funda${i + 1}` : code;
-      const cs = withItem(all[i], () => ({ v: previewFile(), c: renderFile("color"), b: S.caseType === "color" && S.caseColor === "#fbfbfb" ? null : renderFile("blanco"), z: S.finish !== "mate" ? renderFile("barniz") : null, id: model().id }));
+      const cs = withItem(all[i], () => ({ v: previewFile(), c: renderFile("color"), b: layerFiles().blanco ? renderFile("blanco") : null, z: layerFiles().barniz ? renderFile("barniz") : null, id: model().id }));
       files.push(new File([await toBlob(cs.v, "image/jpeg", .9)], `${pre}-vista.jpg`, { type: "image/jpeg" }));
       files.push(new File([await toBlob(cs.c)], `${pre}-impresion-${cs.id}.png`, { type: "image/png" }));
       if (cs.b) files.push(new File([await toBlob(cs.b)], `${pre}-capa-blanco.png`, { type: "image/png" }));
@@ -731,6 +736,21 @@ function renderIntents() {
   $("#finCompare").innerHTML = FIN.map(([v, n, d]) => `<div class="fin-card">${finDemo(v)}<b>${n}</b><span>${d}</span></div>`).join("");
 }
 const designEmpty = () => !S.layers.length && S.bg === "none";
+const lacaPrintable = () => S.layers.some(l => (l.type === "text" && String(l.text || "").trim()) || l.sticker);
+// capas que realmente se generan para la funda actual
+function layerFiles() { return { blanco: !(S.caseType === "color" && S.caseColor === "#fbfbfb"), barniz: S.finish === "brillo" || (S.finish === "sector" && lacaPrintable()) }; }
+function ask(html, btns) {
+  const md = $("#askModal"); $("#askBody").innerHTML = html; const acts = $("#askActs"); acts.innerHTML = "";
+  btns.forEach(([t, cls, fn]) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn big " + (cls || ""); b.textContent = t; b.onclick = () => { md.hidden = true; fn && fn(); }; acts.appendChild(b); });
+  md.hidden = false;
+}
+function sectorAsk() {
+  ask(`<h3>La laca sectorizada no tiene dónde ir</h3><p>Va solo sobre textos y stickers, y tu diseño no tiene ninguno. Elegí cómo seguir:</p>`, [
+    ["Pasar a laca full", "", () => { snap(); S.finish = "brillo"; renderOptions(); save(); go(3); }],
+    ["Agregar un texto", "alt", () => { addText(S.myName || "Tu nombre"); }],
+    ["Sin laca (mate)", "alt", () => { snap(); S.finish = "mate"; renderOptions(); save(); go(3); }],
+  ]);
+}
 function intentAfterModel() {
   const it = INTENTS.find(i => i.id === S.intent); const box = $("#intentApply"); if (!it) { box.hidden = true; return; }
   if (designEmpty()) { S.intent = null; applyCombo(it); box.hidden = true; return; }
@@ -801,8 +821,17 @@ function kInit() {
   kTimer = setInterval(() => { if (kMode) return; kIdle++; const busy = S.step > 1 || S.layers.length || S.cart.length; if (kIdle >= (busy ? K_IDLE : K_IDLE * 2)) kAsk(`<h3>¿Seguís ahí?</h3><p>Por tu privacidad, en <b>{t}</b> segundos borramos el diseño y la pantalla vuelve a empezar.</p>`, "idle", K_WARN); }, 1000);
   $("#kNo").onclick = kClose; $("#kYes").onclick = kReset;
   $("#kReset").onclick = () => kAsk(`<h3>¿Empezar de nuevo?</h3><p>Se borra el diseño de esta pantalla. Se reinicia sola en <b>{t}</b> segundos.</p>`, "reset", 15);
-  $("#kPhone").onclick = () => kAsk(`<h3>Seguí en tu celular</h3><p>Escaneá el código con la cámara y diseñá tu funda con tus fotos desde tu celu.</p>${qrSVG(location.origin + location.pathname + "?modo=casa")}<p class="fine">Esta pantalla se reinicia en <b>{t}</b> segundos.</p>`, "phone", 90);
+  const f = $("#file"); f.disabled = true; f.removeAttribute("accept"); const fl = f.closest("label"); if (fl) { fl.hidden = true; fl.setAttribute("aria-hidden", "true"); fl.onclick = e => { e.preventDefault(); kPhoneAsk(); }; }
+  $("#kPhone").onclick = kPhoneAsk;
   $("#fPhoneLbl").textContent = "Tu WhatsApp (para avisarte)"; $("#fPhone").required = true;
+}
+function kPhoneAsk() {
+  const u = new URL(location.origin + location.pathname); u.searchParams.set("modo", "casa");
+  const m = model(), it = INTENTS.find(i => i.id === S.intent);
+  if (m) u.searchParams.set("m", m.id); if (it) u.searchParams.set("i", it.id);
+  const lleva = [m ? `tu <b>${m.name}</b>` : "", it ? `la idea <b>${it.n}</b>` : ""].filter(Boolean).join(" y ");
+  const hay = !designEmpty() || S.cart.length;
+  kAsk(`<h3>Seguí en tu celular</h3><p>Escaneá el código con la cámara. <b>En tu celu empezás un diseño nuevo</b> y subís tus fotos desde ahí${lleva ? `; ya te dejamos elegido ${lleva}` : ""}.</p>${hay ? `<p class="fine">Por tu privacidad, lo que diseñaste en esta pantalla no se pasa al celu.</p>` : ""}${qrSVG(u.href)}<p class="fine">Si querés seguir acá, tocá <b>Seguir</b>. Si no tocás nada, en <b>{t}</b> segundos esta pantalla ${hay ? "borra el diseño y " : ""}vuelve a empezar.</p>`, "phone", 90);
 }
 function qrSVG(text) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); return `<div class="qr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div>`; } catch (e) { return `<p>${text}</p>`; } }
 
@@ -833,9 +862,9 @@ async function init() {
   // Paso 2
   const c = cv();
   c.addEventListener("pointerdown", pdown); c.addEventListener("pointermove", pmove); c.addEventListener("pointerup", pup); c.addEventListener("pointercancel", pup); c.addEventListener("wheel", wheel, { passive: false });
-  c.addEventListener("click", e => { const h = hit(toMM(e)); if (h && h.type === "slot") { pendingSlot = h.id; $("#file").click(); } });
+  c.addEventListener("click", e => { const h = hit(toMM(e)); if (h && h.type === "slot") { if (KIOSK) return kPhoneAsk(); pendingSlot = h.id; $("#file").click(); } });
   $("#file").addEventListener("change", async e => {
-    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    const f = e.target.files[0]; e.target.value = ""; if (!f || KIOSK) return;
     if (f.size > 30e6) return toast("La foto pesa más de 30 MB. Elegí una más liviana.");
     toast("Preparando tu foto…", 1500);
     try { addImageLayer(await normalize(f), uid()); } catch (err) { toast("No pudimos abrir esa imagen. Probá con otra (JPG o PNG)."); }
@@ -878,9 +907,16 @@ async function init() {
   $("#editAgain").onclick = () => { $("#ok1").checked = $("#ok2").checked = false; $("#send").disabled = true; go(2); };
   $("#newCase").onclick = () => { Object.assign(S, { cart: [], model: null, layers: [], bg: "none", sel: null, qty: 1, caseType: "transparente", caseColor: "#141217", finish: "brillo", mejora: false, note: "", _dpi: null, intent: null }); HIST.length = 0; REDO.length = 0; pendingSlot = null; updUndo(); renderOptions(); renderModels(); go(1); };
   const want = new URLSearchParams(location.search).get("paso");
+  // Pase desde el kiosco: solo modelo e intención validados (sin datos personales)
+  let hand = null;
+  if (!KIOSK) { const q = new URLSearchParams(location.search), qm = q.get("m"), qi = q.get("i");
+    const vm = qm && M.find(x => x.id === qm) ? qm : null, vi = qi && INTENTS.some(x => x.id === qi) ? qi : null;
+    if (qm || qi) { const u = new URL(location.href); ["m", "i", "modo"].forEach(k => u.searchParams.delete(k)); history.replaceState(null, "", u.href); }
+    if (vm || vi) { hand = { kept: had && !designEmpty() }; if (vi) S.intent = vi; if (vm && !hand.kept) S.model = vm; } }
   if (S.model) $("#modelName").textContent = model().name;
   go(had && S.model && want ? { diseno: 2, pedido: 3 }[want] || 1 : 1);
-  if (had && S.model && S.layers.length && !want) toast("Recuperamos tu diseño guardado. Tocá Diseño para seguir.", 3500);
+  if (hand) { renderIntents(); if (S.model) { $("#modelName").textContent = model().name; go(2); intentAfterModel(); toast(hand.kept ? "Tenés un diseño guardado en este celu: lo dejamos como estaba." : "Listo: seguí acá con tus fotos. Tocá el recuadro o «Subir foto».", 4200); } }
+  else if (had && S.model && S.layers.length && !want) toast("Recuperamos tu diseño guardado. Tocá Diseño para seguir.", 3500);
 }
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
 })();
