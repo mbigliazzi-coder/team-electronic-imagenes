@@ -90,7 +90,8 @@ const CASES = [["transparente", "Transparente", "Combina con el color de tu celu
 const CASE_COLORS = [["#141217", "Negra"], ["#fbfbfb", "Blanca"], ["#4F378B", "Violeta"], ["#CABFD9", "Lila"], ["#F6B8C8", "Rosa"], ["#E8445A", "Roja"], ["#9CC9E8", "Celeste"], ["#1F3A68", "Azul"], ["#A7D7B5", "Verde agua"], ["#2F5D45", "Verde"], ["#F3E1C7", "Arena"]];
 const FIN = [["mate", "Sin barniz", "Terminación lisa."], ["brillo", "Brillo total", "Laca brillante sobre todo el diseño."], ["sector", "Brillo en detalles", "Laca solo en textos y stickers: efecto relieve al tacto."]];
 
-let S = { step: 1, brand: "apple", model: null, caseType: "transparente", caseColor: "#141217", finish: "brillo", bg: "none", layers: [], sel: null, qty: 1, envio: "retiro", name: "", phone: "", note: "", mejora: false };
+const STYLE_N = { acuarela: "acuarela", anime: "anime", cartoon3d: "dibujo 3D", popart: "pop art", minimal: "minimalista", foto: "foto realista", floral: "floral", graffiti: "graffiti", retro: "retro 80s" };
+let S = { aiStyle: "acuarela", step: 1, brand: "apple", model: null, caseType: "transparente", caseColor: "#141217", finish: "brillo", bg: "none", layers: [], sel: null, qty: 1, envio: "retiro", name: "", phone: "", note: "", mejora: false };
 const IMGS = new Map(); // id -> {img: HTMLImageElement|Canvas, blob}
 
 /* ---------- Persistencia (IndexedDB) ---------- */
@@ -293,6 +294,7 @@ function renderTools() {
     h += `<label>Tamaño <input type="range" min="10" max="400" value="${sz}" data-k="size"></label>`;
     h += `<div class="chips">${[["none", "Original"], ["vivo", "Vivo"], ["bn", "B/N"], ["sepia", "Retro"]].map(([v, n]) => `<button class="${l.fx === v ? "on" : ""}" data-fx="${v}">${n}</button>`).join("")}</div>`;
     h += `<button class="ai" data-a="cut">${l.cut ? "↩ Volver a poner el fondo" : "✂ Quitar fondo con IA (personas)"}</button>`;
+    h += `<div class="ai2"><button class="ai alt" data-a="mejorar">✨ Mejorar foto (HD)</button><button class="ai alt" data-a="estilo">🎨 Pasar a ${STYLE_N[S.aiStyle] || "estilo"}</button></div>`;
   } else {
     if (!l.sticker) {
       h += `<label>Texto <textarea id="tText" rows="2" maxlength="80">${l.text.replace(/</g, "&lt;")}</textarea></label>`;
@@ -322,6 +324,7 @@ function onTools(e) {
   if (a === "front") { S.layers = S.layers.filter(x => x !== l).concat(l); }
   if (a === "back") { S.layers = [l].concat(S.layers.filter(x => x !== l)); }
   if (a === "cut") return toggleCut(l);
+  if (a === "mejorar" || a === "estilo") return aiEdit(l, a, t);
   if (t.dataset.fx) l.fx = t.dataset.fx;
   if (t.dataset.font) { l.font = t.dataset.font; l.w = t.dataset.w; }
   if (t.dataset.color) l.color = t.dataset.color;
@@ -468,6 +471,39 @@ async function sendOrder(e) {
 }
 function downloadFile(f) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
+
+/* ---------- IA paga (Vercel AI Gateway, ver api/fundas-ia.js) ---------- */
+const AI_URL = "/fundas/api/ia";
+async function aiCall(body) {
+  const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  if (!r.ok || !j.image) throw new Error(j.error || "La IA no respondió. Probá de nuevo.");
+  const blob = await (await fetch(j.image)).blob(); return normalize(blob);
+}
+function busy(btn, on, txt) { if (!btn) return; if (on) { btn._t = btn.textContent; btn.disabled = true; btn.textContent = txt; } else { btn.disabled = false; btn.textContent = btn._t; } }
+async function aiCreate() {
+  const p = $("#aiPrompt").value.trim(); if (p.length < 3) { toast("Escribí qué querés ver en tu funda"); $("#aiPrompt").focus(); return; }
+  const btn = $("#aiGo"); busy(btn, true, "Creando tu diseño… (unos 15 segundos)");
+  try { const it = await aiCall({ mode: "crear", prompt: p, style: S.aiStyle }); addImageLayer(it, uid()); track("CustomizeProduct", { content_name: "ia_crear" }); toast("¡Listo! Movelo o agrandalo a gusto."); }
+  catch (e) { toast(e.message, 4000); }
+  busy(btn, false);
+}
+async function aiEdit(l, mode, btn) {
+  const it = IMGS.get(l.src); busy(btn, true, mode === "mejorar" ? "Mejorando… (unos 20 segundos)" : "Dibujando… (unos 20 segundos)");
+  try {
+    const c = document.createElement("canvas"), k = Math.min(1, 1536 / Math.max(it.img.width, it.img.height));
+    c.width = Math.round(it.img.width * k); c.height = Math.round(it.img.height * k); c.getContext("2d").drawImage(it.img, 0, 0, c.width, c.height);
+    const out = await aiCall({ mode, style: S.aiStyle, image: c.toDataURL("image/jpeg", .9) });
+    const id = uid(); IMGS.set(id, out);
+    const w = it.img.width * l.s; l.src = id; l.cut = false; l.s = w / out.img.width; // misma medida en la funda
+    track("CustomizeProduct", { content_name: "ia_" + mode }); toast(mode === "mejorar" ? "Foto mejorada" : "¡Listo!");
+  } catch (e) { toast(e.message, 4000); }
+  renderTools(); draw(); save();
+}
+function renderAI() {
+  $("#aiStyles").innerHTML = Object.entries(STYLE_N).map(([k, n]) => `<button class="${S.aiStyle === k ? "on" : ""}" data-sty="${k}">${n}</button>`).join("");
+}
+
 /* ---------- Opciones de funda y acabado ---------- */
 function renderOptions() {
   $("#caseOpts").innerHTML = CASES.map(([v, n, d]) => `<button class="opt ${S.caseType === v ? "on" : ""}" data-case="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
@@ -481,7 +517,10 @@ function renderOptions() {
 /* ---------- Arranque ---------- */
 async function init() {
   const had = await restore();
-  renderBrands(); renderModels(); renderOptions();
+  renderBrands(); renderModels(); renderOptions(); renderAI();
+  $("#aiStyles").addEventListener("click", e => { const b = e.target.closest("[data-sty]"); if (!b) return; S.aiStyle = b.dataset.sty; renderAI(); renderTools(); save(); });
+  $("#aiGo").onclick = aiCreate;
+  $$("#aiIdeas button").forEach(b => b.onclick = () => { $("#aiPrompt").value = b.textContent; });
   if (S.qty < 1) S.qty = 1;
   // Paso 1
   $("#brands").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; S.brand = b.dataset.b; $("#q").value = ""; renderBrands(); renderModels(); });

@@ -65,12 +65,22 @@
       </div>
       <div id="layerTools" class="layer-tools" hidden></div>
       <div id="tabs" class="tabs" role="tablist">
-        <button role="tab" data-tab="funda" aria-selected="true">Funda</button>
+        <button role="tab" data-tab="ia" aria-selected="true">✨ IA</button>
+        <button role="tab" data-tab="funda" aria-selected="false">Funda</button>
         <button role="tab" data-tab="fondo" aria-selected="false">Fondo</button>
         <button role="tab" data-tab="stickers" aria-selected="false">Stickers</button>
         <button role="tab" data-tab="acabado" aria-selected="false">Brillo</button>
       </div>
-      <div class="tab" id="tab-funda"><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
+      <div class="tab" id="tab-ia">
+        <p class="sub"><b>Creá un diseño desde una frase.</b> Contá qué querés ver y elegí un estilo.</p>
+        <textarea id="aiPrompt" rows="3" maxlength="400" placeholder="Ej: mi perro salchicha con anteojos de sol en la playa"></textarea>
+        <div id="aiIdeas" class="chips ideas"><button>Flores silvestres en tonos lila</button><button>Un gato astronauta entre planetas</button><button>Atardecer en la playa con palmeras</button><button>Mariposas doradas sobre fondo negro</button></div>
+        <p class="sub">Estilo (también sirve para pasar tu foto a dibujo)</p>
+        <div id="aiStyles" class="chips"></div>
+        <button id="aiGo" class="ai big">✨ Crear diseño con IA</button>
+        <p class="fine">Para mejorar una foto o pasarla a dibujo, tocá tu foto en la funda y usá los botones ✨.</p>
+      </div>
+      <div class="tab" id="tab-funda" hidden><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
       <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso (cubre toda la funda)</p><div id="bgs" class="sw bgs"></div></div>
       <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
       <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts"></div><p class="sub">La laca UV le da brillo y protege la impresión.</p></div>
