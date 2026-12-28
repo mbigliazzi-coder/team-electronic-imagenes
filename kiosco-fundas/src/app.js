@@ -11,6 +11,7 @@ const CFG = {
   pxmm: 12,                // archivo de impresión: 12 px por mm (~305 DPI)
   // Martin 28/12: WhatsApp comprime. Si hay URL, los archivos originales van a su Google Drive (Apps Script, ver drive/Code.gs)
   // y de ahí a la PC de la máquina con Google Drive para escritorio. Vacío = flujo viejo (descargar y mandar por WhatsApp).
+  ia: false,               // IA paga apagada hasta tener tarjeta en AI Gateway (no se muestra)
   drive: "https://script.google.com/macros/s/AKfycbwexyVuLCRV1wOjeGJ-N4JypQb3CYroZl50r-2gp-l7wQ3prtqfUcaVnwhWcAGS4OUG/exec",
 };
 
@@ -109,10 +110,29 @@ const STK = "corazon,estrella,destello,margarita,mariposa,arcoiris,luna,sol,nube
 const STICKERS = ["❤️", "⭐", "✨", "🔥", "🌸", "🦋", "⚽", "🎮", "🐶", "🐱", "🌈", "👑", "💜", "😎", "🍀", "🎵"];
 const CASES = [["transparente", "Transparente", "Combina con el color de tu celu. Imprimimos blanco debajo para que los colores no se laven."], ["color", "De color", "Elegí el color de la funda para combinar, o cubrila con un fondo impreso."]];
 const CASE_COLORS = [["#141217", "Negra"], ["#fbfbfb", "Blanca"], ["#4F378B", "Violeta"], ["#CABFD9", "Lila"], ["#F6B8C8", "Rosa"], ["#E8445A", "Roja"], ["#9CC9E8", "Celeste"], ["#1F3A68", "Azul"], ["#A7D7B5", "Verde agua"], ["#2F5D45", "Verde"], ["#F3E1C7", "Arena"]];
-const FIN = [["mate", "Sin barniz", "Terminación lisa."], ["brillo", "Brillo total", "Laca brillante sobre todo el diseño."], ["sector", "Brillo en detalles", "Laca solo en textos y stickers: efecto relieve al tacto."]];
+const FIN = [["mate", "Mate", "Sin laca. Terminación lisa, sin brillo."], ["sector", "Laca sectorizada", "Brillo en relieve solo en textos y stickers."], ["brillo", "Laca full", "Brillo en todo el diseño."]];
+const FIN_IMG = { mate: "fin-mate", sector: "fin-laca-sector", brillo: "fin-laca-full" };
+// Galería de intenciones de la portada: cada una abre su plantilla después de elegir el celular
+const INTENTS = [
+  { id: "pareja", n: "Pareja", d: "Dos fotos y sus nombres", fb: "combo-acuarela", tpl: "dos", texts: [T("Ana & Juan", "Great Vibes", "400", "#ffffff", "#E8445A", 15, .5)] },
+  { id: "familia", n: "Familia", d: "Collage de 4 fotos", fb: "regalo", tpl: "grilla", texts: [T("Familia", "Pacifico", "400", "#ffffff", "#4F378B", 12, .955)] },
+  { id: "mascotas", n: "Mascotas", d: "Su foto y su nombre", fb: "combo-mascota", tpl: "full", texts: [T("ROCCO", "Bebas Neue", "400", "#ffffff", "#4F378B", 24, .86)] },
+  { id: "futbol", n: "Fútbol", d: "Tu nombre y tu número", fb: "combo-ondas", bg: "lg:#1F3A68:#2E86DE", texts: [T("MARTU", "Anton", "400", "#ffffff", "#0b1530", 14, .4), T("10", "Anton", "400", "#ffffff", "#0b1530", 62, .64)], pick: 0 },
+  { id: "nombre", n: "Tu nombre", d: "8 estilos para elegir", fb: "combo-flores", dis: "dis-flores", texts: [T("Sofía", "Great Vibes", "400", "#4F378B", "#ffffff", 24, .56)], pick: 0 },
+  { id: "arte", n: "Arte", d: "Diseños listos para personalizar", fb: "combo-galaxia", dis: "dis-mariposas", texts: [], designs: true },
+];
+// Nombres de muestra que se reemplazan por el nombre del cliente
+const NAME_SAMPLES = new Set(["M.B.", "Sofía", "LUCAS", "Valentina", "MARTU 10", "ROCCO", "TU NOMBRE", "MARTU", "Ana & Juan"]);
+function nameText(sample, name) {
+  name = String(name || "").trim(); if (!name) return sample;
+  if (/^([A-Z]\.)+$/.test(sample)) return name.split(/\s+/).filter(Boolean).map(w => w[0].toUpperCase() + ".").join("").slice(0, 8);
+  const num = sample.match(/\s(\d+)$/); const base = num ? sample.slice(0, -num[0].length) : sample;
+  const out = base === base.toUpperCase() ? name.toUpperCase() : name;
+  return num ? out + num[0] : out;
+}
 
 const STYLE_N = { acuarela: "acuarela", anime: "anime", cartoon3d: "dibujo 3D", popart: "pop art", minimal: "minimalista", foto: "foto realista", floral: "floral", graffiti: "graffiti", retro: "retro 80s" };
-let S = { cart: [], aiStyle: "acuarela", step: 1, brand: "apple", model: null, caseType: "transparente", caseColor: "#141217", finish: "brillo", bg: "none", layers: [], sel: null, qty: 1, envio: "retiro", name: "", phone: "", note: "", mejora: false };
+let S = { cart: [], aiStyle: "acuarela", step: 1, brand: "apple", model: null, caseType: "transparente", caseColor: "#141217", finish: "brillo", bg: "none", layers: [], sel: null, qty: 1, envio: "retiro", name: "", phone: "", note: "", mejora: false, myName: "", intent: null };
 const IMGS = new Map(); // id -> {img: HTMLImageElement|Canvas, blob}
 
 /* ---------- Persistencia (IndexedDB) ---------- */
@@ -122,8 +142,9 @@ async function kvSet(k, v) { const d = await idb(); if (!d) return; return new P
 async function kvGet(k) { const d = await idb(); if (!d) return null; return new Promise(r => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); }
 let saveT;
 const allLayers = () => S.layers.concat(...(S.cart || []).map(it => it.layers));
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { const st = JSON.parse(JSON.stringify(S)); const blobs = {}, cuts = {}; allLayers().forEach(l => { const it = l.type === "img" && IMGS.get(l.src); if (it) { blobs[l.src] = it.blob; if (it.cutBlob) cuts[l.src] = it.cutBlob; } }); kvSet("state", { st, blobs, cuts, t: Date.now() }); }, 400); }
+function save() { if (KIOSK) return; clearTimeout(saveT); saveT = setTimeout(() => { const st = JSON.parse(JSON.stringify(S)); const blobs = {}, cuts = {}; allLayers().forEach(l => { const it = l.type === "img" && IMGS.get(l.src); if (it) { blobs[l.src] = it.blob; if (it.cutBlob) cuts[l.src] = it.cutBlob; } }); kvSet("state", { st, blobs, cuts, t: Date.now() }); }, 400); }
 async function restore() {
+  if (KIOSK) return false;
   const d = await kvGet("state"); if (!d || !d.st) return false;
   for (const [id, blob] of Object.entries(d.blobs || {})) { try { const it = { img: await blobToImg(blob), blob, alpha: blob.type === "image/png" }; const cb = d.cuts && d.cuts[id]; if (cb) { it.cut = await blobToImg(cb); it.cutBlob = cb; } IMGS.set(id, it); } catch (e) { } }
   S = Object.assign(S, d.st); const okL = l => l.type !== "img" || IMGS.has(l.src); S.layers = S.layers.filter(okL); S.cart = (S.cart || []).map(it => Object.assign(it, { layers: it.layers.filter(okL) })).filter(it => it.layers.length || it.bg !== "none"); S.layers.forEach(l => { if (l.cut && !(IMGS.get(l.src) || {}).cut) l.cut = false; }); S.sel = null;
@@ -159,7 +180,7 @@ function go(step, fromPop) {
   $$(".steps li").forEach(li => { const n = +li.dataset.step; li.classList.toggle("on", n === step); li.classList.toggle("done", n < step); });
   const u = new URL(location.href); if (step === 1) u.searchParams.delete("paso"); else u.searchParams.set("paso", ["", "modelo", "diseno", "pedido"][step]);
   if (!fromPop && u.href !== location.href) history[go.started ? "pushState" : "replaceState"](null, "", u.href); go.started = true;
-  if (step === 2) { track("CustomizeProduct"); requestAnimationFrame(() => { fitCanvas(); draw(); }); }
+  if (step === 2) { track("CustomizeProduct"); requestAnimationFrame(() => { fitCanvas(); draw(); renderProps(); }); }
   if (step === 3) { $("#ok1").checked = $("#ok2").checked = false; $("#send").disabled = true; renderQuote(); track("AddToCart", { value: unitPrice().ef * S.qty, currency: "ARS" }); }
   window.scrollTo({ top: 0, behavior: "smooth" }); save();
 }
@@ -358,13 +379,16 @@ async function applyCombo(c) {
   S.layers = []; S.bg = "none"; S.sel = null;
   try {
     if (c.tpl) { applyTemplate(c.tpl, true); }
+    if (c.bg) S.bg = c.bg;
     if (c.dis) await loadDesign(c.dis);
     if (c.slot) { const [x, y, w, h, r] = c.slot; S.layers.push({ id: uid(), type: "slot", clip: { x: x * m.w, y: y * m.h, w: w * m.w, h: h * m.h, r }, x: 0, y: 0, rot: 0 }); }
-    c.texts.forEach(t => S.layers.push({ id: uid(), type: "text", text: t.text, font: t.font, w: t.w, size: t.size, color: t.color, stroke: t.stroke, x: m.w / 2, y: m.h * t.y, rot: t.rot }));
+    const tx = c.texts.map(t => ({ id: uid(), type: "text", text: NAME_SAMPLES.has(t.text) ? nameText(t.text, S.myName) : t.text, nm: NAME_SAMPLES.has(t.text) ? t.text : undefined, font: t.font, w: t.w, size: t.size, color: t.color, stroke: t.stroke, x: m.w / 2, y: m.h * t.y, rot: t.rot }));
+    S.layers.push(...tx); if (c.pick !== undefined && tx[c.pick]) S.sel = tx[c.pick].id; await fitNames(tx, m);
     track("CustomizeProduct", { content_name: "combo_" + c.id });
   } catch (e) { toast("No pudimos cargar ese diseño."); }
   renderTools(); renderOptions(); draw(); save();
-  toast(S.layers.some(l => l.type === "slot") ? "Tocá el recuadro con + para poner tu foto, y tocá el texto para cambiarlo" : "Tocá el texto para poner tu nombre", 3500);
+  if (c.designs) { const d = $("#designs"); d && d.scrollIntoView({ behavior: "smooth", block: "center" }); toast("Elegí un diseño de fondo y sumale tu nombre o stickers", 3500); return; }
+  toast(S.layers.some(l => l.type === "slot") ? (KIOSK ? "Para poner tus fotos, tocá «Usar mis fotos» y seguí en tu celular" : "Tocá el recuadro con + para poner tu foto, y tocá el texto para cambiarlo") : "Tocá el texto para poner tu nombre", 3500);
 }
 /* Plantillas (collage, nombre, iniciales) */
 function applyTemplate(t, quiet) {
@@ -402,8 +426,8 @@ function renderTools() {
     h += `<div class="pt"><button data-a="replace">🔁 Cambiar foto</button><button data-a="fill">⤢ Rellenar</button><button data-a="fit">⊡ Encajar</button><button data-a="center">⊕ Centrar</button><button data-a="flip">⇋ Espejo</button><button data-a="r90">↻ 90°</button></div>`;
     h += `<label>Tamaño <input type="range" min="10" max="400" value="${sz}" data-k="size"></label>`;
     h += `<div class="chips">${[["none", "Original"], ["vivo", "Vivo"], ["bn", "B/N"], ["sepia", "Retro"]].map(([v, n]) => `<button class="${l.fx === v ? "on" : ""}" data-fx="${v}">${n}</button>`).join("")}</div>`;
-    h += `<button class="ai" data-a="cut">${l.cut ? "↩ Volver a poner el fondo" : "✂ Quitar fondo con IA (personas)"}</button>`;
-    h += `<div class="ai2"><button class="ai alt" data-a="mejorar">✨ Mejorar foto (HD)</button><button class="ai alt" data-a="estilo">🎨 Pasar a ${STYLE_N[S.aiStyle] || "estilo"}</button></div>`;
+    h += `<button class="ai" data-a="cut">${l.cut ? "↩ Volver a poner el fondo" : "✂ Quitar fondo (personas)"}</button>`;
+    if (CFG.ia) h += `<div class="ai2"><button class="ai alt" data-a="mejorar">✨ Mejorar foto (HD)</button><button class="ai alt" data-a="estilo">🎨 Pasar a ${STYLE_N[S.aiStyle] || "estilo"}</button></div>`;
   } else {
     if (!l.sticker) {
       h += `<label>Texto <textarea id="tText" rows="2" maxlength="80">${l.text.replace(/</g, "&lt;")}</textarea></label>`;
@@ -423,9 +447,9 @@ function onTools(e) {
   const l = sel(); if (!l) return; const t = e.target.closest("button,input,textarea"); if (!t) return;
   const m = model();
   if (e.type === "input") {
-    if (t.id === "tText") l.text = t.value || " ";
+    if (t.id === "tText") { l.text = t.value || " "; if (l.nm) { delete l.nm; } }
     else if (t.dataset.k === "size") { const it = IMGS.get(l.src); l.s = Math.max(m.w / it.img.width, m.h / it.img.height) * t.value / 100; }
-    else if (t.dataset.k === "tsize") l.size = +t.value;
+    else if (t.dataset.k === "tsize") { l.size = +t.value; l.size0 = l.size; }
     else if (t.dataset.k === "ssize") l.s = +t.value / IMGS.get(l.src).img.width;
     else if (t.dataset.k === "rot") l.rot = +t.value;
     else if (t.dataset.k === "color") l.color = t.value;
@@ -558,11 +582,16 @@ function renderQuote() {
   $("#fName").value = S.name; $("#fPhone").value = S.phone; $("#fNote").value = S.note; $("#fMejora").checked = S.mejora;
   const pc = $("#qThumb"); const pv = previewFile(); pc.width = pv.width; pc.height = pv.height; pc.getContext("2d").drawImage(pv, 0, 0);
   $("#qWarn").hidden = !(S._dpi && S._dpi < 120);
+  const photo = allLayers().some(l => l.type === "img" && !l.sticker && !l.design && IMGS.has(l.src));
+  $("#mejoraBox").hidden = !photo; if (!photo && S.mejora) { S.mejora = false; $("#fMejora").checked = false; }
 }
 function orderCode() { const d = new Date(); return "TF-" + String(d.getDate()).padStart(2, "0") + String(d.getMonth() + 1).padStart(2, "0") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
 function itemLines(n) {
   const texts = S.layers.filter(l => l.type === "text" && !l.sticker).map(l => `"${l.text.replace(/\n/g, " ")}" (${l.font})`).join(", ");
   return [`${n ? `*Funda ${n}*: ` : "Celular: "}${model().name}`, `Funda: ${caseName()}${S.bg !== "none" ? " con fondo impreso" : ""} · ${finName()}`, `Cantidad: ${S.qty}`, texts ? `Textos: ${texts}` : "", S._dpi ? `Calidad de foto: ${S._dpi} DPI` : ""];
+}
+function itemTech(n, pre) { // datos para el taller (van en el .txt del pedido, no en el WhatsApp)
+  const m = model(); return [`${n ? `Funda ${n}` : "Funda"}: ${m.name} (${m.id})`, `  Archivos: ${pre}-impresion-${m.id}.png (color), ${pre}-capa-blanco.png, ${pre}-capa-barniz.png`, `  Tamaño de impresión: ${m.w} × ${m.h} mm a ${CFG.pxmm} px/mm (${Math.round(CFG.pxmm * 25.4)} dpi)`, `  Funda: ${caseName()} · Terminación: ${finName()}${S.finish === "mate" ? " (sin capa de laca)" : S.finish === "sector" ? " (laca solo en textos y stickers)" : " (laca en todo el diseño)"}`, `  Blanco: ${S.caseType === "color" && S.caseColor === "#fbfbfb" ? "no lleva (funda blanca)" : "capa-blanco = máscara negra donde va blanco"}`, `  Cantidad: ${S.qty}`].join("\n");
 }
 function orderText(code, subido) {
   const u = unitPrice(), N = totalQty(), all = S.cart.concat([currentItem()]);
@@ -573,7 +602,7 @@ function orderText(code, subido) {
     ...lines,
     `Total: ${N} ${N > 1 ? "fundas" : "funda"} · Precio efectivo ${money(u.ef * N)} (lista ${money(listaDe(u.ef * N))})`,
     `Entrega: ${S.envio === "retiro" ? "Retiro en el local" : "Envío a domicilio o sucursal"}`,
-    S.mejora ? `Pido que mejoren/retoquen la foto antes de imprimir.` : "",
+    S.mejora ? `🛠 Pido retoque de foto: mándenme la versión retocada para aprobarla de nuevo antes de imprimir.` : "",
     `Nombre: ${S.name}`, S.phone ? `Teléfono: ${S.phone}` : "", S.note ? `Nota: ${S.note}` : "",
     `✅ Revisé y aprobé el diseño para imprimir.`,
     subido ? `📁 Los archivos ya están cargados en el sistema de Team con el código ${code}.` : `Te mando el diseño en este chat.`,
@@ -599,7 +628,10 @@ async function sendOrder(e) {
     }
     track("InitiateCheckout", { value: unitPrice().ef * totalQty(), currency: "ARS", num_items: totalQty() });
     if (CFG.drive) {
-      let ok = 0; const todo = files.concat([new File([txt], `${code}-pedido.txt`, { type: "text/plain" })]);
+      let ok = 0; const all2 = S.cart.concat([currentItem()]);
+      const tech = all2.map((it, i) => withItem(it, () => itemTech(all2.length > 1 ? i + 1 : 0, all2.length > 1 ? `${code}-funda${i + 1}` : code))).join("\n");
+      const info = `${txt}\n\n--- Para el taller ---\nCódigo: ${code}\nOrigen: ${KIOSK ? "kiosco del local" : "web"}\n${tech}\n\nNo imprimir hasta confirmar el pedido con el cliente por WhatsApp.`;
+      const todo = files.concat([new File([info], `${code}-pedido.txt`, { type: "text/plain" })]);
       for (const f of todo) {
         btn.textContent = `Enviando tu diseño a Team… ${ok + 1}/${todo.length}`;
         if (await driveUpload(code, f)) ok++; else break;
@@ -610,8 +642,10 @@ async function sendOrder(e) {
         $("#doneMsg").textContent = "¡Tu diseño ya llegó a Team en máxima calidad! Último paso: avisanos por WhatsApp para confirmar el pedido y coordinar la entrega.";
         $("#doneWa").textContent = "Confirmar por WhatsApp"; $("#doneWa").href = `https://wa.me/${CFG.wa}?text=${encodeURIComponent(t2)}`;
         $("#doneDl").onclick = () => files.forEach(downloadFile); $("#doneDl").textContent = "Descargar una copia de mi diseño";
+        if (KIOSK) { $("#doneWa").hidden = true; $("#doneDl").hidden = true; $("#doneQr").hidden = false; $("#doneQr").innerHTML = `<b>Escaneá con tu celular para confirmar por WhatsApp</b>${qrSVG(`https://wa.me/${CFG.wa}?text=${encodeURIComponent(`Hola Team! Confirmo mi pedido de fundas ${code} (lo diseñé en el kiosco del local). Mi nombre: ${S.name}`)}`)}<span>O mostrale el código <b>${code}</b> a un vendedor.</span>`; setTimeout(() => kAsk(`<h3>¡Listo! Pedido ${code}</h3><p>Por tu privacidad, la pantalla se borra en <b>{t}</b> segundos.</p>`, "done", 30), K_DONE * 1000); }
         $("#done").scrollIntoView({ behavior: "smooth" }); btn.disabled = false; btn.textContent = "Aprobar y seguir por WhatsApp"; return;
       }
+      if (KIOSK) { toast(`No pudimos enviar tu diseño. Pedile ayuda a un vendedor con el código ${code}.`, 8000); btn.disabled = false; btn.textContent = "Reintentar envío"; return; }
     }
     let copied = false; try { await navigator.clipboard.writeText(txt); copied = true; } catch (_) { }
     $("#doneMsg").textContent = copied ? "Falta un paso: mandanos el diseño por WhatsApp para confirmar el pedido. El mensaje ya está copiado, pegalo si no aparece." : "Falta un paso: mandanos el diseño por WhatsApp para confirmar el pedido.";
@@ -680,12 +714,97 @@ function renderOptions() {
   $("#caseOpts").innerHTML = CASES.map(([v, n, d]) => `<button class="opt ${S.caseType === v ? "on" : ""}" data-case="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
   $("#caseColors").hidden = S.caseType !== "color";
   $("#caseColors").innerHTML = CASE_COLORS.map(([c, n]) => `<button class="${S.caseColor === c ? "on" : ""}" data-cc="${c}" style="background:${c}" aria-label="Funda ${n}" title="${n}"></button>`).join("") + `<small>Según stock del modelo; te confirmamos por WhatsApp.</small>`;
-  $("#finOpts").innerHTML = FIN.map(([v, n, d]) => `<button class="opt ${S.finish === v ? "on" : ""}" data-fin="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
+  $("#finOpts").innerHTML = FIN.map(([v, n, d]) => `<button class="opt fin ${S.finish === v ? "on" : ""}" data-fin="${v}">${finDemo(v)}<b>${n}</b><small>${d}</small></button>`).join("");
   $("#bgs").innerHTML = BGS.map(b => `<button class="${S.bg === b ? "on" : ""} ${b === "none" ? "nobg" : ""}" data-bg="${b}" aria-label="Fondo ${b === "none" ? "sin color" : b}" style="background:${b === "none" ? "" : b.startsWith("lg:") ? `linear-gradient(135deg,${b.split(":")[1]},${b.split(":")[2]})` : b}">${b === "none" ? "∅" : ""}</button>`).join("");
   $("#combos").innerHTML = COMBOS.map((c, i) => `<button data-combo="${i}"><img src="/fundas/img/combo-${c.id}.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg'}))"><span>${c.n}</span></button>`).join("");
   $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="/fundas/img/${f}-t.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
   $("#stickers").innerHTML = STK.map(n => `<button data-sti="${n}" aria-label="Sticker ${n}"><img src="/fundas/img/stk-${n}.webp" alt="" loading="lazy"></button>`).join("") + STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
+
+function finDemo(v) { return `<i class="fin-demo f-${v}"><img src="/fundas/img/${FIN_IMG[v]}.webp" alt="" loading="lazy" onerror="this.remove()"><em>Aa</em><u>★</u></i>`; }
+
+/* ---------- Intenciones (portada) ---------- */
+function renderIntents() {
+  $("#intents").innerHTML = INTENTS.map(it => `<button data-intent="${it.id}" class="${S.intent === it.id ? "on" : ""}"><img src="/fundas/img/int-${it.id}.webp" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/fundas/img/${it.fb}.webp'}else this.remove()"><b>${it.n}</b><span>${it.d}</span></button>`).join("");
+  const it = INTENTS.find(i => i.id === S.intent), bar = $("#intentBar");
+  bar.hidden = !it; if (it) bar.innerHTML = `Elegiste <b>${it.n}</b>. Ahora elegí tu celular y te abrimos esa plantilla. <button type="button" class="link" data-intent-clear>Quitar</button>`;
+  $("#finCompare").innerHTML = FIN.map(([v, n, d]) => `<div class="fin-card">${finDemo(v)}<b>${n}</b><span>${d}</span></div>`).join("");
+}
+const designEmpty = () => !S.layers.length && S.bg === "none";
+function intentAfterModel() {
+  const it = INTENTS.find(i => i.id === S.intent); const box = $("#intentApply"); if (!it) { box.hidden = true; return; }
+  if (designEmpty()) { S.intent = null; applyCombo(it); box.hidden = true; return; }
+  // ya hay un diseño: no lo pisamos, ofrecemos aplicar la plantilla
+  box.hidden = false; box.innerHTML = `<span>Tenés un diseño en curso. ¿Querés usar la plantilla <b>${it.n}</b>?</span><button type="button" class="btn" data-ia-yes>Usar ${it.n}</button><button type="button" class="link" data-ia-no>Seguir con mi diseño</button>`;
+  $$("#tabs button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === "plantillas")); $$(".tab").forEach(t => t.hidden = t.id !== "tab-plantillas");
+}
+
+/* ---------- Tu nombre en varios diseños ---------- */
+const PROPS = () => COMBOS.filter(c => c.dis && c.texts.some(t => NAME_SAMPLES.has(t.text))).concat(INTENTS.filter(i => i.id === "futbol"));
+const DIS_IDS = new Map();
+async function disLayer(f, m) {
+  let id = DIS_IDS.get(f); if (!id || !IMGS.has(id)) { const blob = await (await fetch(`/fundas/img/${f}.webp`)).blob(); const it = await normalize(blob, true); id = uid(); IMGS.set(id, it); DIS_IDS.set(f, id); }
+  const it = IMGS.get(id); return { id: uid(), type: "img", src: id, x: m.w / 2, y: m.h / 2, s: Math.max(m.w / it.img.width, m.h / it.img.height), rot: 0, fx: "none", cut: false, design: true };
+}
+let propsT, propsN = 0;
+function renderProps() { clearTimeout(propsT); propsT = setTimeout(renderPropsNow, 250); }
+async function renderPropsNow() {
+  const m = model(), box = $("#props"); if (!m || !box) return; const n = ++propsN; const list = PROPS();
+  const items = [];
+  for (const c of list) {
+    const L = []; try { if (c.dis) L.push(await disLayer(c.dis, m)); } catch (e) { }
+    c.texts.forEach(t => L.push({ id: uid(), type: "text", text: NAME_SAMPLES.has(t.text) ? nameText(t.text, S.myName) : t.text, nm: NAME_SAMPLES.has(t.text) ? t.text : undefined, font: t.font, w: t.w, size: t.size, color: t.color, stroke: t.stroke, x: m.w / 2, y: m.h * t.y, rot: t.rot }));
+    items.push({ c, L });
+  }
+  await fontsReady(items.flatMap(i => i.L)); items.forEach(i => i.L.forEach(l => l.nm && fitText(l, m)));
+  if (n !== propsN) return;
+  box.innerHTML = ""; const H = 150, k = H / (m.h + 8);
+  items.forEach(({ c, L }, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.prop = i; const cv2 = document.createElement("canvas"); cv2.width = Math.round((m.w + 8) * k * 2); cv2.height = H * 2;
+    const it = Object.assign(currentItem(), { layers: L, bg: c.bg || "none", finish: S.finish });
+    const sv = V; V = { k: k * 2, ox: 4 * k * 2, oy: 4 * k * 2, dpr: 1 }; try { withItem(it, () => draw(cv2)); } finally { V = sv; }
+    b.appendChild(cv2); const sp = document.createElement("span"); sp.textContent = c.n; b.appendChild(sp); box.appendChild(b);
+  });
+  box.onclick = e => { const b = e.target.closest("[data-prop]"); if (b) applyCombo(items[+b.dataset.prop].c); };
+}
+// achica los nombres largos para que entren en la funda (nunca agranda por encima del tamaño del diseño)
+const MEAS = document.createElement("canvas").getContext("2d");
+function fitText(l, m) {
+  if (l.size0 === undefined) l.size0 = l.size;
+  const lines = String(l.text).split("\n"); MEAS.font = `${l.w || 800} ${l.size0}px "${l.font}"`;
+  const wMax = Math.max(...lines.map(t => MEAS.measureText(t).width)) || 1;
+  const vertical = Math.abs(Math.round((l.rot || 0) / 90)) % 2 === 1, lim = (vertical ? m.h * .78 : m.w * .86);
+  l.size = Math.min(l.size0, l.size0 * lim / wMax);
+}
+async function fitNames(layers, m) { const L = layers.filter(l => l.type === "text" && l.nm); if (!L.length) return; await fontsReady(L); L.forEach(l => fitText(l, m)); }
+function setMyName(v) {
+  S.myName = v; let ch = false;
+  S.layers.forEach(l => { if (l.type === "text" && l.nm) { l.text = nameText(l.nm, v); ch = true; } });
+  if (ch) { const m = model(); fitNames(S.layers, m).then(() => draw()); draw(); } renderProps(); save();
+}
+
+/* ---------- Modo kiosco táctil (sesión privada) ---------- */
+const KIOSK = (() => { try { const q = new URLSearchParams(location.search).get("modo"); if (q === "kiosco") sessionStorage.setItem("te-kiosco", "1"); if (q === "casa") sessionStorage.removeItem("te-kiosco"); return sessionStorage.getItem("te-kiosco") === "1"; } catch (e) { return false; } })();
+const K_IDLE = 120, K_WARN = 25, K_DONE = 60;
+let kIdle = 0, kTimer = null, kMode = null;
+function kReset() { location.replace(location.pathname + "?modo=kiosco"); }
+function kAsk(html, mode, secs) {
+  kMode = mode; const md = $("#kModal"); md.hidden = false; let t = secs;
+  const paint = () => { $("#kBody").innerHTML = html.replace("{t}", t); }; paint();
+  clearInterval(kAsk.iv); kAsk.iv = setInterval(() => { t--; if (t <= 0) { clearInterval(kAsk.iv); kReset(); } else paint(); }, 1000);
+}
+function kClose() { clearInterval(kAsk.iv); $("#kModal").hidden = true; kMode = null; kIdle = 0; }
+function kInit() {
+  document.documentElement.classList.add("kiosk");
+  const logo = $(".logo"); if (logo) { logo.removeAttribute("href"); logo.setAttribute("aria-disabled", "true"); }
+  ["pointerdown", "keydown", "input", "wheel"].forEach(ev => addEventListener(ev, () => { if (!kMode) kIdle = 0; }, { passive: true, capture: true }));
+  kTimer = setInterval(() => { if (kMode) return; kIdle++; const busy = S.step > 1 || S.layers.length || S.cart.length; if (kIdle >= (busy ? K_IDLE : K_IDLE * 2)) kAsk(`<h3>¿Seguís ahí?</h3><p>Por tu privacidad, en <b>{t}</b> segundos borramos el diseño y la pantalla vuelve a empezar.</p>`, "idle", K_WARN); }, 1000);
+  $("#kNo").onclick = kClose; $("#kYes").onclick = kReset;
+  $("#kReset").onclick = () => kAsk(`<h3>¿Empezar de nuevo?</h3><p>Se borra el diseño de esta pantalla. Se reinicia sola en <b>{t}</b> segundos.</p>`, "reset", 15);
+  $("#kPhone").onclick = () => kAsk(`<h3>Seguí en tu celular</h3><p>Escaneá el código con la cámara y diseñá tu funda con tus fotos desde tu celu.</p>${qrSVG(location.origin + location.pathname + "?modo=casa")}<p class="fine">Esta pantalla se reinicia en <b>{t}</b> segundos.</p>`, "phone", 90);
+  $("#fPhoneLbl").textContent = "Tu WhatsApp (para avisarte)"; $("#fPhone").required = true;
+}
+function qrSVG(text) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); return `<div class="qr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div>`; } catch (e) { return `<p>${text}</p>`; } }
 
 /* ---------- Arranque ---------- */
 async function init() {
@@ -693,15 +812,23 @@ async function init() {
   const p1 = unitPrice(1), p2 = unitPrice(2);
   $("#hReg").textContent = money(p1.regular); $("#hLista").textContent = money(p1.lista); $("#hEf").textContent = money(p1.ef); $("#hPromo").textContent = money(p2.ef * 2);
   $$(".ctaPrice").forEach(e => e.textContent = money(p1.ef));
-  renderBrands(); renderModels(); renderOptions(); renderAI();
-  $("#aiStyles").addEventListener("click", e => { const b = e.target.closest("[data-sty]"); if (!b) return; S.aiStyle = b.dataset.sty; renderAI(); renderTools(); save(); });
-  $("#aiGo").onclick = aiCreate;
-  $$("#aiIdeas button").forEach(b => b.onclick = () => { $("#aiPrompt").value = b.textContent; });
+  if (KIOSK) kInit();
+  if (!CFG.ia) { const t = $('[data-tab="ia"]'); if (t) t.remove(); const p = $("#tab-ia"); if (p) p.remove(); }
+  renderBrands(); renderModels(); renderOptions(); renderIntents(); if (CFG.ia) renderAI();
+  $("#myName").value = S.myName || ""; $("#myName").addEventListener("input", e => setMyName(e.target.value));
+  $("#intents").addEventListener("click", e => { const b = e.target.closest("[data-intent]"); if (!b) return; S.intent = b.dataset.intent; save(); renderIntents(); track("CustomizeProduct", { content_name: "intent_" + S.intent }); if (S.model && S.step === 1) { /* ya eligió celular antes */ } $("#elegir").scrollIntoView({ behavior: "smooth" }); });
+  $("#intentBar").addEventListener("click", e => { if (e.target.closest("[data-intent-clear]")) { S.intent = null; save(); renderIntents(); } });
+  $("#intentApply").addEventListener("click", e => { const it = INTENTS.find(i => i.id === S.intent); if (e.target.closest("[data-ia-yes]") && it) { S.intent = null; $("#intentApply").hidden = true; applyCombo(it); toast("Si querés volver a tu diseño anterior, tocá ↶", 3000); } if (e.target.closest("[data-ia-no]")) { S.intent = null; $("#intentApply").hidden = true; save(); renderIntents(); } });
+  if (CFG.ia) {
+    $("#aiStyles").addEventListener("click", e => { const b = e.target.closest("[data-sty]"); if (!b) return; S.aiStyle = b.dataset.sty; renderAI(); renderTools(); save(); });
+    $("#aiGo").onclick = aiCreate;
+    $$("#aiIdeas button").forEach(b => b.onclick = () => { $("#aiPrompt").value = b.textContent; });
+  }
   if (S.qty < 1) S.qty = 1;
   // Paso 1
   $("#brands").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; S.brand = b.dataset.b; $("#q").value = ""; renderModels.all = false; renderBrands(); renderModels(); });
   $("#q").addEventListener("input", renderModels);
-  $("#models").addEventListener("click", e => { if (e.target.closest("[data-all]")) { renderModels.all = true; renderModels(); return; } const b = e.target.closest("[data-m]"); if (!b) return; const prev = S.model; S.model = b.dataset.m; if (prev && prev !== S.model) S.layers.forEach(l => { const m = model(); l.x = Math.min(l.x, m.w); l.y = Math.min(l.y, m.h); }); track("ViewContent", { content_name: model().name }); $("#modelName").textContent = model().name; go(2); });
+  $("#models").addEventListener("click", e => { if (e.target.closest("[data-all]")) { renderModels.all = true; renderModels(); return; } const b = e.target.closest("[data-m]"); if (!b) return; const prev = S.model; S.model = b.dataset.m; if (prev && prev !== S.model) S.layers.forEach(l => { const m = model(); l.x = Math.min(l.x, m.w); l.y = Math.min(l.y, m.h); }); track("ViewContent", { content_name: model().name }); $("#modelName").textContent = model().name; go(2); intentAfterModel(); renderProps(); });
   $("#noModel").href = `https://wa.me/${CFG.wa}?text=${encodeURIComponent("Hola Team! No encuentro mi celular en el kiosco de fundas. Tengo un ")}`;
   // Paso 2
   const c = cv();
@@ -727,7 +854,7 @@ async function init() {
   $("#stickers").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) addSticker(b.dataset.st); const bi = e.target.closest("[data-sti]"); if (bi) addStickerImg(bi.dataset.sti); });
   $("#caseOpts").addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (!b) return; S.caseType = b.dataset.case; renderOptions(); draw(); save(); });
   $("#caseColors").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (!b) return; S.caseColor = b.dataset.cc; renderOptions(); draw(); save(); });
-  $("#finOpts").addEventListener("click", e => { const b = e.target.closest("[data-fin]"); if (!b) return; S.finish = b.dataset.fin; renderOptions(); draw(); save(); });
+  $("#finOpts").addEventListener("click", e => { const b = e.target.closest("[data-fin]"); if (!b) return; S.finish = b.dataset.fin; renderOptions(); draw(); save(); renderProps(); });
   $("#layerTools").addEventListener("click", onTools); $("#layerTools").addEventListener("input", onTools);
   $$(".toQuote").forEach(b => b.onclick = () => go(3));
   $("#quality").addEventListener("click", e => { if (e.target.closest("[data-q=mejora]")) { S.mejora = true; renderQuality(); save(); toast("Listo: la mejoramos en Team antes de imprimir"); } });
@@ -749,7 +876,7 @@ async function init() {
   $("#order").addEventListener("submit", sendOrder);
   const okUpd = () => { $("#send").disabled = !($("#ok1").checked && $("#ok2").checked); }; $("#ok1").onchange = okUpd; $("#ok2").onchange = okUpd;
   $("#editAgain").onclick = () => { $("#ok1").checked = $("#ok2").checked = false; $("#send").disabled = true; go(2); };
-  $("#newCase").onclick = () => { Object.assign(S, { cart: [], model: null, layers: [], bg: "none", sel: null, qty: 1, caseType: "transparente", caseColor: "#141217", finish: "brillo", mejora: false, note: "", _dpi: null }); HIST.length = 0; REDO.length = 0; pendingSlot = null; updUndo(); renderOptions(); renderModels(); go(1); };
+  $("#newCase").onclick = () => { Object.assign(S, { cart: [], model: null, layers: [], bg: "none", sel: null, qty: 1, caseType: "transparente", caseColor: "#141217", finish: "brillo", mejora: false, note: "", _dpi: null, intent: null }); HIST.length = 0; REDO.length = 0; pendingSlot = null; updUndo(); renderOptions(); renderModels(); go(1); };
   const want = new URLSearchParams(location.search).get("paso");
   if (S.model) $("#modelName").textContent = model().name;
   go(had && S.model && want ? { diseno: 2, pedido: 3 }[want] || 1 : 1);

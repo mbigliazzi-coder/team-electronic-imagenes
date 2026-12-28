@@ -19,6 +19,7 @@
 <header class="top">
   <a class="logo" href="https://teamelectronic.com.ar/" aria-label="Team Electronic, ir a la tienda"><!--LOGO--></a>
   <span class="tag">Fundas personalizadas</span>
+  <button id="kReset" class="k-only k-reset" type="button">Empezar de nuevo</button>
   <a class="wa-top" href="https://wa.me/5493462591003?text=Hola%20Team!%20Tengo%20una%20consulta%20sobre%20las%20fundas%20personalizadas." target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">WhatsApp</a>
 </header>
 
@@ -34,22 +35,28 @@
   <div class="lp-hero">
     <img class="lp-hero-img" src="/fundas/img/hero.webp" alt="Tres fundas personalizadas: collage de fotos, nombre y mascota" onerror="this.remove()">
     <div class="lp-hero-txt">
-      <p class="eyebrow">Impresión UV premium</p>
-      <h1>Tu foto favorita,<br><em>en tu funda</em></h1>
-      <p class="lead">Diseñala en minutos desde tu celu y mirá cómo queda antes de pedirla.</p>
+      <p class="eyebrow">Fundas personalizadas · Impresión UV</p>
+      <h1>Llevá lo que amás<br><em>en tu funda</em></h1>
+      <p class="lead">Tus fotos, tu nombre o tu número. La diseñás en minutos y la ves antes de pedirla.</p>
       <div class="lp-price">
         <div class="lp-ef"><small>Precio efectivo</small><b id="hEf"></b><span>funda incluida</span></div>
         <div class="lp-other"><span>Lista <b id="hLista"></b></span><span>Regular <s id="hReg"></s></span></div>
       </div>
       <p class="lp-promo">🔥 2 fundas por <b id="hPromo"></b></p>
-      <a href="#elegir" class="btn big lp-cta">Diseñar mi funda →</a>
+      <a href="#amas" class="btn big lp-cta">Diseñar mi funda →</a>
     </div>
   </div>
+  <section id="amas" class="lp-sec lp-intents">
+    <p class="eyebrow">Empezá por lo que te gusta</p>
+    <h2>¿Qué querés llevar?</h2>
+    <div id="intents" class="intents"></div>
+  </section>
   <ul class="trust"><li><i>📦</i>Funda incluida</li><li><i>✨</i>Brillo UV</li><li><i>👀</i>Ves el resultado</li><li><i>💬</i>Atención humana</li></ul>
 
   <section id="elegir" class="lp-sec">
     <p class="eyebrow">Paso 1</p>
     <h2>¿Qué celular tenés?</h2>
+    <p id="intentBar" class="intent-bar" hidden></p>
     <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: Samsung A15, 16 Pro)" aria-label="Buscar modelo"></div>
     <div id="brands" class="brands" role="tablist"></div>
     <div id="models" class="models"></div>
@@ -63,18 +70,18 @@
     <div class="lp-uv"><img src="/fundas/img/macro-uv.webp" alt="Detalle de impresión UV con brillo en relieve" loading="lazy">
       <ul class="feats">
         <li><i>🎨</i><b>Colores que duran</b><span>Tinta UV curada al instante, resiste el uso diario.</span></li>
-        <li><i>✨</i><b>Brillo en relieve</b><span>Barniz que se siente al tacto, donde vos elijas.</span></li>
+        <li><i>✨</i><b>Brillo en relieve</b><span>Laca UV que se siente al tacto, donde vos elijas.</span></li>
         <li><i>⚪</i><b>Blanco de base</b><span>En fundas transparentes los colores no se lavan.</span></li>
-        <li><i>👀</i><b>Lo ves antes</b><span>Lo que aprobás es exactamente lo que imprimimos.</span></li>
+        <li><i>👀</i><b>Lo ves antes</b><span>Mirás tu diseño en la funda antes de aprobarlo.</span></li>
       </ul>
     </div>
   </section>
 
   <section class="lp-sec">
-    <p class="eyebrow">Con IA, si querés</p>
-    <h2>Tu foto, convertida en arte</h2>
-    <img class="lp-wide" src="/fundas/img/antes-despues.webp" alt="Una foto de un gato convertida en funda con ilustración acuarela" loading="lazy">
-    <p class="lead dark">Usala tal cual o pasala a acuarela, ilustración o pop art.</p>
+    <p class="eyebrow">Terminación</p>
+    <h2>Mate, laca sectorizada o laca full</h2>
+    <p class="lead dark">La elegís en el editor y la ves aplicada en tu diseño.</p>
+    <div id="finCompare" class="fin-compare"></div>
   </section>
 
   <section class="lp-promo-card">
@@ -87,8 +94,8 @@
     <h2>Tu funda en 3 pasos</h2>
     <ol>
       <li><img src="/fundas/img/paso1.webp" alt="" loading="lazy" onerror="this.remove()"><b>Elegí tu celular</b><span>iPhone, Samsung, Motorola y Xiaomi.</span></li>
-      <li><img src="/fundas/img/paso2.webp" alt="" loading="lazy" onerror="this.remove()"><b>Diseñala</b><span>Fotos, nombre, stickers o IA.</span></li>
-      <li><img src="/fundas/img/paso3.webp" alt="" loading="lazy" onerror="this.remove()"><b>La imprimimos</b><span>Retirala en el local o te la enviamos.</span></li>
+      <li><img src="/fundas/img/paso2.webp" alt="" loading="lazy" onerror="this.remove()"><b>Diseñala</b><span>Fotos, nombre, número o stickers.</span></li>
+      <li><img src="/fundas/img/paso3.webp" alt="" loading="lazy" onerror="this.remove()"><b>La imprimimos</b><span>Te confirmamos por WhatsApp. Retiro en el local o envío.</span></li>
     </ol>
   </section>
 
@@ -117,7 +124,8 @@
     </div>
     <div class="ed-right">
       <div class="quick">
-        <label class="btn big"><input id="file" type="file" accept="image/*" hidden>📷 Subir foto</label>
+        <label class="btn big no-k"><input id="file" type="file" accept="image/*" hidden>📷 Subir foto</label>
+        <button id="kPhone" class="btn big k-only" type="button">📱 Usar mis fotos</button>
         <button id="addText" class="btn big alt">Aa Agregar texto</button>
       </div>
       <p class="fine rights">Al subir una imagen declarás que tenés derecho a usarla. Quien la sube es responsable por sus derechos; Team Electronic no interviene ni opina sobre tu elección.</p>
@@ -128,7 +136,7 @@
         <button role="tab" data-tab="funda" aria-selected="false">Funda</button>
         <button role="tab" data-tab="fondo" aria-selected="false">Fondo</button>
         <button role="tab" data-tab="stickers" aria-selected="false">Stickers</button>
-        <button role="tab" data-tab="acabado" aria-selected="false">Brillo</button>
+        <button role="tab" data-tab="acabado" aria-selected="false">Terminación</button>
       </div>
       <div class="tab" id="tab-ia" hidden>
         <p class="sub"><b>Creá un diseño desde una frase.</b> Contá qué querés ver y elegí un estilo.</p>
@@ -139,14 +147,14 @@
         <button id="aiGo" class="ai big">✨ Crear diseño con IA</button>
         <p class="fine">Para mejorar una foto o pasarla a dibujo, tocá tu foto en la funda y usá los botones ✨.</p>
       </div>
-      <div class="tab" id="tab-plantillas"><p class="sub"><b>Fundas listas</b>: elegí una y cambiale el nombre o la foto</p><div id="combos" class="combos"></div><p class="sub"><b>Plantillas</b> para tus fotos, nombre o iniciales</p><div id="tpls" class="tpls">
+      <div class="tab" id="tab-plantillas"><div id="intentApply" class="intent-apply" hidden></div><div class="myname"><label><b>Escribí tu nombre una vez</b> y miralo en varios diseños<input id="myName" maxlength="24" placeholder="Ej: Sofía" autocomplete="off"></label><div id="props" class="props"></div></div><p class="sub"><b>Fundas listas</b>: elegí una y cambiale el nombre o la foto</p><div id="combos" class="combos"></div><p class="sub"><b>Plantillas</b> para tus fotos, nombre o iniciales</p><div id="tpls" class="tpls">
         <button data-tpl="full"><i class="t-full"></i>Foto completa</button><button data-tpl="dos"><i class="t-dos"></i>2 fotos</button><button data-tpl="tres"><i class="t-tres"></i>3 fotos</button>
         <button data-tpl="grilla"><i class="t-grilla"></i>Grilla de 4</button><button data-tpl="polaroid"><i class="t-pol"></i>Polaroid</button><button data-tpl="nombre"><i class="t-nom">Aa</i>Nombre grande</button><button data-tpl="iniciales"><i class="t-ini">M.B.</i>Iniciales</button>
       </div><p class="sub"><b>Diseños listos</b> para usar de fondo (sumá fotos y textos encima)</p><div id="designs" class="designs"></div></div>
       <div class="tab" id="tab-funda" hidden><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
       <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso</p><div id="bgs" class="sw bgs"></div></div>
       <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
-      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts"></div><p class="sub">La laca UV le da brillo y protege la impresión.</p></div>
+      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="sub">La laca UV da brillo y relieve al tacto. Lo que ves en la funda es la terminación que elegiste.</p></div>
     </div>
   </div>
   <div class="ed-cta"><div><small>Precio efectivo</small><b class="ctaPrice"></b><small>2 por $50.000</small></div><button class="btn toQuote">Continuar con mi funda →</button></div>
@@ -177,18 +185,19 @@
       <form id="order">
         <fieldset id="envio"><legend>Entrega</legend>
           <label><input type="radio" name="envio" value="retiro"> Retiro en el local, sin cargo</label>
-          <label><input type="radio" name="envio" value="envio"> Envío a todo el país (te cotizamos por WhatsApp)</label>
+          <label><input type="radio" name="envio" value="envio"> Envío a todo el país (te cotizamos el envío por WhatsApp)</label>
         </fieldset>
         <label>Nombre y apellido<input id="fName" autocomplete="name" required maxlength="80"></label>
-        <label>Teléfono (opcional)<input id="fPhone" type="tel" autocomplete="tel" maxlength="30"></label>
+        <label><span id="fPhoneLbl">Teléfono (opcional)</span><input id="fPhone" type="tel" autocomplete="tel" maxlength="30"></label>
         <label>Nota para el taller (opcional)<textarea id="fNote" rows="2" maxlength="300" placeholder="Ej: quiero el texto más arriba"></textarea></label>
-        <label class="check"><input id="fMejora" type="checkbox"> Quiero que retoquen o mejoren mi foto antes de imprimir</label>
+        <label id="mejoraBox" class="check" hidden><input id="fMejora" type="checkbox"> Quiero que retoquen mi foto (luz, color y nitidez). Antes de imprimir te mandamos la versión retocada para que la apruebes de nuevo.</label>
         <div class="approve">
           <h3>Último paso: aprobá tu diseño ✨</h3>
           <p>Tomate un momento para mirarlo con calma: lo imprimimos <b>tal cual lo ves</b>.</p>
           <label class="check"><input id="ok1" type="checkbox" required> Revisé el modelo, el color de la funda, los textos y las fotos.</label>
           <label class="check"><input id="ok2" type="checkbox" required> Entiendo que es una funda hecha a medida para mí: cuando empieza la impresión ya no se puede modificar ni cambiar por diseño.</label>
         </div>
+        <div class="next-steps"><b>Cómo sigue</b><ol><li>Aprobás tu diseño acá.</li><li>Te escribimos por WhatsApp para confirmar que tenemos la funda de tu modelo y coordinar el pago.</li><li>La imprimimos tal cual la aprobaste. Si pediste retoque, primero te mandamos la versión retocada para aprobarla.</li><li>La retirás en el local o te la enviamos.</li></ol></div>
         <button id="send" class="btn big wa" disabled>Aprobar y seguir por WhatsApp</button>
         <p class="fine">Al enviar el pedido confirmás que tenés los derechos de las imágenes y textos que usaste: la responsabilidad es tuya y Team Electronic no interviene en tu elección.</p>
         <p class="fine">Coordinamos el pago por WhatsApp (efectivo, transferencia o tarjeta) y tu funda se imprime tal cual la aprobaste.</p>
@@ -198,6 +207,7 @@
         <p id="doneMsg">Falta un paso: mandanos el diseño por WhatsApp para confirmar el pedido.</p>
         <button id="doneShare" class="btn big wa">1. Compartir diseño por WhatsApp</button>
         <a id="doneWa" class="btn big alt" target="_blank" rel="noopener">Abrir chat con Team</a>
+        <div id="doneQr" class="done-qr" hidden></div>
         <button id="doneDl" class="link">Descargar los archivos otra vez</button>
         <button id="newCase" class="link">Crear otra funda</button>
       </div>
@@ -208,9 +218,11 @@
 
 <footer class="foot">
   <p>Team Electronic · Más de 2 años vendiendo tecnología · Garantía Team · Atención humana</p>
-  <p class="fine">Usamos tus fotos solo para preparar tu pedido (Ley 25.326). Cada cliente es responsable por los derechos de las imágenes que sube. Tu diseño queda guardado en este navegador.</p>
+  <p class="fine">Usamos tus fotos solo para preparar tu pedido (Ley 25.326). Cada cliente es responsable por los derechos de las imágenes que sube. <span class="no-k">Tu diseño queda guardado en este navegador.</span><span class="k-only">En esta pantalla no se guarda nada: al terminar se borra todo.</span></p>
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="kModal" class="k-modal" hidden><div class="k-card"><div id="kBody"></div><div class="k-acts"><button id="kNo" class="btn alt big" type="button">Seguir</button><button id="kYes" class="btn big" type="button">Empezar de nuevo</button></div></div></div>
+<script>/*QR*/</script>
 <script>/*JS*/</script>
 </body>
 </html>

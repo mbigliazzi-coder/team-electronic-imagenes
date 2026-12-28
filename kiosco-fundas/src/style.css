@@ -186,3 +186,70 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 }
 .toast:not(.on){opacity:0}.models .more{grid-column:1/-1;border:1.5px dashed var(--v);background:#fff;color:var(--v);border-radius:14px;padding:12px;font:800 14px Montserrat}
 @media (min-width:860px){.lp-wide{max-width:640px}.lp .how img{max-height:210px;object-fit:contain}.lp-promo-card img{max-height:340px;object-fit:cover}.lp-gift img{max-height:380px;object-fit:cover}.lp-hero-img{min-height:400px}}
+/* v4: intenciones, nombre una vez, terminación, kiosco */
+.intents{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:860px){.intents{grid-template-columns:repeat(3,1fr);gap:16px}}
+.intents button{position:relative;display:grid;align-content:end;min-height:200px;padding:0;border:0;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#5b3f9e,#22112D);color:#fff;text-align:left;box-shadow:0 6px 18px #22112d22}
+.intents button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.intents button::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#22112dd9)}
+.intents b,.intents span{position:relative;z-index:1;padding:0 14px}
+.intents b{font:900 20px/1.1 Montserrat}.intents span{font-size:13px;opacity:.9;padding-bottom:14px;padding-top:2px}
+.intents button.on{outline:4px solid var(--o);outline-offset:-4px}
+@media(min-width:860px){.intents button{min-height:280px}.intents b{font-size:24px}}
+.intent-bar{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:#fff4e8;border:1.5px solid var(--o);font-size:15px}
+.intent-apply{display:grid;gap:8px;padding:12px;margin-bottom:12px;border-radius:12px;background:#fff4e8;border:1.5px solid var(--o)}
+.intent-apply .btn{justify-self:start}
+.myname{margin:0 0 14px;padding:12px;border-radius:14px;background:#fff;border:1.5px solid var(--line)}
+.myname label{display:grid;gap:6px;font-size:14px}
+.myname input{font:700 18px Montserrat;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}
+.props{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 2px;scroll-snap-type:x mandatory}
+.props:empty{display:none}
+.props button{flex:0 0 auto;display:grid;justify-items:center;gap:4px;padding:6px;border:1.5px solid var(--line);border-radius:12px;background:#faf8fd;scroll-snap-align:start}
+.props canvas{height:150px;width:auto;display:block}.props span{font-size:12px;font-weight:700;max-width:110px;text-align:center}
+.fin-opts{grid-template-columns:repeat(3,1fr)}
+.opt.fin{text-align:center;justify-items:center}
+.fin-demo{position:relative;display:block;width:64px;height:108px;border-radius:14px;overflow:hidden;background:linear-gradient(150deg,#F6B8C8,#9C5CE7 55%,#4F378B);box-shadow:inset 0 0 0 1px #0002;margin-bottom:4px}
+.fin-demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3}
+.fin-demo em{position:absolute;left:0;right:0;top:40%;text-align:center;font:900 22px Montserrat;font-style:normal;color:#fff}
+.fin-demo u{position:absolute;right:8px;bottom:10px;text-decoration:none;font-size:16px;color:#FFD32A}
+.fin-demo.f-mate{filter:saturate(.85)}
+.fin-demo.f-brillo::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#fff8 0%,#fff0 38%,#fff0 60%,#fff4 100%)}
+.fin-demo.f-sector em,.fin-demo.f-sector u{text-shadow:0 0 1px #fff,0 1px 0 #fff9,0 -1px 3px #fffc;filter:drop-shadow(0 1px 1px #0004)}
+.fin-demo.f-sector em{background:linear-gradient(120deg,#fff 30%,#ffffffb0 45%,#fff 60%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.5px #fff}
+.fin-compare{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fin-card{display:grid;justify-items:center;text-align:center;gap:4px;padding:14px 8px;background:#fff;border-radius:16px;border:1.5px solid var(--line)}
+.fin-card .fin-demo{width:84px;height:140px}
+.fin-card b{font:800 15px Montserrat}.fin-card span{font-size:13px;color:#6b5f80}
+@media(min-width:860px){.fin-card .fin-demo{width:120px;height:200px}.fin-card b{font-size:18px}.fin-card span{font-size:15px}}
+.next-steps{margin:14px 0;padding:12px 14px;border-radius:12px;background:#f3eefa;font-size:14px}
+.next-steps ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.done-qr{display:grid;justify-items:center;gap:8px;text-align:center;margin:12px 0}
+.qr{background:#fff;padding:10px;border-radius:12px;width:min(260px,70vw);margin:8px auto}.qr svg{display:block;width:100%;height:auto}
+.k-only{display:none!important}
+.kiosk .k-only{display:inline-flex!important}.kiosk .no-k{display:none!important}
+.kiosk .wa-top,.kiosk #noModel,.kiosk .nomodel{display:none}
+.k-reset{margin-left:auto;border:0;border-radius:99px;padding:10px 18px;background:var(--o);color:var(--vd);font:800 15px Montserrat}
+.k-modal{position:fixed;inset:0;z-index:100;background:#22112dcc;display:grid;place-items:center;padding:20px}
+.k-modal[hidden]{display:none!important}
+.k-card{background:#fff;border-radius:22px;padding:24px;max-width:520px;width:100%;text-align:center}
+.k-card h3{margin:0 0 8px;font-size:24px}.k-acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+/* Kiosco táctil 27": todo más grande y fácil de tocar */
+.kiosk body{font-size:19px}
+.kiosk main{max-width:1500px}
+.kiosk .btn,.kiosk .opt,.kiosk .tabs button,.kiosk .chips button{min-height:56px}
+.kiosk .btn.big{font-size:20px;padding:18px 26px}
+.kiosk .tabs button{font-size:17px;padding:12px 16px}
+.kiosk .lp h1{font-size:clamp(44px,4.2vw,72px)}
+.kiosk .intents button{min-height:320px}.kiosk .intents b{font-size:30px}.kiosk .intents span{font-size:17px}
+.kiosk .stage{height:clamp(420px,62vh,900px)!important}
+.kiosk .ed-right{font-size:18px}
+.kiosk *{-webkit-user-select:none;user-select:none}.kiosk input,.kiosk textarea{-webkit-user-select:text;user-select:text}
+/* imágenes Codex: hero 4:3 entero, galería 4:5, macros 1:1 */
+.lp-hero-img{aspect-ratio:4/3!important;height:auto!important;min-height:0!important;object-fit:contain;background:#efe9f7}
+@media(min-width:860px){.lp-hero{align-items:stretch}.lp-hero-img{align-self:center;width:100%}}
+.intents button{min-height:0!important;aspect-ratio:4/5}
+.fin-card .fin-demo{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:12px}
+.opt.fin .fin-demo{width:72px;height:72px}
+.fin-demo:has(img) em,.fin-demo:has(img) u{display:none}
+.fin-demo:has(img)::after{display:none}
+.kiosk .k-card{max-width:760px;font-size:22px;padding:36px}.kiosk .k-card h3{font-size:36px}.kiosk .qr{width:min(420px,60vw)}.kiosk .k-acts .btn{font-size:22px}
