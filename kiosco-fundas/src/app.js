@@ -542,7 +542,7 @@ async function aiEdit(l, mode, btn) {
   renderTools(); draw(); save();
 }
 function renderAI() {
-  $("#aiStyles").innerHTML = Object.entries(STYLE_N).map(([k, n]) => `<button class="sty ${S.aiStyle === k ? "on" : ""}" data-sty="${k}"><img src="img/sty-${k}.webp" alt="" loading="lazy" onerror="this.remove()"><span>${n}</span></button>`).join("");
+  $("#aiStyles").innerHTML = Object.entries(STYLE_N).map(([k, n]) => `<button class="sty ${S.aiStyle === k ? "on" : ""}" data-sty="${k}"><img src="/fundas/img/sty-${k}.webp" alt="" loading="lazy" onerror="this.remove()"><span>${n}</span></button>`).join("");
 }
 
 /* ---------- Opciones de funda y acabado ---------- */
@@ -552,7 +552,7 @@ function renderOptions() {
   $("#caseColors").innerHTML = CASE_COLORS.map(([c, n]) => `<button class="${S.caseColor === c ? "on" : ""}" data-cc="${c}" style="background:${c}" aria-label="Funda ${n}" title="${n}"></button>`).join("") + `<small>Según stock del modelo; te confirmamos por WhatsApp.</small>`;
   $("#finOpts").innerHTML = FIN.map(([v, n, d]) => `<button class="opt ${S.finish === v ? "on" : ""}" data-fin="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
   $("#bgs").innerHTML = BGS.map(b => `<button class="${S.bg === b ? "on" : ""} ${b === "none" ? "nobg" : ""}" data-bg="${b}" aria-label="Fondo ${b === "none" ? "sin color" : b}" style="background:${b === "none" ? "" : b.startsWith("lg:") ? `linear-gradient(135deg,${b.split(":")[1]},${b.split(":")[2]})` : b}">${b === "none" ? "∅" : ""}</button>`).join("");
-  $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="img/${f}-t.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
+  $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="/fundas/img/${f}-t.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
   $("#stickers").innerHTML = STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
 
@@ -586,7 +586,7 @@ async function init() {
   $("#bgs").addEventListener("click", e => { const b = e.target.closest("[data-bg]"); if (!b) return; snap(); S.bg = b.dataset.bg; renderOptions(); draw(); save(); });
   $("#designs").addEventListener("click", async e => {
     const b = e.target.closest("[data-dis]"); if (!b) return; toast("Cargando diseño…", 1200);
-    try { const blob = await (await fetch(`img/${b.dataset.dis}.webp`)).blob(); pendingSlot = null; const it = await normalize(blob); S.layers = S.layers.filter(l => !l.design); addImageLayer(it, uid()); const l = sel(); if (l) { l.design = true; S.layers = [l].concat(S.layers.filter(x => x !== l)); draw(); save(); } }
+    try { const blob = await (await fetch(`/fundas/img/${b.dataset.dis}.webp`)).blob(); pendingSlot = null; const it = await normalize(blob); S.layers = S.layers.filter(l => !l.design); addImageLayer(it, uid()); const l = sel(); if (l) { l.design = true; S.layers = [l].concat(S.layers.filter(x => x !== l)); draw(); save(); } }
     catch (err) { toast("No pudimos cargar ese diseño."); }
   });
   $("#stickers").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) addSticker(b.dataset.st); });
