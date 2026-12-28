@@ -9,6 +9,9 @@ const CFG = {
   // Martin 28/12: precios EN EFECTIVO por funda (incluye la funda): 1 = $30.000; promo 2 por $50.000 ($25.000 c/u, también desde 3)
   escalas: [[1, 30000], [2, 25000]], // [desde cantidad, precio efectivo c/u]
   pxmm: 12,                // archivo de impresión: 12 px por mm (~305 DPI)
+  // Martin 28/12: WhatsApp comprime. Si hay URL, los archivos originales van a su Google Drive (Apps Script, ver drive/Code.gs)
+  // y de ahí a la PC de la máquina con Google Drive para escritorio. Vacío = flujo viejo (descargar y mandar por WhatsApp).
+  drive: "",
 };
 
 /* ---------- Modelos (medidas de la funda en mm, vista trasera) ---------- */
@@ -526,16 +529,17 @@ function loadItem(it) { ITEM_KEYS.forEach(k => S[k] = it[k]); S.sel = null; HIST
 function withItem(it, fn) { const bk = {}; ITEM_KEYS.forEach(k => bk[k] = S[k]); const sv = S.sel; ITEM_KEYS.forEach(k => S[k] = it[k]); S.sel = null; try { return fn(); } finally { ITEM_KEYS.forEach(k => S[k] = bk[k]); S.sel = sv; } }
 function itemLabel(it) { return withItem(it, () => `${model().name} · ${caseName()} · ${finName()}`); }
 function newDesign(keepModel) { S.cart.push(currentItem()); S.layers = []; S.bg = "none"; S.qty = 1; S._dpi = null; S.sel = null; HIST.length = 0; REDO.length = 0; updUndo(); if (!keepModel) S.model = null; save(); }
+const listaDe = ef => Math.ceil(ef / (1 - CFG.descEfectivo) / 1000) * 1000; // sobre el total: 1 = $36.000, 2 = $59.000
 function unitPrice(q = totalQty()) {
   const ef = CFG.escalas.filter(e => q >= e[0]).pop()[1];
-  const lista = Math.ceil(ef / (1 - CFG.descEfectivo) / 1000) * 1000;
+  const lista = listaDe(ef);
   return { lista, ef, regular: ef * 2, esc: ef < CFG.escalas[0][1] };
 }
 function renderPrices() {
   const N = totalQty(), u = unitPrice(), base = CFG.escalas[0][1];
   $("#qty").value = S.qty; $("#qtyLbl").textContent = S.cart.length ? "Cantidad de esta funda" : "Cantidad";
   $("#pRegular").textContent = money(u.regular * N);
-  $("#pLista").textContent = money(u.lista * N);
+  $("#pLista").textContent = money(listaDe(u.ef * N));
   $("#pEf").textContent = money(u.ef * N);
   $("#pUnit").textContent = N > 1 ? `${N} fundas · ${money(u.ef)} c/u en efectivo` : "";
   const ahorro = (base - u.ef) * N;
@@ -560,19 +564,19 @@ function itemLines(n) {
   const texts = S.layers.filter(l => l.type === "text" && !l.sticker).map(l => `"${l.text.replace(/\n/g, " ")}" (${l.font})`).join(", ");
   return [`${n ? `*Funda ${n}*: ` : "Celular: "}${model().name}`, `Funda: ${caseName()}${S.bg !== "none" ? " con fondo impreso" : ""} · ${finName()}`, `Cantidad: ${S.qty}`, texts ? `Textos: ${texts}` : "", S._dpi ? `Calidad de foto: ${S._dpi} DPI` : ""];
 }
-function orderText(code) {
+function orderText(code, subido) {
   const u = unitPrice(), N = totalQty(), all = S.cart.concat([currentItem()]);
   const lines = all.length > 1 ? all.flatMap((it, i) => withItem(it, () => itemLines(i + 1))) : itemLines(0);
   return [
     `Hola Team! Quiero ${N > 1 ? "estas fundas personalizadas" : "esta funda personalizada"} 👇`,
     `Pedido: ${code}`,
     ...lines,
-    `Total: ${N} ${N > 1 ? "fundas" : "funda"} · Precio efectivo ${money(u.ef * N)} (lista ${money(u.lista * N)})`,
+    `Total: ${N} ${N > 1 ? "fundas" : "funda"} · Precio efectivo ${money(u.ef * N)} (lista ${money(listaDe(u.ef * N))})`,
     `Entrega: ${S.envio === "retiro" ? "Retiro en el local" : "Envío a domicilio o sucursal"}`,
     S.mejora ? `Pido que mejoren/retoquen la foto antes de imprimir.` : "",
     `Nombre: ${S.name}`, S.phone ? `Teléfono: ${S.phone}` : "", S.note ? `Nota: ${S.note}` : "",
     `✅ Revisé y aprobé el diseño para imprimir.`,
-    `Te mando el diseño en este chat.`,
+    subido ? `📁 Los archivos ya están cargados en el sistema de Team con el código ${code}.` : `Te mando el diseño en este chat.`,
   ].filter(Boolean).join("\n");
 }
 async function sendOrder(e) {
@@ -594,6 +598,21 @@ async function sendOrder(e) {
       if (cs.z) files.push(new File([await toBlob(cs.z)], `${pre}-capa-barniz.png`, { type: "image/png" }));
     }
     track("InitiateCheckout", { value: unitPrice().ef * totalQty(), currency: "ARS", num_items: totalQty() });
+    if (CFG.drive) {
+      let ok = 0; const todo = files.concat([new File([txt], `${code}-pedido.txt`, { type: "text/plain" })]);
+      for (const f of todo) {
+        btn.textContent = `Enviando tu diseño a Team… ${ok + 1}/${todo.length}`;
+        if (await driveUpload(code, f)) ok++; else break;
+      }
+      if (ok === todo.length) {
+        const t2 = orderText(code, true);
+        $("#done").hidden = false; $("#doneShare").hidden = true; $("#doneCode").textContent = code;
+        $("#doneMsg").textContent = "¡Tu diseño ya llegó a Team en máxima calidad! Último paso: avisanos por WhatsApp para confirmar el pedido y coordinar la entrega.";
+        $("#doneWa").textContent = "Confirmar por WhatsApp"; $("#doneWa").href = `https://wa.me/${CFG.wa}?text=${encodeURIComponent(t2)}`;
+        $("#doneDl").onclick = () => files.forEach(downloadFile); $("#doneDl").textContent = "Descargar una copia de mi diseño";
+        $("#done").scrollIntoView({ behavior: "smooth" }); btn.disabled = false; btn.textContent = "Aprobar y seguir por WhatsApp"; return;
+      }
+    }
     let copied = false; try { await navigator.clipboard.writeText(txt); copied = true; } catch (_) { }
     $("#doneMsg").textContent = copied ? "Falta un paso: mandanos el diseño por WhatsApp para confirmar el pedido. El mensaje ya está copiado, pegalo si no aparece." : "Falta un paso: mandanos el diseño por WhatsApp para confirmar el pedido.";
     const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -611,6 +630,15 @@ async function sendOrder(e) {
     $("#done").scrollIntoView({ behavior: "smooth" });
   } catch (err) { console.error(err); toast("No pudimos preparar el diseño. Probá de nuevo."); }
   btn.disabled = false; btn.textContent = "Aprobar y seguir por WhatsApp";
+}
+async function driveUpload(code, f) {
+  try {
+    const data = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(f); });
+    for (let i = 0; i < 2; i++) { // text/plain evita el preflight de CORS de Apps Script
+      try { const r = await fetch(CFG.drive, { method: "POST", body: JSON.stringify({ code, name: f.name, mime: f.type, data }) }); const j = await r.json(); if (j.ok) return true; } catch (_) { }
+    }
+  } catch (_) { }
+  return false;
 }
 function downloadFile(f) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
