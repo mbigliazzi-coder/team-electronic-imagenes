@@ -12,7 +12,7 @@
 <meta property="og:locale" content="es_AR">
 <!--NOINDEX-->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Nunito:wght@400;600;800&family=Pacifico&family=Bebas+Neue&family=Permanent+Marker&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&family=Nunito:wght@400;600;800&family=Pacifico&family=Bebas+Neue&family=Permanent+Marker&family=Playfair+Display:wght@700&family=Anton&family=Abril+Fatface&family=Lobster&family=Dancing+Script:wght@700&family=Great+Vibes&family=Satisfy&family=Caveat:wght@700&family=Righteous&display=swap" rel="stylesheet">
 <style>/*CSS*/</style>
 </head>
 <body>
@@ -32,15 +32,22 @@
 <!-- Paso 1 -->
 <section class="pane" data-step="1">
   <div class="hero"><img class="hero-img" src="/fundas/img/hero.webp" alt="" onerror="this.remove()">
-    <h1>Tu funda, <em>tu estilo</em></h1>
-    <p>Subí tus fotos, sumá textos y stickers y mirala en tu celular antes de pedirla. Impresión UV full color con brillo.</p>
+    <h1>Tu foto favorita, <em>en tu funda</em></h1>
+    <p>Diseñala desde tu celu con tus fotos, tu nombre o un diseño con IA, y mirá cómo queda antes de pedirla.</p>
+    <div class="hero-prices"><span>Precio regular <s id="hReg"></s></span><span>Precio de lista <b id="hLista"></b></span><strong>Precio efectivo <b id="hEf"></b></strong></div>
+    <p class="hero-promo">🔥 Promo: 2 fundas por <b id="hPromo"></b> en efectivo, con diseños distintos</p>
     <ul class="perks"><li>Funda incluida</li><li>Transparente o de color</li><li>Impresión UV con brillo</li><li>Atención humana</li></ul>
   </div>
-  <h2>¿Para qué celular es?</h2>
-  <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: A15, 16 Pro, G24)" aria-label="Buscar modelo"></div>
+  <h2>¿Qué celular tenés?</h2>
+  <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: Samsung A15, 16 Pro, G24)" aria-label="Buscar modelo"></div>
   <div id="brands" class="brands" role="tablist"></div>
   <div id="models" class="models"></div>
   <p class="nomodel">¿No está tu celular? <a id="noModel" target="_blank" rel="noopener">Consultanos por WhatsApp</a>, trabajamos con muchos más modelos.</p>
+  <section class="show" aria-label="Ejemplos">
+    <div class="show-ba"><img src="/fundas/img/antes-despues.webp" alt="Una foto de un gato convertida en funda con ilustración acuarela" loading="lazy"><div><h2>Tu foto, convertida en funda</h2><p>Subí una foto común y transformala en ilustración, acuarela o pop art con IA. O usala tal cual: la imprimimos full color con brillo UV.</p></div></div>
+    <div class="show-promo"><img src="/fundas/img/promo-dos.webp" alt="Dos fundas personalizadas distintas en una mano" loading="lazy"><div><b>🔥 2 fundas por $50.000</b><span>en efectivo · pueden ser diseños y celulares distintos</span><small>Una para vos y otra para regalar: te ahorrás $10.000.</small><a href="#q" class="btn">Elegí tu celular</a></div></div>
+    <div class="show-duo"><figure><img src="/fundas/img/macro-uv.webp" alt="Detalle de impresión UV con brillo en relieve" loading="lazy"><figcaption><b>Impresión UV premium</b>Colores vivos, blanco de base y brillo en relieve que se siente al tacto.</figcaption></figure><figure><img src="/fundas/img/regalo.webp" alt="Funda con collage de fotos familiares en caja de regalo" loading="lazy"><figcaption><b>El regalo más personal</b>Fotos de familia, pareja o amigas en una funda única.</figcaption></figure></div>
+  </section>
   <section class="how" aria-label="Cómo funciona">
     <h2>Así de fácil</h2>
     <ol>
@@ -55,7 +62,7 @@
 <section class="pane editor" data-step="2" hidden>
   <div class="ed-bar">
     <div><b id="modelName"></b><button id="changeModel" class="link">Cambiar modelo</button></div>
-    <button id="toQuote" class="btn">Ver precio →</button>
+    <button id="toQuote" class="btn toQuote">Continuar · <span class="ctaPrice"></span> →</button>
   </div>
   <div class="ed-grid">
     <div class="ed-left">
@@ -76,14 +83,14 @@
       <p class="fine rights">Al subir una imagen declarás que tenés derecho a usarla. Quien la sube es responsable por sus derechos; Team Electronic no interviene ni opina sobre tu elección.</p>
       <div id="layerTools" class="layer-tools" hidden></div>
       <div id="tabs" class="tabs" role="tablist">
-        <button role="tab" data-tab="ia" aria-selected="true">✨ IA</button>
-        <button role="tab" data-tab="plantillas" aria-selected="false">Plantillas</button>
+        <button role="tab" data-tab="plantillas" aria-selected="true">Diseños</button>
+        <button role="tab" data-tab="ia" aria-selected="false">✨ IA</button>
         <button role="tab" data-tab="funda" aria-selected="false">Funda</button>
         <button role="tab" data-tab="fondo" aria-selected="false">Fondo</button>
         <button role="tab" data-tab="stickers" aria-selected="false">Stickers</button>
         <button role="tab" data-tab="acabado" aria-selected="false">Brillo</button>
       </div>
-      <div class="tab" id="tab-ia">
+      <div class="tab" id="tab-ia" hidden>
         <p class="sub"><b>Creá un diseño desde una frase.</b> Contá qué querés ver y elegí un estilo.</p>
         <textarea id="aiPrompt" rows="3" maxlength="400" placeholder="Ej: mi perro salchicha con anteojos de sol en la playa"></textarea>
         <div id="aiIdeas" class="chips ideas"><button>Flores silvestres en tonos lila</button><button>Un gato astronauta entre planetas</button><button>Atardecer en la playa con palmeras</button><button>Mariposas doradas sobre fondo negro</button></div>
@@ -92,16 +99,17 @@
         <button id="aiGo" class="ai big">✨ Crear diseño con IA</button>
         <p class="fine">Para mejorar una foto o pasarla a dibujo, tocá tu foto en la funda y usá los botones ✨.</p>
       </div>
-      <div class="tab" id="tab-plantillas" hidden><div id="tpls" class="tpls">
+      <div class="tab" id="tab-plantillas"><p class="sub"><b>Fundas listas</b>: elegí una y cambiale el nombre o la foto</p><div id="combos" class="combos"></div><p class="sub"><b>Plantillas</b> para tus fotos, nombre o iniciales</p><div id="tpls" class="tpls">
         <button data-tpl="full"><i class="t-full"></i>Foto completa</button><button data-tpl="dos"><i class="t-dos"></i>2 fotos</button><button data-tpl="tres"><i class="t-tres"></i>3 fotos</button>
         <button data-tpl="grilla"><i class="t-grilla"></i>Grilla de 4</button><button data-tpl="polaroid"><i class="t-pol"></i>Polaroid</button><button data-tpl="nombre"><i class="t-nom">Aa</i>Nombre grande</button><button data-tpl="iniciales"><i class="t-ini">M.B.</i>Iniciales</button>
-      </div></div>
+      </div><p class="sub"><b>Diseños listos</b> para usar de fondo (sumá fotos y textos encima)</p><div id="designs" class="designs"></div></div>
       <div class="tab" id="tab-funda" hidden><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
-      <div class="tab" id="tab-fondo" hidden><p class="sub"><b>Diseños listos</b> para usar de fondo (podés sumar fotos y textos encima)</p><div id="designs" class="designs"></div><p class="sub">O un color liso impreso</p><div id="bgs" class="sw bgs"></div></div>
+      <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso</p><div id="bgs" class="sw bgs"></div></div>
       <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
       <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts"></div><p class="sub">La laca UV le da brillo y protege la impresión.</p></div>
     </div>
   </div>
+  <div class="ed-cta"><div><small>Precio efectivo</small><b class="ctaPrice"></b><small>2 por $50.000</small></div><button class="btn toQuote">Continuar con mi funda →</button></div>
 </section>
 
 <!-- Paso 3 -->
@@ -109,16 +117,22 @@
   <div class="q-grid">
     <div class="q-prev"><canvas id="qThumb" aria-label="Vista de tu funda"></canvas><button id="editAgain" class="link">← Editar diseño</button></div>
     <div class="q-box">
-      <h2>Tu funda</h2>
+      <ul id="cartList" class="cart"></ul>
+      <h2 id="curTitle">Tu funda</h2>
       <p id="qModel" class="sub"></p>
       <p id="qWarn" class="warn" hidden>Tu foto tiene poca resolución y puede salir pixelada. Podés achicarla o marcar abajo que la mejoremos.</p>
-      <div class="qty"><span>Cantidad</span><button id="qMinus" aria-label="Una menos">−</button><input id="qty" type="number" min="1" max="50" inputmode="numeric" aria-label="Cantidad"><button id="qPlus" aria-label="Una más">+</button></div>
+      <div class="qty"><span id="qtyLbl">Cantidad</span><button id="qMinus" aria-label="Una menos">−</button><input id="qty" type="number" min="1" max="50" inputmode="numeric" aria-label="Cantidad"><button id="qPlus" aria-label="Una más">+</button></div>
       <div class="prices">
         <div class="p-reg">Precio regular <s id="pRegular"></s></div>
         <div class="p-lista">Precio de lista <b id="pLista"></b></div>
         <div class="p-ef">Precio efectivo <b id="pEf"></b></div>
         <small id="pUnit"></small>
         <small id="pNext" class="next"></small>
+      </div>
+      <div id="upsell" class="upsell" hidden>
+        <b>🔥 Sumá otra funda por <span id="upPrice"></span> más</b>
+        <span>Llevando 2 pagás $25.000 cada una en efectivo. Puede ser otro diseño y otro celular.</span>
+        <div><button type="button" id="upMore" class="btn">Diseñar mi segunda funda</button><button type="button" id="upSame" class="btn alt">Otra igual a esta</button></div>
       </div>
       <form id="order">
         <fieldset id="envio"><legend>Entrega</legend>
@@ -133,15 +147,15 @@
           <h3>Último paso: aprobá tu diseño ✨</h3>
           <p>Tomate un momento para mirarlo con calma: lo imprimimos <b>tal cual lo ves</b>.</p>
           <label class="check"><input id="ok1" type="checkbox" required> Revisé el modelo, el color de la funda, los textos y las fotos.</label>
-          <label class="check"><input id="ok2" type="checkbox" required> Sé que al aprobarlo pasa directo a impresión y después ya no se puede modificar. Como es una funda hecha a medida para mí, no tiene cambio por diseño.</label>
+          <label class="check"><input id="ok2" type="checkbox" required> Entiendo que es una funda hecha a medida para mí: cuando empieza la impresión ya no se puede modificar ni cambiar por diseño.</label>
         </div>
-        <button id="send" class="btn big wa" disabled>Aprobar diseño y enviar pedido</button>
+        <button id="send" class="btn big wa" disabled>Aprobar y seguir por WhatsApp</button>
         <p class="fine">Al enviar el pedido confirmás que tenés los derechos de las imágenes y textos que usaste: la responsabilidad es tuya y Team Electronic no interviene en tu elección.</p>
         <p class="fine">Coordinamos el pago por WhatsApp (efectivo, transferencia o tarjeta) y tu funda se imprime tal cual la aprobaste.</p>
       </form>
-      <div id="done" class="done" hidden>
-        <h3>¡Listo! Pedido <span id="doneCode"></span></h3>
-        <p>Ahora mandanos el diseño por WhatsApp. El mensaje ya está copiado: pegalo si no aparece.</p>
+      <div id="done" class="done-box" hidden>
+        <h3>Tu diseño está preparado · <span id="doneCode"></span></h3>
+        <p id="doneMsg">Falta un paso: mandanos el diseño por WhatsApp para confirmar el pedido.</p>
         <button id="doneShare" class="btn big wa">1. Compartir diseño por WhatsApp</button>
         <a id="doneWa" class="btn big alt" target="_blank" rel="noopener">Abrir chat con Team</a>
         <button id="doneDl" class="link">Descargar los archivos otra vez</button>

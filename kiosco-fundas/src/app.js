@@ -83,16 +83,33 @@ function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.c
 const track = (ev, data) => { try { window.fbq && fbq("track", ev, data); } catch (e) { } };
 
 /* ---------- Estado ---------- */
-const FONTS = [["Montserrat", "800"], ["Pacifico", "400"], ["Bebas Neue", "400"], ["Permanent Marker", "400"], ["Playfair Display", "700"], ["Nunito", "800"]];
+const FONTS = [["Montserrat", "800"], ["Bebas Neue", "400"], ["Anton", "400"], ["Playfair Display", "700"], ["Abril Fatface", "400"], ["Pacifico", "400"], ["Lobster", "400"], ["Dancing Script", "700"], ["Great Vibes", "400"], ["Satisfy", "400"], ["Caveat", "700"], ["Permanent Marker", "400"], ["Righteous", "400"], ["Nunito", "800"]];
+// Estilos de nombre listos: [etiqueta, fuente, peso, color, borde, giro]
+const NAME_STYLES = [["Firma", "Great Vibes", "400", "#ffffff", null, 0], ["Deportivo", "Anton", "400", "#ffffff", "#22112D", -90], ["Lujo", "Playfair Display", "700", "#F3E1C7", null, 0], ["Romántico", "Dancing Script", "700", "#E8445A", "#ffffff", 0], ["Retro", "Lobster", "400", "#FFD32A", "#E8445A", 0], ["Neón", "Righteous", "400", "#ffffff", "#9C5CE7", 0], ["Manuscrito", "Caveat", "700", "#22112D", null, 0], ["Clásico", "Montserrat", "800", "#ffffff", "#4F378B", 0]];
 const DESIGNS = [["dis-marmol", "Mármol"], ["dis-flores", "Flores"], ["dis-galaxia", "Galaxia"], ["dis-mariposas", "Mariposas"], ["dis-ondas", "Ondas"], ["dis-tropical", "Tropical"], ["dis-cuadros", "Retro 70"], ["dis-acuarela", "Acuarela"]];
+// Fundas listas para personalizar: diseño de fondo + textos/plantilla (todo original)
+const T = (text, font, w, color, stroke, size, y, rot = 0) => ({ text, font, w, color, stroke, size, y, rot });
+const COMBOS = [
+  { id: "marmol", n: "Mármol con iniciales", dis: "dis-marmol", texts: [T("M.B.", "Playfair Display", "700", "#B8892B", null, 17, .64)] },
+  { id: "flores", n: "Flores con tu nombre", dis: "dis-flores", texts: [T("Sofía", "Great Vibes", "400", "#4F378B", "#ffffff", 24, .56)] },
+  { id: "galaxia", n: "Galaxia neón", dis: "dis-galaxia", texts: [T("LUCAS", "Righteous", "400", "#ffffff", "#9C5CE7", 17, .7)] },
+  { id: "mariposas", n: "Mariposas de lujo", dis: "dis-mariposas", texts: [T("Valentina", "Playfair Display", "700", "#F3E1C7", null, 12, .84)] },
+  { id: "ondas", n: "Ondas deportivo", dis: "dis-ondas", texts: [T("MARTU 10", "Anton", "400", "#ffffff", "#22112D", 26, .6, -90)] },
+  { id: "tropical", n: "Tropical retro", dis: "dis-tropical", texts: [T("Summer", "Lobster", "400", "#FFD32A", "#E8445A", 20, .62)] },
+  { id: "smile", n: "Retro 70", dis: "dis-cuadros", texts: [T("good vibes", "Caveat", "700", "#22112D", "#ffffff", 16, .86)] },
+  { id: "acuarela", n: "Acuarela con foto", dis: "dis-acuarela", slot: [.12, .3, .76, .46, 4], texts: [T("Nuestro lugar", "Caveat", "700", "#4F378B", null, 12, .84)] },
+  { id: "amigas", n: "Collage de amigas", tpl: "grilla", texts: [T("Mejores amigas", "Pacifico", "400", "#ffffff", "#E8445A", 11, .93)] },
+  { id: "mascota", n: "Mi mascota", tpl: "full", texts: [T("ROCCO", "Bebas Neue", "400", "#ffffff", "#4F378B", 24, .86)] },
+];
 const BGS = ["none", "#ffffff", "#000000", "#4F378B", "#CABFD9", "#F59F49", "#E8445A", "#2E86DE", "#1DD1A1", "#FFD32A", "lg:#4F378B:#F59F49", "lg:#22112D:#9C5CE7", "lg:#FF9A9E:#FAD0C4", "lg:#00C6FF:#0072FF"];
+const STK = "corazon,estrella,destello,margarita,mariposa,arcoiris,luna,sol,nube,trebol,corona,rayo,fuego,cereza,huella,gatito,perrito,pelota,joystick,auriculares,nota,anteojos,palmera,ola,cactus,montana,helado,cafe,mate,alfajor,avion".split(",");
 const STICKERS = ["❤️", "⭐", "✨", "🔥", "🌸", "🦋", "⚽", "🎮", "🐶", "🐱", "🌈", "👑", "💜", "😎", "🍀", "🎵"];
 const CASES = [["transparente", "Transparente", "Combina con el color de tu celu. Imprimimos blanco debajo para que los colores no se laven."], ["color", "De color", "Elegí el color de la funda para combinar, o cubrila con un fondo impreso."]];
 const CASE_COLORS = [["#141217", "Negra"], ["#fbfbfb", "Blanca"], ["#4F378B", "Violeta"], ["#CABFD9", "Lila"], ["#F6B8C8", "Rosa"], ["#E8445A", "Roja"], ["#9CC9E8", "Celeste"], ["#1F3A68", "Azul"], ["#A7D7B5", "Verde agua"], ["#2F5D45", "Verde"], ["#F3E1C7", "Arena"]];
 const FIN = [["mate", "Sin barniz", "Terminación lisa."], ["brillo", "Brillo total", "Laca brillante sobre todo el diseño."], ["sector", "Brillo en detalles", "Laca solo en textos y stickers: efecto relieve al tacto."]];
 
 const STYLE_N = { acuarela: "acuarela", anime: "anime", cartoon3d: "dibujo 3D", popart: "pop art", minimal: "minimalista", foto: "foto realista", floral: "floral", graffiti: "graffiti", retro: "retro 80s" };
-let S = { aiStyle: "acuarela", step: 1, brand: "apple", model: null, caseType: "transparente", caseColor: "#141217", finish: "brillo", bg: "none", layers: [], sel: null, qty: 1, envio: "retiro", name: "", phone: "", note: "", mejora: false };
+let S = { cart: [], aiStyle: "acuarela", step: 1, brand: "apple", model: null, caseType: "transparente", caseColor: "#141217", finish: "brillo", bg: "none", layers: [], sel: null, qty: 1, envio: "retiro", name: "", phone: "", note: "", mejora: false };
 const IMGS = new Map(); // id -> {img: HTMLImageElement|Canvas, blob}
 
 /* ---------- Persistencia (IndexedDB) ---------- */
@@ -101,33 +118,44 @@ function idb() { return new Promise(res => { if (DB.db) return res(DB.db); try {
 async function kvSet(k, v) { const d = await idb(); if (!d) return; return new Promise(r => { const t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = r; t.onerror = r; }); }
 async function kvGet(k) { const d = await idb(); if (!d) return null; return new Promise(r => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); }); }
 let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => { const st = JSON.parse(JSON.stringify(S)); const blobs = {}; S.layers.forEach(l => { if (l.type === "img" && IMGS.get(l.src)) blobs[l.src] = IMGS.get(l.src).blob; }); kvSet("state", { st, blobs, t: Date.now() }); }, 400); }
+const allLayers = () => S.layers.concat(...(S.cart || []).map(it => it.layers));
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { const st = JSON.parse(JSON.stringify(S)); const blobs = {}, cuts = {}; allLayers().forEach(l => { const it = l.type === "img" && IMGS.get(l.src); if (it) { blobs[l.src] = it.blob; if (it.cutBlob) cuts[l.src] = it.cutBlob; } }); kvSet("state", { st, blobs, cuts, t: Date.now() }); }, 400); }
 async function restore() {
   const d = await kvGet("state"); if (!d || !d.st) return false;
-  for (const [id, blob] of Object.entries(d.blobs || {})) { try { IMGS.set(id, { img: await blobToImg(blob), blob }); } catch (e) { } }
-  S = Object.assign(S, d.st); S.layers = S.layers.filter(l => l.type !== "img" || IMGS.has(l.src)); S.sel = null;
+  for (const [id, blob] of Object.entries(d.blobs || {})) { try { const it = { img: await blobToImg(blob), blob, alpha: blob.type === "image/png" }; const cb = d.cuts && d.cuts[id]; if (cb) { it.cut = await blobToImg(cb); it.cutBlob = cb; } IMGS.set(id, it); } catch (e) { } }
+  S = Object.assign(S, d.st); const okL = l => l.type !== "img" || IMGS.has(l.src); S.layers = S.layers.filter(okL); S.cart = (S.cart || []).map(it => Object.assign(it, { layers: it.layers.filter(okL) })).filter(it => it.layers.length || it.bg !== "none"); S.layers.forEach(l => { if (l.cut && !(IMGS.get(l.src) || {}).cut) l.cut = false; }); S.sel = null;
   if (S.model && !M.find(m => m.id === S.model)) S.model = null;
   return true;
 }
 
 /* ---------- Imágenes ---------- */
 function blobToImg(blob) { return new Promise((res, rej) => { const u = URL.createObjectURL(blob); const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; }); }
-async function normalize(file) {
+async function normalize(file, opaque) {
   // decodifica respetando la rotación EXIF y limita a 16 MP
   let bmp; try { bmp = await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (e) { bmp = await blobToImg(file); }
   const w = bmp.width, h = bmp.height, k = Math.min(1, Math.sqrt(16e6 / (w * h)));
   const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
-  return { img: await blobToImg(blob), blob };
+  const alpha = !opaque && /image\/(png|webp)/.test(file.type);
+  const blob = await new Promise(r => c.toBlob(r, alpha ? "image/png" : "image/jpeg", 0.92));
+  return { img: await blobToImg(blob), blob, alpha };
 }
 
 /* ---------- Pasos ---------- */
-function go(step) {
+function designError() {
+  if (S.layers.some(l => l.type === "slot")) return "Te falta poner una foto en la plantilla (tocá el recuadro con el +)";
+  const has = S.layers.some(l => (l.type === "img" && IMGS.has(l.src)) || (l.type === "text" && String(l.text).trim()));
+  return has || S.bg !== "none" ? "" : "Agregá una foto, un texto o un diseño a tu funda";
+}
+function go(step, fromPop) {
   if (step > 1 && !S.model) { toast("Primero elegí tu celular"); step = 1; }
+  if (step === 3 && designError() && S.cart.length && !S.layers.length && S.bg === "none") loadItem(S.cart.pop());
+  if (step === 3 && designError()) { toast(designError(), 3200); step = 2; }
+  $("#done").hidden = true;
   S.step = step; $$(".pane").forEach(p => p.hidden = +p.dataset.step !== step);
   $$(".steps li").forEach(li => { const n = +li.dataset.step; li.classList.toggle("on", n === step); li.classList.toggle("done", n < step); });
-  history.replaceState(null, "", step === 1 ? location.pathname : "?paso=" + ["", "modelo", "diseno", "pedido"][step]);
+  const u = new URL(location.href); if (step === 1) u.searchParams.delete("paso"); else u.searchParams.set("paso", ["", "modelo", "diseno", "pedido"][step]);
+  if (!fromPop && u.href !== location.href) history[go.started ? "pushState" : "replaceState"](null, "", u.href); go.started = true;
   if (step === 2) { track("CustomizeProduct"); requestAnimationFrame(() => { fitCanvas(); draw(); }); }
   if (step === 3) { $("#ok1").checked = $("#ok2").checked = false; $("#send").disabled = true; renderQuote(); track("AddToCart", { value: unitPrice().ef * S.qty, currency: "ARS" }); }
   window.scrollTo({ top: 0, behavior: "smooth" }); save();
@@ -145,8 +173,10 @@ function renderBrands() {
   $("#brands").innerHTML = BRANDS.map(([id, n]) => `<button role="tab" aria-selected="${S.brand === id}" data-b="${id}">${n}</button>`).join("");
 }
 function renderModels() {
-  const q = ($("#q").value || "").toLowerCase().trim();
-  const list = M.filter(m => q ? (m.name + " " + m.brand).toLowerCase().includes(q) : m.brand === S.brand);
+  const norm = v => String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const q = norm($("#q").value || ""); const toks = q.split(" ").filter(t => t && !["celular", "funda", "para"].includes(t));
+  const brandName = id => (BRANDS.find(b => b[0] === id) || [0, ""])[1];
+  const list = M.filter(m => { if (!q) return m.brand === S.brand; const txt = norm(`${m.brand} ${brandName(m.brand)} ${m.name}`).replace(/galaxy|moto /g, x => x + " ").replace(/\s+/g, ""); return toks.every(t => txt.includes(t.replace(/\s/g, ""))); });
   const grid = $("#models");
   grid.innerHTML = list.length ? list.map(m => `<button class="model${S.model === m.id ? " sel" : ""}" data-m="${m.id}">${miniSVG(m)}<span>${m.name}</span></button>`).join("")
     : `<p class="empty">No lo encontramos en la lista. Escribinos y te confirmamos si lo hacemos.</p>`;
@@ -170,19 +200,25 @@ function fillBg(ctx, m, bg) {
   else ctx.fillStyle = bg;
   ctx.fillRect(0, 0, m.w, m.h);
 }
+const fontWait = new Set();
+function fontSpec(l) { return `${l.w || 800} 20px "${l.font}"`; }
+function ensureFont(l) { if (!document.fonts || l.type !== "text") return; const f = fontSpec(l); if (fontWait.has(f)) return; try { if (document.fonts.check(f)) return; } catch (e) { return; } fontWait.add(f); document.fonts.load(f).then(() => { if (S.step === 2) draw(); else if (S.step === 3) renderQuote(); }).catch(() => { }); }
+async function fontsReady(layers) { if (!document.fonts) return; await Promise.all(layers.filter(l => l.type === "text").map(l => document.fonts.load(fontSpec(l)).catch(() => { }))); }
 function drawLayer(ctx, l, mask, live) {
+  ensureFont(l);
   ctx.save();
   if (l.clip) { const c = l.clip; rr(ctx, c.x, c.y, c.w, c.h, c.r || 0); ctx.clip(); }
   if (l.type === "slot") {
     if (live && !mask) { const c = l.clip; ctx.fillStyle = "rgba(79,55,139,.10)"; ctx.fillRect(c.x, c.y, c.w, c.h); ctx.setLineDash([2, 1.5]); ctx.lineWidth = .5; ctx.strokeStyle = "#4F378B"; ctx.strokeRect(c.x + .4, c.y + .4, c.w - .8, c.h - .8); ctx.setLineDash([]); ctx.fillStyle = "#4F378B"; ctx.font = "800 9px Montserrat"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("+", c.x + c.w / 2, c.y + c.h / 2 - 3); ctx.font = "700 3.6px Nunito"; ctx.fillText("Tocá para tu foto", c.x + c.w / 2, c.y + c.h / 2 + 5); }
     ctx.restore(); return;
   }
-  ctx.translate(l.x, l.y); ctx.rotate(l.rot * Math.PI / 180);
+  ctx.translate(l.x, l.y); ctx.rotate(l.rot * Math.PI / 180); if (l.flip) ctx.scale(-1, 1);
   if (l.type === "img") {
     const it = IMGS.get(l.src); if (!it) { ctx.restore(); return; }
     const src = l.cut && it.cut ? it.cut : it.img; const w = it.img.width * l.s, h = it.img.height * l.s;
     if (mask) { // silueta para capas de blanco / barniz
       if (l.cut && it.cut) { ctx.drawImage(maskOf(it.cut), -w / 2, -h / 2, w, h); }
+      else if (it.alpha) ctx.drawImage(maskOf(it.img), -w / 2, -h / 2, w, h);
       else { ctx.fillStyle = "#000"; ctx.fillRect(-w / 2, -h / 2, w, h); }
     } else {
       ctx.filter = l.fx === "bn" ? "grayscale(1)" : l.fx === "vivo" ? "saturate(1.35) contrast(1.08)" : l.fx === "sepia" ? "sepia(.7)" : "none";
@@ -220,7 +256,7 @@ function paintDesign(ctx, m, kind, live) {
   else if (kind === "blanco") { if (S.bg !== "none") { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, m.w, m.h); } S.layers.forEach(l => drawLayer(ctx, l, true)); }
   else if (kind === "barniz") {
     if (S.finish === "brillo") { if (S.bg !== "none") { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, m.w, m.h); } S.layers.forEach(l => drawLayer(ctx, l, true)); }
-    else if (S.finish === "sector") S.layers.filter(l => l.type === "text").forEach(l => drawLayer(ctx, l, true));
+    else if (S.finish === "sector") S.layers.filter(l => l.type === "text" || l.sticker).forEach(l => drawLayer(ctx, l, true));
   }
   ctx.restore();
 }
@@ -263,18 +299,21 @@ function draw(c = cv()) {
 /* Calidad de impresión: DPI efectivo de cada foto */
 function renderQuality() {
   const imgs = S.layers.filter(l => l.type === "img"); const q = $("#quality");
-  if (!imgs.length) { q.hidden = true; return; }
+  if (!imgs.length) { q.hidden = true; S._dpi = null; return; }
   const dpi = Math.min(...imgs.map(l => 25.4 / l.s));
-  const lvl = dpi >= 200 ? ["ok", "Excelente para imprimir"] : dpi >= 120 ? ["mid", "Calidad aceptable"] : ["low", "La foto va a salir pixelada"];
+  const lvl = dpi >= 200 ? ["ok", "Excelente calidad para imprimir"] : dpi >= 120 ? ["mid", "Buena calidad para imprimir"] : ["low", "Tu foto podría perder nitidez en este tamaño"];
   q.hidden = false; q.className = "quality " + lvl[0];
-  q.innerHTML = `<b>${lvl[1]}</b><span>${Math.round(dpi)} DPI${lvl[0] === "low" ? " · achicala, usá una foto más grande o pedí que la mejoremos" : ""}</span>`;
+  q.innerHTML = `<b>${lvl[1]}</b>` + (lvl[0] === "low" ? `<span>Achicala un poco, probá con otra foto o <button type="button" class="link" data-q="mejora">${S.mejora ? "✓ la mejoramos nosotros" : "pedí que la mejoremos nosotros"}</button></span>` : "");
   S._dpi = Math.round(dpi);
 }
 
 /* Capas */
 let pendingSlot = null;
+let pendingReplace = null;
 function addImageLayer(it, id) {
   const m = model(); IMGS.set(id, it); snap();
+  const rep = pendingReplace && S.layers.find(l => l.id === pendingReplace && l.type === "img"); pendingReplace = null;
+  if (rep) { const old = IMGS.get(rep.src); const w = old ? old.img.width * rep.s : m.w; const h = old ? old.img.height * rep.s : m.h; rep.src = id; rep.cut = false; rep.s = Math.max(w / it.img.width, h / it.img.height); S.sel = rep.id; renderTools(); draw(); save(); return; }
   const slot = S.layers.find(l => l.id === pendingSlot && l.type === "slot") || (!pendingSlot && S.layers.find(l => l.type === "slot")); pendingSlot = null;
   if (slot) { const c = slot.clip; const s = Math.max(c.w / it.img.width, c.h / it.img.height); Object.assign(slot, { type: "img", src: id, x: c.x + c.w / 2, y: c.y + c.h / 2, s, rot: 0, fx: "none", cut: false }); S.sel = slot.id; renderTools(); draw(); save(); return; }
   const s = Math.max(m.w / it.img.width, m.h / it.img.height) * (S.layers.some(l => l.type === "img") ? .6 : 1);
@@ -285,6 +324,13 @@ function addText(text = "Tu texto") {
   const m = model(); snap(); const [font, w] = FONTS[0];
   const l = { id: uid(), type: "text", text, font, w, size: 14, color: "#ffffff", stroke: "#4F378B", x: m.w / 2, y: m.h * .72, rot: 0 };
   S.layers.push(l); S.sel = l.id; renderTools(); draw(); save(); setTimeout(() => { const i = $("#tText"); i && (i.focus(), i.select()); }, 60);
+}
+async function addStickerImg(n) {
+  const m = model(); try {
+    const blob = await (await fetch(`/fundas/img/stk-${n}.webp`)).blob(); const it = await normalize(blob); const id = uid(); IMGS.set(id, it); snap();
+    const l = { id: uid(), type: "img", src: id, x: m.w / 2 + (Math.random() - .5) * 20, y: m.h / 2 + (Math.random() - .5) * 30, s: 22 / it.img.width, rot: 0, fx: "none", cut: false, sticker: true };
+    S.layers.push(l); S.sel = l.id; renderTools(); draw(); save();
+  } catch (e) { toast("No pudimos cargar ese sticker."); }
 }
 function addSticker(e) {
   const m = model(); snap(); const l = { id: uid(), type: "text", text: e, font: "Montserrat", w: 800, size: 22, color: "#000", stroke: null, x: m.w / 2 + (Math.random() - .5) * 20, y: m.h / 2 + (Math.random() - .5) * 30, rot: 0, sticker: true };
@@ -298,9 +344,27 @@ function undo() { if (!HIST.length) return; REDO.push(JSON.stringify({ layers: S
 function redo() { if (!REDO.length) return; HIST.push(JSON.stringify({ layers: S.layers, bg: S.bg })); restoreSnap(REDO.pop()); }
 function updUndo() { const u = $("#undo"), r = $("#redo"); if (u) u.disabled = !HIST.length; if (r) r.disabled = !REDO.length; }
 
+async function loadDesign(f) {
+  const blob = await (await fetch(`/fundas/img/${f}.webp`)).blob(); const it = await normalize(blob, true); const m = model(); const id = uid(); IMGS.set(id, it);
+  const l = { id: uid(), type: "img", src: id, x: m.w / 2, y: m.h / 2, s: Math.max(m.w / it.img.width, m.h / it.img.height), rot: 0, fx: "none", cut: false, design: true };
+  S.layers = [l].concat(S.layers.filter(x => !x.design)); return l;
+}
+async function applyCombo(c) {
+  const m = model(); snap(); toast("Armando tu funda…", 1200);
+  S.layers = []; S.bg = "none"; S.sel = null;
+  try {
+    if (c.tpl) { applyTemplate(c.tpl, true); }
+    if (c.dis) await loadDesign(c.dis);
+    if (c.slot) { const [x, y, w, h, r] = c.slot; S.layers.push({ id: uid(), type: "slot", clip: { x: x * m.w, y: y * m.h, w: w * m.w, h: h * m.h, r }, x: 0, y: 0, rot: 0 }); }
+    c.texts.forEach(t => S.layers.push({ id: uid(), type: "text", text: t.text, font: t.font, w: t.w, size: t.size, color: t.color, stroke: t.stroke, x: m.w / 2, y: m.h * t.y, rot: t.rot }));
+    track("CustomizeProduct", { content_name: "combo_" + c.id });
+  } catch (e) { toast("No pudimos cargar ese diseño."); }
+  renderTools(); renderOptions(); draw(); save();
+  toast(S.layers.some(l => l.type === "slot") ? "Tocá el recuadro con + para poner tu foto, y tocá el texto para cambiarlo" : "Tocá el texto para poner tu nombre", 3500);
+}
 /* Plantillas (collage, nombre, iniciales) */
-function applyTemplate(t) {
-  const m = model(); snap(); const g = 2.5, top = holes(m)[0], y0 = top.y + top.h + g; // debajo de la cámara
+function applyTemplate(t, quiet) {
+  const m = model(); if (!quiet) snap(); const g = 2.5, top = holes(m)[0], y0 = top.y + top.h + g; // debajo de la cámara
   const slot = (x, y, w, h) => ({ id: uid(), type: "slot", clip: { x, y, w, h, r: 3 }, x: 0, y: 0, rot: 0 });
   const W = m.w, H = m.h; let L = [];
   if (t === "full") L = [slot(0, 0, W, H)];
@@ -313,7 +377,7 @@ function applyTemplate(t) {
   if (t === "nombre") { S.layers.push({ id: uid(), type: "text", text: "TU NOMBRE", font: "Bebas Neue", w: "400", size: 26, color: "#ffffff", stroke: "#4F378B", x: W / 2, y: H * .62, rot: -90 }); }
   if (t === "iniciales") { S.layers.push({ id: uid(), type: "text", text: "M.B.", font: "Playfair Display", w: "700", size: 16, color: "#F3E1C7", stroke: null, x: W / 2, y: H * .78, rot: 0 }); if (S.caseType === "transparente" && S.bg === "none") { S.caseType = "color"; S.caseColor = "#141217"; } }
   S.sel = null; renderTools(); renderOptions(); draw(); save();
-  if (L.length) toast("Tocá cada recuadro para poner tu foto", 3000);
+  if (L.length && !quiet) toast("Tocá cada recuadro para poner tu foto", 3000);
 }
 
 function sel() { return S.layers.find(l => l.id === S.sel); }
@@ -324,11 +388,14 @@ function renderTools() {
   const l = sel(), p = $("#layerTools");
   if (!l) { p.hidden = true; return; }
   p.hidden = false;
-  let h = `<div class="lt-head"><b>${l.type === "img" ? "Foto" : l.sticker ? "Sticker" : "Texto"}</b><span>
+  let h = `<div class="lt-head"><b>${l.sticker ? "Sticker" : l.type === "img" ? "Foto" : "Texto"}</b><span>
     <button data-a="back" aria-label="Enviar atrás" title="Atrás">▼</button><button data-a="front" aria-label="Traer adelante" title="Adelante">▲</button>
     <button data-a="dup" aria-label="Duplicar" title="Duplicar">⧉</button><button data-a="del" class="del" aria-label="Eliminar">Eliminar</button></span></div>`;
-  if (l.type === "img") {
+  if (l.type === "img" && l.sticker) {
+    h += `<label>Tamaño <input type="range" min="5" max="90" value="${Math.round(IMGS.get(l.src).img.width * l.s)}" data-k="ssize"></label>`;
+  } else if (l.type === "img") {
     const sz = Math.round(l.s / (Math.max(model().w / IMGS.get(l.src).img.width, model().h / IMGS.get(l.src).img.height)) * 100);
+    h += `<div class="pt"><button data-a="replace">🔁 Cambiar foto</button><button data-a="fill">⤢ Rellenar</button><button data-a="fit">⊡ Encajar</button><button data-a="center">⊕ Centrar</button><button data-a="flip">⇋ Espejo</button><button data-a="r90">↻ 90°</button></div>`;
     h += `<label>Tamaño <input type="range" min="10" max="400" value="${sz}" data-k="size"></label>`;
     h += `<div class="chips">${[["none", "Original"], ["vivo", "Vivo"], ["bn", "B/N"], ["sepia", "Retro"]].map(([v, n]) => `<button class="${l.fx === v ? "on" : ""}" data-fx="${v}">${n}</button>`).join("")}</div>`;
     h += `<button class="ai" data-a="cut">${l.cut ? "↩ Volver a poner el fondo" : "✂ Quitar fondo con IA (personas)"}</button>`;
@@ -336,11 +403,14 @@ function renderTools() {
   } else {
     if (!l.sticker) {
       h += `<label>Texto <textarea id="tText" rows="2" maxlength="80">${l.text.replace(/</g, "&lt;")}</textarea></label>`;
-      h += `<div class="chips fonts">${FONTS.map(([f, w]) => `<button class="${l.font === f ? "on" : ""}" data-font="${f}" data-w="${w}" style="font-family:'${f}';font-weight:${w}">Aa</button>`).join("")}</div>`;
-      h += `<div class="sw">Color ${["#ffffff", "#000000", "#4F378B", "#F59F49", "#E8445A", "#2E86DE", "#FFD32A", "#1DD1A1"].map(c => `<button style="background:${c}" data-color="${c}" class="${l.color === c ? "on" : ""}" aria-label="Color ${c}"></button>`).join("")}</div>`;
+      const sample = String(l.text).split("\n")[0].slice(0, 12).replace(/</g, "&lt;") || "Aa";
+      h += `<p class="sub mini">Estilos listos</p><div class="ns">${NAME_STYLES.map((n, i) => `<button data-ns="${i}" style="font-family:'${n[1]}';font-weight:${n[2]};color:${n[3] === "#ffffff" || n[3] === "#F3E1C7" || n[3] === "#FFD32A" ? "#22112D" : n[3]}"><span>${sample}</span><small>${n[0]}</small></button>`).join("")}</div>`;
+      h += `<p class="sub mini">Tipografía</p><div class="chips fonts">${FONTS.map(([f, w]) => `<button class="${l.font === f ? "on" : ""}" data-font="${f}" data-w="${w}" style="font-family:'${f}';font-weight:${w}">Aa</button>`).join("")}</div>`;
+      h += `<div class="sw">Color ${["#ffffff", "#000000", "#22112D", "#4F378B", "#9C5CE7", "#F59F49", "#E8445A", "#F6B8C8", "#2E86DE", "#FFD32A", "#1DD1A1", "#F3E1C7"].map(c => `<button style="background:${c}" data-color="${c}" class="${l.color === c ? "on" : ""}" aria-label="Color ${c}"></button>`).join("")}<label class="pick" title="Otro color"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(l.color) ? l.color : "#ffffff"}" data-k="color">🎨</label></div>`;
       h += `<div class="sw">Borde <button data-stroke="" class="nostroke ${!l.stroke ? "on" : ""}" aria-label="Sin borde">∅</button>${["#ffffff", "#000000", "#4F378B", "#F59F49"].map(c => `<button style="background:${c}" data-stroke="${c}" class="${l.stroke === c ? "on" : ""}" aria-label="Borde ${c}"></button>`).join("")}</div>`;
     }
     h += `<label>Tamaño <input type="range" min="4" max="60" value="${Math.round(l.size)}" data-k="tsize"></label>`;
+    if (!l.sticker) h += `<div class="pt"><button data-a="tcenter">⊕ Centrar</button><button data-a="r90">↻ 90°</button><button data-a="flip">⇋ Espejo</button></div>`;
   }
   h += `<label>Girar <input type="range" min="-180" max="180" value="${Math.round(l.rot)}" data-k="rot"></label>`;
   p.innerHTML = h;
@@ -352,12 +422,22 @@ function onTools(e) {
     if (t.id === "tText") l.text = t.value || " ";
     else if (t.dataset.k === "size") { const it = IMGS.get(l.src); l.s = Math.max(m.w / it.img.width, m.h / it.img.height) * t.value / 100; }
     else if (t.dataset.k === "tsize") l.size = +t.value;
+    else if (t.dataset.k === "ssize") l.s = +t.value / IMGS.get(l.src).img.width;
     else if (t.dataset.k === "rot") l.rot = +t.value;
+    else if (t.dataset.k === "color") l.color = t.value;
     draw(); save(); return;
   }
   if (e.type !== "click" || t.tagName !== "BUTTON") return;
-  const a = t.dataset.a; snap();
-  if (a === "del") return delSel();
+  const a = t.dataset.a; if (a === "del") return delSel();
+  if (a === "replace") { pendingReplace = l.id; $("#file").click(); return; }
+  snap();
+  const box = l.clip ? { w: l.clip.w, h: l.clip.h, x: l.clip.x + l.clip.w / 2, y: l.clip.y + l.clip.h / 2 } : { w: m.w, h: m.h, x: m.w / 2, y: m.h / 2 };
+  if (a === "center") { l.x = box.x; l.y = box.y; }
+  if (a === "fill" || a === "fit") { const it = IMGS.get(l.src); const f = a === "fill" ? Math.max : Math.min; const r90 = Math.abs(Math.round(l.rot / 90)) % 2 === 1; const iw = r90 ? it.img.height : it.img.width, ih = r90 ? it.img.width : it.img.height; l.s = f(box.w / iw, box.h / ih); l.x = box.x; l.y = box.y; l.rot = Math.round(l.rot / 90) * 90; }
+  if (a === "flip") l.flip = !l.flip;
+  if (a === "r90") l.rot = ((Math.round(l.rot / 90) * 90 + 90 + 180) % 360) - 180;
+  if (a === "tcenter") { l.x = m.w / 2; }
+  if (t.dataset.ns) { const n = NAME_STYLES[+t.dataset.ns]; Object.assign(l, { font: n[1], w: n[2], color: n[3], stroke: n[4], rot: n[5] }); if (n[5] === -90) { l.x = m.w / 2; l.y = m.h * .6; } }
   if (a === "dup") { const c = Object.assign({}, l, { id: uid(), x: l.x + 4, y: l.y + 4 }); S.layers.push(c); S.sel = c.id; }
   if (a === "front") { S.layers = S.layers.filter(x => x !== l).concat(l); }
   if (a === "back") { S.layers = [l].concat(S.layers.filter(x => x !== l)); }
@@ -390,7 +470,7 @@ async function toggleCut(l) {
     // aplicar la máscara a la imagen a resolución completa
     const full = document.createElement("canvas"); full.width = it.img.width; full.height = it.img.height; const fx = full.getContext("2d");
     fx.drawImage(mc, 0, 0, full.width, full.height); fx.globalCompositeOperation = "source-in"; fx.drawImage(it.img, 0, 0);
-    it.cut = full; l.cut = true; track("CustomizeProduct", { content_name: "quitar_fondo" });
+    it.cut = full; l.cut = true; full.toBlob(b => { it.cutBlob = b; save(); }, "image/png"); track("CustomizeProduct", { content_name: "quitar_fondo" });
   } catch (err) { console.error(err); toast("No pudimos quitar el fondo en este celular. Lo hacemos nosotros: dejalo anotado en el pedido."); }
   renderTools(); draw(); save();
 }
@@ -438,41 +518,58 @@ const finName = () => FIN.find(c => c[0] === S.finish)[1];
 const toBlob = (c, type = "image/png", q) => new Promise(r => c.toBlob(r, type, q));
 
 /* ---------- Paso 3: cotizador ---------- */
-function unitPrice(q = S.qty) {
+const ITEM_KEYS = ["model", "caseType", "caseColor", "finish", "bg", "layers", "qty", "_dpi"];
+const totalQty = () => S.qty + S.cart.reduce((a, it) => a + it.qty, 0);
+function currentItem() { const o = { id: uid() }; ITEM_KEYS.forEach(k => o[k] = JSON.parse(JSON.stringify(S[k] === undefined ? null : S[k]))); return o; }
+function loadItem(it) { ITEM_KEYS.forEach(k => S[k] = it[k]); S.sel = null; HIST.length = 0; REDO.length = 0; updUndo(); if (S.model) $("#modelName").textContent = model().name; renderOptions(); renderTools(); }
+function withItem(it, fn) { const bk = {}; ITEM_KEYS.forEach(k => bk[k] = S[k]); const sv = S.sel; ITEM_KEYS.forEach(k => S[k] = it[k]); S.sel = null; try { return fn(); } finally { ITEM_KEYS.forEach(k => S[k] = bk[k]); S.sel = sv; } }
+function itemLabel(it) { return withItem(it, () => `${model().name} · ${caseName()} · ${finName()}`); }
+function newDesign(keepModel) { S.cart.push(currentItem()); S.layers = []; S.bg = "none"; S.qty = 1; S._dpi = null; S.sel = null; HIST.length = 0; REDO.length = 0; updUndo(); if (!keepModel) S.model = null; save(); }
+function unitPrice(q = totalQty()) {
   const ef = CFG.escalas.filter(e => q >= e[0]).pop()[1];
   const lista = round100(ef / (1 - CFG.descEfectivo));
   return { lista, ef, regular: ef * 2, esc: ef < CFG.escalas[0][1] };
 }
+function renderPrices() {
+  const N = totalQty(), u = unitPrice(), base = CFG.escalas[0][1];
+  $("#qty").value = S.qty; $("#qtyLbl").textContent = S.cart.length ? "Cantidad de esta funda" : "Cantidad";
+  $("#pRegular").textContent = money(u.regular * N);
+  $("#pLista").textContent = money(u.lista * N);
+  $("#pEf").textContent = money(u.ef * N);
+  $("#pUnit").textContent = N > 1 ? `${N} fundas · ${money(u.ef)} c/u en efectivo` : "";
+  const ahorro = (base - u.ef) * N;
+  $("#pNext").textContent = ahorro > 0 ? `🔥 Promo aplicada: ahorrás ${money(ahorro)}` : "";
+  const up = $("#upsell"); up.hidden = N !== 1;
+  if (N === 1) $("#upPrice").textContent = money(unitPrice(2).ef * 2 - base);
+  // otras fundas del pedido
+  $("#cartList").innerHTML = S.cart.map((it, i) => `<li><canvas data-ci="${i}"></canvas><div><b>Funda ${i + 1}</b><small>${itemLabel(it)}${it.qty > 1 ? " · x" + it.qty : ""}</small></div><span><button type="button" class="link" data-cedit="${i}">Editar</button><button type="button" class="link del" data-cdel="${i}">Quitar</button></span></li>`).join("");
+  $$("#cartList canvas").forEach(c => { const it = S.cart[+c.dataset.ci]; const pv = withItem(it, () => previewFile()); c.width = pv.width; c.height = pv.height; c.getContext("2d").drawImage(pv, 0, 0); });
+  $("#curTitle").textContent = S.cart.length ? `Funda ${S.cart.length + 1}` : "Tu funda";
+}
 function renderQuote() {
-  const m = model(); const u = unitPrice();
-  $("#qModel").textContent = `${m.name} · Funda ${caseName().toLowerCase()} · ${finName()}`;
-  $("#qty").value = S.qty;
-  $("#pRegular").textContent = money(u.regular * S.qty);
-  $("#pLista").textContent = money(u.lista * S.qty);
-  $("#pEf").textContent = money(u.ef * S.qty);
-  $("#pUnit").textContent = S.qty > 1 ? `${money(u.ef)} c/u en efectivo` + (u.esc ? " · Promo 2 fundas por $50.000" : "") : "";
-  const next = CFG.escalas.find(e => e[0] > S.qty); $("#pNext").textContent = next ? "🔥 Promo: llevando 2 fundas pagás $50.000 en efectivo." : "Promo aplicada: $25.000 c/u en efectivo.";
+  $("#qModel").textContent = `${model().name} · Funda ${caseName().toLowerCase()} · ${finName()}`;
+  renderPrices();
   $$("#envio input").forEach(i => i.checked = i.value === S.envio);
   $("#fName").value = S.name; $("#fPhone").value = S.phone; $("#fNote").value = S.note; $("#fMejora").checked = S.mejora;
   const pc = $("#qThumb"); const pv = previewFile(); pc.width = pv.width; pc.height = pv.height; pc.getContext("2d").drawImage(pv, 0, 0);
   $("#qWarn").hidden = !(S._dpi && S._dpi < 120);
 }
 function orderCode() { const d = new Date(); return "TF-" + String(d.getDate()).padStart(2, "0") + String(d.getMonth() + 1).padStart(2, "0") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
-function orderText(code) {
-  const m = model(), u = unitPrice();
+function itemLines(n) {
   const texts = S.layers.filter(l => l.type === "text" && !l.sticker).map(l => `"${l.text.replace(/\n/g, " ")}" (${l.font})`).join(", ");
+  return [`${n ? `*Funda ${n}*: ` : "Celular: "}${model().name}`, `Funda: ${caseName()}${S.bg !== "none" ? " con fondo impreso" : ""} · ${finName()}`, `Cantidad: ${S.qty}`, texts ? `Textos: ${texts}` : "", S._dpi ? `Calidad de foto: ${S._dpi} DPI` : ""];
+}
+function orderText(code) {
+  const u = unitPrice(), N = totalQty(), all = S.cart.concat([currentItem()]);
+  const lines = all.length > 1 ? all.flatMap((it, i) => withItem(it, () => itemLines(i + 1))) : itemLines(0);
   return [
-    `Hola Team! Quiero esta funda personalizada 👇`,
+    `Hola Team! Quiero ${N > 1 ? "estas fundas personalizadas" : "esta funda personalizada"} 👇`,
     `Pedido: ${code}`,
-    `Celular: ${m.name}`,
-    `Funda: ${caseName()}${S.bg !== "none" ? " con fondo impreso" : ""} · ${finName()}`,
-    `Cantidad: ${S.qty}`,
-    `Precio efectivo: ${money(u.ef * S.qty)} (lista ${money(u.lista * S.qty)})`,
+    ...lines,
+    `Total: ${N} ${N > 1 ? "fundas" : "funda"} · Precio efectivo ${money(u.ef * N)} (lista ${money(u.lista * N)})`,
     `Entrega: ${S.envio === "retiro" ? "Retiro en el local" : "Envío a domicilio o sucursal"}`,
-    texts ? `Textos: ${texts}` : "",
-    S._dpi ? `Calidad de foto: ${S._dpi} DPI` : "",
     S.mejora ? `Pido que mejoren/retoquen la foto antes de imprimir.` : "",
-    `Nombre: ${S.name}`, S.note ? `Nota: ${S.note}` : "",
+    `Nombre: ${S.name}`, S.phone ? `Teléfono: ${S.phone}` : "", S.note ? `Nota: ${S.note}` : "",
     `✅ Revisé y aprobé el diseño para imprimir.`,
     `Te mando el diseño en este chat.`,
   ].filter(Boolean).join("\n");
@@ -483,20 +580,24 @@ async function sendOrder(e) {
   if (S.name.length < 2) { toast("Escribí tu nombre"); $("#fName").focus(); return; }
   if (!$("#ok1").checked || !$("#ok2").checked) { toast("Antes de enviar, marcá las dos casillas de aprobación"); $(".approve").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   save(); const btn = $("#send"); btn.disabled = true; btn.textContent = "Preparando tu diseño…";
+  await fontsReady(allLayers());
   const code = orderCode(); const txt = orderText(code);
   try {
-    const slug = model().id + "-" + code;
-    const files = [
-      new File([await toBlob(previewFile(), "image/jpeg", .9)], `${code}-vista.jpg`, { type: "image/jpeg" }),
-      new File([await toBlob(renderFile("color"))], `${code}-impresion-${model().id}.png`, { type: "image/png" }),
-    ];
-    if (!(S.caseType === "color" && S.caseColor === "#fbfbfb")) files.push(new File([await toBlob(renderFile("blanco"))], `${code}-capa-blanco.png`, { type: "image/png" }));
-    if (S.finish !== "mate") files.push(new File([await toBlob(renderFile("barniz"))], `${code}-capa-barniz.png`, { type: "image/png" }));
-    track("InitiateCheckout", { value: unitPrice().ef * S.qty, currency: "ARS", num_items: S.qty });
-    try { await navigator.clipboard.writeText(txt); } catch (_) { }
+    const all = S.cart.concat([currentItem()]), files = [];
+    for (let i = 0; i < all.length; i++) {
+      const pre = all.length > 1 ? `${code}-funda${i + 1}` : code;
+      const cs = withItem(all[i], () => ({ v: previewFile(), c: renderFile("color"), b: S.caseType === "color" && S.caseColor === "#fbfbfb" ? null : renderFile("blanco"), z: S.finish !== "mate" ? renderFile("barniz") : null, id: model().id }));
+      files.push(new File([await toBlob(cs.v, "image/jpeg", .9)], `${pre}-vista.jpg`, { type: "image/jpeg" }));
+      files.push(new File([await toBlob(cs.c)], `${pre}-impresion-${cs.id}.png`, { type: "image/png" }));
+      if (cs.b) files.push(new File([await toBlob(cs.b)], `${pre}-capa-blanco.png`, { type: "image/png" }));
+      if (cs.z) files.push(new File([await toBlob(cs.z)], `${pre}-capa-barniz.png`, { type: "image/png" }));
+    }
+    track("InitiateCheckout", { value: unitPrice().ef * totalQty(), currency: "ARS", num_items: totalQty() });
+    let copied = false; try { await navigator.clipboard.writeText(txt); copied = true; } catch (_) { }
+    $("#doneMsg").textContent = copied ? "Falta un paso: mandanos el diseño por WhatsApp para confirmar el pedido. El mensaje ya está copiado, pegalo si no aparece." : "Falta un paso: mandanos el diseño por WhatsApp para confirmar el pedido.";
     const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
     if (mobile && navigator.canShare && navigator.canShare({ files })) {
-      $("#done").hidden = false; $("#doneCode").textContent = code;
+      $("#done").hidden = false; $("#doneShare").hidden = false; $("#doneCode").textContent = code;
       $("#doneWa").href = `https://wa.me/${CFG.wa}?text=${encodeURIComponent(txt)}`;
       $("#doneShare").onclick = async () => { try { await navigator.share({ files, text: txt, title: "Mi funda " + code }); } catch (_) { } };
       $("#doneDl").onclick = () => files.forEach(downloadFile);
@@ -508,7 +609,7 @@ async function sendOrder(e) {
     }
     $("#done").scrollIntoView({ behavior: "smooth" });
   } catch (err) { console.error(err); toast("No pudimos preparar el diseño. Probá de nuevo."); }
-  btn.disabled = false; btn.textContent = "Aprobar diseño y enviar pedido";
+  btn.disabled = false; btn.textContent = "Aprobar y seguir por WhatsApp";
 }
 function downloadFile(f) { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
 
@@ -519,7 +620,7 @@ async function aiCall(body) {
   const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   let j = {}; try { j = await r.json(); } catch (e) { }
   if (!r.ok || !j.image) throw new Error(j.error || "La IA no respondió. Probá de nuevo.");
-  const blob = await (await fetch(j.image)).blob(); return normalize(blob);
+  const blob = await (await fetch(j.image)).blob(); return normalize(blob, true);
 }
 function busy(btn, on, txt) { if (!btn) return; if (on) { btn._t = btn.textContent; btn.disabled = true; btn.textContent = txt; } else { btn.disabled = false; btn.textContent = btn._t; } }
 async function aiCreate() {
@@ -552,13 +653,17 @@ function renderOptions() {
   $("#caseColors").innerHTML = CASE_COLORS.map(([c, n]) => `<button class="${S.caseColor === c ? "on" : ""}" data-cc="${c}" style="background:${c}" aria-label="Funda ${n}" title="${n}"></button>`).join("") + `<small>Según stock del modelo; te confirmamos por WhatsApp.</small>`;
   $("#finOpts").innerHTML = FIN.map(([v, n, d]) => `<button class="opt ${S.finish === v ? "on" : ""}" data-fin="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
   $("#bgs").innerHTML = BGS.map(b => `<button class="${S.bg === b ? "on" : ""} ${b === "none" ? "nobg" : ""}" data-bg="${b}" aria-label="Fondo ${b === "none" ? "sin color" : b}" style="background:${b === "none" ? "" : b.startsWith("lg:") ? `linear-gradient(135deg,${b.split(":")[1]},${b.split(":")[2]})` : b}">${b === "none" ? "∅" : ""}</button>`).join("");
+  $("#combos").innerHTML = COMBOS.map((c, i) => `<button data-combo="${i}"><img src="/fundas/img/combo-${c.id}.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg'}))"><span>${c.n}</span></button>`).join("");
   $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="/fundas/img/${f}-t.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
-  $("#stickers").innerHTML = STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
+  $("#stickers").innerHTML = STK.map(n => `<button data-sti="${n}" aria-label="Sticker ${n}"><img src="/fundas/img/stk-${n}.webp" alt="" loading="lazy"></button>`).join("") + STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
 
 /* ---------- Arranque ---------- */
 async function init() {
   const had = await restore();
+  const p1 = unitPrice(1), p2 = unitPrice(2);
+  $("#hReg").textContent = money(p1.regular); $("#hLista").textContent = money(p1.lista); $("#hEf").textContent = money(p1.ef); $("#hPromo").textContent = money(p2.ef * 2);
+  $$(".ctaPrice").forEach(e => e.textContent = money(p1.ef));
   renderBrands(); renderModels(); renderOptions(); renderAI();
   $("#aiStyles").addEventListener("click", e => { const b = e.target.closest("[data-sty]"); if (!b) return; S.aiStyle = b.dataset.sty; renderAI(); renderTools(); save(); });
   $("#aiGo").onclick = aiCreate;
@@ -586,29 +691,36 @@ async function init() {
   $("#bgs").addEventListener("click", e => { const b = e.target.closest("[data-bg]"); if (!b) return; snap(); S.bg = b.dataset.bg; renderOptions(); draw(); save(); });
   $("#designs").addEventListener("click", async e => {
     const b = e.target.closest("[data-dis]"); if (!b) return; toast("Cargando diseño…", 1200);
-    try { const blob = await (await fetch(`/fundas/img/${b.dataset.dis}.webp`)).blob(); pendingSlot = null; const it = await normalize(blob); S.layers = S.layers.filter(l => !l.design); addImageLayer(it, uid()); const l = sel(); if (l) { l.design = true; S.layers = [l].concat(S.layers.filter(x => x !== l)); draw(); save(); } }
+    try { snap(); pendingSlot = null; const l = await loadDesign(b.dataset.dis); S.sel = l.id; renderTools(); draw(); save(); }
     catch (err) { toast("No pudimos cargar ese diseño."); }
   });
-  $("#stickers").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) addSticker(b.dataset.st); });
+  $("#combos").addEventListener("click", e => { const b = e.target.closest("[data-combo]"); if (b) applyCombo(COMBOS[+b.dataset.combo]); });
+  $("#stickers").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) addSticker(b.dataset.st); const bi = e.target.closest("[data-sti]"); if (bi) addStickerImg(bi.dataset.sti); });
   $("#caseOpts").addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (!b) return; S.caseType = b.dataset.case; renderOptions(); draw(); save(); });
   $("#caseColors").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (!b) return; S.caseColor = b.dataset.cc; renderOptions(); draw(); save(); });
   $("#finOpts").addEventListener("click", e => { const b = e.target.closest("[data-fin]"); if (!b) return; S.finish = b.dataset.fin; renderOptions(); draw(); save(); });
   $("#layerTools").addEventListener("click", onTools); $("#layerTools").addEventListener("input", onTools);
-  $("#toQuote").onclick = () => { if (!S.layers.length && S.bg === "none") return toast("Agregá una foto, un texto o un fondo"); go(3); };
+  $$(".toQuote").forEach(b => b.onclick = () => go(3));
+  $("#quality").addEventListener("click", e => { if (e.target.closest("[data-q=mejora]")) { S.mejora = true; renderQuality(); save(); toast("Listo: la mejoramos en Team antes de imprimir"); } });
+  $("#upMore").onclick = () => { newDesign(true); toast("¡Bien! Diseñá tu segunda funda. Si es para otro celular, cambiá el modelo arriba.", 3800); go(2); };
+  $("#upSame").onclick = () => { S.qty += 1; renderPrices(); save(); toast("Sumamos otra igual: 2 fundas por " + money(unitPrice().ef * totalQty())); };
+  $("#cartList").addEventListener("click", e => { const d = e.target.closest("[data-cdel]"), ed = e.target.closest("[data-cedit]"); if (d) { S.cart.splice(+d.dataset.cdel, 1); renderPrices(); save(); } if (ed) { const i = +ed.dataset.cedit; const it = S.cart[i]; S.cart[i] = currentItem(); loadItem(it); save(); go(2); } });
+  $("#order").addEventListener("input", () => { S.name = $("#fName").value; S.phone = $("#fPhone").value; S.note = $("#fNote").value; S.mejora = $("#fMejora").checked; save(); });
+  addEventListener("popstate", () => { const w = new URLSearchParams(location.search).get("paso"); go({ diseno: 2, pedido: 3 }[w] || 1, true); });
   $("#changeModel").onclick = () => go(1);
   $$(".steps li").forEach(li => li.addEventListener("click", () => go(+li.dataset.step)));
   addEventListener("resize", () => { if (S.step === 2) { fitCanvas(); draw(); } });
   document.fonts && document.fonts.ready.then(() => S.step === 2 && draw());
   addEventListener("keydown", e => { if (S.step === 2 && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (S.step !== 2 || !S.sel || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; const l = sel(); const d = e.shiftKey ? 5 : 1; if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); delSel(); } else if (e.key.startsWith("Arrow")) { e.preventDefault(); if (e.key === "ArrowLeft") l.x -= d; if (e.key === "ArrowRight") l.x += d; if (e.key === "ArrowUp") l.y -= d; if (e.key === "ArrowDown") l.y += d; draw(); save(); } });
   // Paso 3
-  $("#qMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); renderQuote(); save(); };
-  $("#qPlus").onclick = () => { S.qty = Math.min(50, S.qty + 1); renderQuote(); save(); };
-  $("#qty").addEventListener("change", e => { S.qty = Math.min(50, Math.max(1, parseInt(e.target.value) || 1)); renderQuote(); save(); });
+  $("#qMinus").onclick = () => { S.qty = Math.max(1, S.qty - 1); renderPrices(); save(); };
+  $("#qPlus").onclick = () => { S.qty = Math.min(50, S.qty + 1); renderPrices(); save(); };
+  $("#qty").addEventListener("change", e => { S.qty = Math.min(50, Math.max(1, parseInt(e.target.value) || 1)); renderPrices(); save(); });
   $("#envio").addEventListener("change", e => { S.envio = e.target.value; save(); });
   $("#order").addEventListener("submit", sendOrder);
   const okUpd = () => { $("#send").disabled = !($("#ok1").checked && $("#ok2").checked); }; $("#ok1").onchange = okUpd; $("#ok2").onchange = okUpd;
   $("#editAgain").onclick = () => { $("#ok1").checked = $("#ok2").checked = false; $("#send").disabled = true; go(2); };
-  $("#newCase").onclick = () => { S.layers = []; S.bg = "none"; S.sel = null; $("#done").hidden = true; go(1); };
+  $("#newCase").onclick = () => { Object.assign(S, { cart: [], model: null, layers: [], bg: "none", sel: null, qty: 1, caseType: "transparente", caseColor: "#141217", finish: "brillo", mejora: false, note: "", _dpi: null }); HIST.length = 0; REDO.length = 0; pendingSlot = null; updUndo(); renderOptions(); renderModels(); go(1); };
   const want = new URLSearchParams(location.search).get("paso");
   if (S.model) $("#modelName").textContent = model().name;
   go(had && S.model && want ? { diseno: 2, pedido: 3 }[want] || 1 : 1);
