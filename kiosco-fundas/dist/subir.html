@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4F378B">
+<title>Pasá tus fotos a la pantalla · Team Electronic</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#22112D;background:#f6f3fb;min-height:100vh}
+header{background:#4F378B;color:#fff;padding:14px 18px;font-weight:800;font-size:17px;letter-spacing:.2px}
+header small{display:block;font-weight:500;opacity:.85;font-size:13px}
+main{max-width:520px;margin:0 auto;padding:18px}
+h1{font-size:24px;line-height:1.15;margin:6px 0 8px}
+p{margin:6px 0}.fine{font-size:13px;color:#5b4d70}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 20px #22112d14;margin:14px 0}
+label.ok{display:flex;gap:10px;align-items:flex-start;font-size:15px}label.ok input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#4F378B}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:15px 18px;font:800 17px system-ui,sans-serif;background:#F5A04A;color:#22112D;cursor:pointer;text-align:center}
+.btn.alt{background:#fff;border:2px solid #4F378B;color:#4F378B}.btn.mini{display:inline-block;width:auto;padding:10px 16px;font-size:14px}
+.btn[disabled],.btn.off{opacity:.45;pointer-events:none}
+.row{display:grid;gap:10px;margin-top:12px}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.it{position:relative;border-radius:12px;overflow:hidden;background:#ece6f5;aspect-ratio:1}
+.it img{width:100%;height:100%;object-fit:cover;display:block}
+.it .st{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;font-size:12px;font-weight:700;color:#fff;background:#22112dcc}
+.it .bar{position:absolute;left:0;top:0;height:5px;background:#F5A04A;width:0;transition:width .25s}
+.it.ok .st{background:#1f8a4ccc}.it.err .st{background:#b3261ecc}
+.msg{padding:12px 14px;border-radius:14px;background:#efe9f8;font-weight:600}.msg.bad{background:#fde8e6;color:#8c1d18}.msg.good{background:#e3f5ea;color:#155c33}
+#timer{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>Team Electronic<small>Fundas personalizadas · pasar fotos a la pantalla</small></header>
+<main>
+  <div id="boot" class="msg">Conectando con la pantalla…</div>
+  <div id="bad" class="msg bad" hidden></div>
+  <section id="app" hidden>
+    <h1>Elegí las fotos para tu funda</h1>
+    <p>Van directo a la pantalla del local donde estás diseñando. No hace falta cuenta ni app.</p>
+    <div class="card">
+      <label class="ok"><input id="ok" type="checkbox"> <span>Acepto pasar estas fotos a la pantalla del local para diseñar mi funda. Viajan cifradas, no quedan guardadas y se borran al terminar. Declaro que tengo derecho a usarlas.</span></label>
+      <div class="row">
+        <label id="pickL" class="btn off"><input id="pick" type="file" accept="image/*" multiple hidden>📷 Elegir fotos</label>
+      </div>
+      <div id="list"></div>
+      <p id="sum" class="fine"></p>
+    </div>
+    <div class="row">
+      <button id="done" class="btn alt" type="button" disabled>Listo, terminé</button>
+      <button id="cancel" class="btn alt mini" type="button">Cancelar y borrar todo</button>
+    </div>
+    <p class="fine">Este código vence en <b id="timer">10:00</b>. Hasta 12 fotos.</p>
+  </section>
+  <section id="fin" hidden>
+    <div class="msg good" id="finMsg">¡Listo! Mirá la pantalla del local para seguir con tu funda.</div>
+    <p class="fine">Ya podés cerrar esta página. Tus fotos no quedan guardadas en ningún lado.</p>
+  </section>
+</main>
+<script>
+(() => {
+"use strict";
+const API = "https://script.google.com/macros/s/AKfycbwexyVuLCRV1wOjeGJ-N4JypQb3CYroZl50r-2gp-l7wQ3prtqfUcaVnwhWcAGS4OUG/exec";
+const $ = s => document.querySelector(s);
+const b64u = buf => { let s = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const ub64u = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+const rnd = n => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const call = o => fetch(API, { method: "POST", body: JSON.stringify(o), credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.json());
+const bad = t => { $("#boot").hidden = true; $("#app").hidden = true; $("#bad").hidden = false; $("#bad").textContent = t; };
+const ERR = { usada: "Este código ya se usó. Pedí uno nuevo en la pantalla del local.", vencida: "Este código venció. Tocá «Usar mis fotos» en la pantalla para generar uno nuevo.", cerrada: "Esta sesión ya terminó.", limite: "Llegaste al máximo de 12 fotos." };
+// La clave viaja en el fragmento (#): nunca se manda al servidor. La sacamos de la barra de direcciones.
+const h = new URLSearchParams(location.hash.slice(1)); const S = h.get("s"), K = h.get("k");
+try { history.replaceState(null, "", location.pathname); } catch (e) { }
+if (!S || !K || !/^[A-Za-z0-9_-]{22,43}$/.test(S) || !/^[A-Za-z0-9_-]{43}$/.test(K) || !window.crypto || !crypto.subtle) return bad("Este enlace no es válido. Escaneá el código de la pantalla con la cámara del celu.");
+const PT = rnd(32); let key, exp = 0, cerrado = false; const items = [];
+async function init() {
+  try { key = await crypto.subtle.importKey("raw", ub64u(K), "AES-GCM", false, ["encrypt"]); } catch (e) { return bad("Este enlace no es válido."); }
+  let r; try { r = await call({ op: "k_claim", s: S, pt: PT }); } catch (e) { return bad("No pudimos conectar. Revisá que tengas internet y volvé a escanear el código."); }
+  if (!r.ok) return bad(ERR[r.error] || "No pudimos abrir esta sesión. Pedí un código nuevo en la pantalla.");
+  exp = r.exp; $("#boot").hidden = true; $("#app").hidden = false; tick(); setInterval(tick, 1000); setInterval(stat, 2500);
+}
+function tick() { const t = Math.max(0, Math.round((exp - Date.now()) / 1000)); $("#timer").textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; if (t <= 0 && !cerrado) { cerrado = true; bad(ERR.vencida); } }
+$("#ok").onchange = e => { $("#pickL").classList.toggle("off", !e.target.checked); };
+$("#pick").onchange = async e => { const fs = [...e.target.files]; e.target.value = ""; for (const f of fs) { if (items.length >= 12) { alert(ERR.limite); break; } items.push(addItem(f)); } run(); };
+function addItem(f) {
+  const el = document.createElement("div"); el.className = "it"; el.innerHTML = `<div class="bar"></div><span class="st">En espera</span>`; $("#list").appendChild(el);
+  const it = { f, el, st: "wait", i: null }; const u = URL.createObjectURL(f); const im = new Image(); im.onload = () => URL.revokeObjectURL(u); im.src = u; im.alt = ""; el.prepend(im); return it;
+}
+const set = (it, st, txt, cls) => { it.st = st; it.el.querySelector(".st").textContent = txt; it.el.className = "it " + (cls || ""); sum(); };
+function sum() { const n = items.length, ok = items.filter(i => i.st === "shown").length, up = items.filter(i => i.st === "sent" || i.st === "shown").length; $("#sum").textContent = n ? `${up} de ${n} enviadas${ok ? ` · ${ok} recibidas en la pantalla` : ""}` : ""; $("#done").disabled = !up || items.some(i => i.st === "wait" || i.st === "up"); }
+let busy = false;
+async function run() {
+  if (busy) return; busy = true;
+  for (const it of items) { if (it.st !== "wait") continue; try { await send(it); } catch (e) { set(it, "err", ERR[e.message] || "No se pudo enviar", "err"); if (e.message === "vencida" || e.message === "cerrada") { cerrado = true; bad(ERR[e.message]); break; } } }
+  busy = false;
+}
+async function prep(f) { // achica a 2560 px (sobra para imprimir a 12 px/mm) y respeta la rotación del celu
+  let bmp; try { bmp = await createImageBitmap(f, { imageOrientation: "from-image" }); } catch (e) { bmp = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(f); }); }
+  const w = bmp.width, hh = bmp.height, k = Math.min(1, 2560 / Math.max(w, hh)); const c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(hh * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); const png = /png|webp/.test(f.type);
+  return new Promise(r => c.toBlob(r, png ? "image/png" : "image/jpeg", 0.9));
+}
+async function send(it) {
+  set(it, "up", "Preparando…"); const blob = await prep(it.f); if (!blob) throw new Error("foto");
+  const plain = new Uint8Array(await blob.arrayBuffer()); const meta = new TextEncoder().encode((blob.type === "image/png" ? "P" : "J"));
+  const iv = crypto.getRandomValues(new Uint8Array(12)); const buf = new Uint8Array(meta.length + plain.length); buf.set(meta); buf.set(plain, meta.length);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, buf); const body = JSON.stringify({ op: "k_put", s: S, pt: PT, iv: b64u(iv), d: b64u(ct) });
+  // fetch simple (text/plain, sin listeners de subida) para no disparar preflight CORS en Apps Script
+  set(it, "up", "Enviando…"); const bar = it.el.querySelector(".bar"); const t0 = Date.now(), est = 1500 + body.length / 900; // ~0,9 MB/s estimado
+  const iv2 = setInterval(() => { bar.style.width = Math.min(92, (Date.now() - t0) / est * 100) + "%"; }, 200);
+  let r; try { r = await (await fetch(API, { method: "POST", body, credentials: "omit", referrerPolicy: "no-referrer" })).json(); } catch (e) { throw new Error("red"); } finally { clearInterval(iv2); }
+  if (!r.ok) throw new Error(r.error || "red");
+  it.i = r.i; it.el.querySelector(".bar").style.width = "100%"; set(it, "sent", "Enviada ✓");
+}
+async function stat() {
+  if (cerrado || !items.some(i => i.st === "sent")) return;
+  try { const r = await call({ op: "k_stat", s: S, pt: PT }); if (!r.ok) { if (r.error === "vencida") { cerrado = true; bad(ERR.vencida); } return; }
+    items.forEach(it => { if (it.st === "sent" && r.vistas.includes(it.i)) set(it, "shown", "Recibida en la pantalla ✓", "ok"); });
+    if (r.cerrada) { cerrado = true; $("#app").hidden = true; $("#fin").hidden = false; }
+  } catch (e) { }
+}
+$("#done").onclick = async () => { $("#done").disabled = true; try { await call({ op: "k_done", s: S, pt: PT }); } catch (e) { } $("#app").hidden = true; $("#fin").hidden = false; };
+$("#cancel").onclick = async () => { if (!confirm("¿Cancelar y borrar las fotos enviadas?")) return; cerrado = true; try { await call({ op: "k_del", s: S, pt: PT }); } catch (e) { } $("#app").hidden = true; $("#fin").hidden = false; $("#finMsg").textContent = "Listo, borramos todo. La pantalla no va a mostrar tus fotos."; };
+init();
+})();
+</script>
+</body>
+</html>

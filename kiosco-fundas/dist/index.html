@@ -292,6 +292,54 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 .cf-go{display:block;width:auto;min-width:260px;margin:14px auto 0}
 @media(min-width:860px){.cf-stage{height:560px}#intents .cf-card{width:330px}}
 .kiosk .cf-stage{height:clamp(520px,62vh,820px)}.kiosk #intents .cf-card{width:min(46%,480px)}.kiosk .cf-in b{font-size:36px}.kiosk .cf-in>span{font-size:19px}.kiosk .cf-chips button{font-size:18px;padding:12px 18px}.kiosk .cf-arr{width:64px;height:64px;font-size:36px}
+
+/* pasar fotos del celu */
+.x-st{font-weight:700;color:#4F378B;margin:10px 0 4px}.x-st.bad{color:#b3261e}
+.x-ok{font-size:64px;line-height:1;margin:18px 0}.x-wait{min-height:200px;background:#f1ecf8;border-radius:16px}
+#xActs .link{flex-basis:100%;margin-top:6px}
+.k-trayw{margin:12px 0;padding:12px;border-radius:16px;background:#f4f0fa}
+.k-tray{display:flex;gap:10px;overflow-x:auto;margin-top:8px}
+.k-tray button{flex:none;width:96px;height:96px;border:0;border-radius:12px;overflow:hidden;padding:0;background:#ddd;cursor:pointer}
+.k-tray img{width:100%;height:100%;object-fit:cover;display:block}
+.kiosk .k-tray button{width:130px;height:130px}
+
+/* carrusel: fundas solas flotando */
+#intents .cf-card{width:min(40%,250px);aspect-ratio:272/488;top:46%}
+.cf-stage{height:clamp(380px,100vw,600px)}
+.cf-in{background:none!important;box-shadow:none!important;border-radius:0;overflow:visible;display:block;animation:cfFloat 6s ease-in-out infinite}
+.cf-in::after{display:none!important}
+.cf-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 -1px 0 rgba(34,17,45,.18)) drop-shadow(0 6px 6px rgba(34,17,45,.22)) drop-shadow(0 26px 22px rgba(34,17,45,.28))}
+.cf-card.cf-on .cf-in img{filter:drop-shadow(0 1px 0 rgba(255,255,255,.8)) drop-shadow(0 -1px 0 rgba(34,17,45,.2)) drop-shadow(0 8px 8px rgba(34,17,45,.25)) drop-shadow(0 34px 28px rgba(34,17,45,.32))}
+.cf-card.on .cf-in{outline:0!important}
+@keyframes cfFloat{0%,100%{transform:translateY(-8px) rotate(-1.4deg)}50%{transform:translateY(8px) rotate(1.4deg)}}
+.cf-cap{text-align:center;margin:-6px auto 4px;max-width:520px;min-height:56px}
+.cf-cap b{display:block;font:900 24px/1.1 Montserrat;color:#22112D}.cf-cap span{display:block;font-size:16px;color:#5b4d70;margin-top:4px}
+@media(min-width:860px){#intents .cf-card{width:250px}.cf-stage{height:600px}}
+.kiosk #intents .cf-card{width:min(30%,340px)}.kiosk .cf-stage{height:clamp(560px,60vh,820px)}.kiosk .cf-cap b{font-size:36px}.kiosk .cf-cap span{font-size:22px}
+
+/* comparador de terminaciones con la misma funda (MILO) */
+.milo{position:relative;display:block;width:100%;max-width:220px;margin:0 auto 6px;aspect-ratio:272/488}
+.milo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(34,17,45,.25))}
+.milo i{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.m-mate img{filter:drop-shadow(0 10px 12px rgba(34,17,45,.25)) saturate(.9) contrast(.96) brightness(.98)}
+.m-mate i{display:none}
+.m-sector i{-webkit-mask-image:url(/fundas/img/reflejo-milo.svg);mask-image:url(/fundas/img/reflejo-milo.svg)}
+.m-brillo i{-webkit-mask-image:url(/fundas/img/flota-mascotas.webp);mask-image:url(/fundas/img/flota-mascotas.webp)}
+.m-sector .gl{background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 30%,rgba(255,255,255,0) 48%,rgba(70,40,0,.28) 100%) 0 90%/100% 12% no-repeat}
+.m-brillo .gl{background:linear-gradient(125deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,0) 64%,rgba(255,255,255,.2) 100%)}
+.milo .sh{background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.45) 47%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.45) 53%,transparent 58%) no-repeat;background-size:300% 100%;background-position:130% 0;opacity:0}
+.milo-set.play .milo .sh{animation:finSweep 2.6s cubic-bezier(.4,0,.2,1) 2}
+.milo-set.play .m-sector .sh{animation-delay:.25s}
+.m-sector .sh{background-image:linear-gradient(105deg,transparent 40%,#fff 48%,#fff 52%,transparent 60%)}
+@keyframes finSweep{0%{background-position:130% 0;opacity:0}12%{opacity:1}88%{opacity:1}100%{background-position:-30% 0;opacity:0}}
+@media (prefers-reduced-motion:reduce){.milo-set.play .milo .sh{animation:none}}
+.fin-compare{align-items:start}
+.fin-card{background:none;border:0;padding:6px 2px}
+.fin-card .milo{max-width:240px}
+.fin-note{text-align:center;font-size:13px;color:#6b5f80;margin:10px 0 0}
+.opt.fin .milo{max-width:92px}
+.kiosk .fin-card .milo{max-width:300px}.kiosk .opt.fin .milo{max-width:130px}.kiosk .fin-note{font-size:18px}
 </style>
 </head>
 <body>
@@ -349,7 +397,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
     <div class="lp-uv"><img src="/fundas/img/macro-uv.webp" alt="Detalle de impresión UV con brillo en relieve" loading="lazy">
       <ul class="feats">
         <li><i>🎨</i><b>Colores que duran</b><span>Tinta UV curada al instante, resiste el uso diario.</span></li>
-        <li><i>✨</i><b>Brillo en relieve</b><span>Laca UV que se siente al tacto, donde vos elijas.</span></li>
+        <li><i>✨</i><b>Brillo en relieve</b><span>Laca UV con brillo que se siente al tacto.</span></li>
         <li><i>⚪</i><b>Blanco de base</b><span>En fundas transparentes los colores no se lavan.</span></li>
         <li><i>👀</i><b>Lo ves antes</b><span>Mirás tu diseño en la funda antes de aprobarlo.</span></li>
       </ul>
@@ -359,8 +407,9 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
   <section class="lp-sec">
     <p class="eyebrow">Terminación</p>
     <h2>Mate, laca sectorizada o laca full</h2>
-    <p class="lead dark">La elegís en el editor y la ves aplicada en tu diseño.</p>
+    <p class="lead dark">Vos elegís el tipo de terminación. En la sectorizada, la máquina decide sola dónde va el brillo.</p>
     <div id="finCompare" class="fin-compare"></div>
+    <p class="fin-note"><button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button> · Ejemplo ilustrativo. Las zonas pueden variar.</p>
   </section>
 
   <section class="lp-promo-card">
@@ -407,6 +456,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
         <button id="kPhone" class="btn big k-only" type="button">📱 Usar mis fotos</button>
         <button id="addText" class="btn big alt">Aa Agregar texto</button>
       </div>
+      <div id="kTray" class="k-trayw k-only" hidden></div>
       <p class="fine rights">Al subir una imagen declarás que tenés derecho a usarla. Quien la sube es responsable por sus derechos; Team Electronic no interviene ni opina sobre tu elección.</p>
       <div id="layerTools" class="layer-tools" hidden></div>
       <div id="tabs" class="tabs" role="tablist">
@@ -433,7 +483,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
       <div class="tab" id="tab-funda" hidden><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
       <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso</p><div id="bgs" class="sw bgs"></div></div>
       <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
-      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="sub">La laca UV da brillo y relieve al tacto. Lo que ves en la funda es la terminación que elegiste.</p></div>
+      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="fin-note"><button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button> · Ejemplo ilustrativo. Las zonas pueden variar.</p><p class="sub">Elegís el tipo de terminación, no las zonas: con laca sectorizada la máquina aplica brillo en algunos detalles automáticamente y el resto queda mate.</p></div>
     </div>
   </div>
   <div class="ed-cta"><div><small>Precio efectivo</small><b class="ctaPrice"></b><small>2 por $50.000</small></div><button class="btn toQuote">Continuar con mi funda →</button></div>
@@ -500,6 +550,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
   <p class="fine">Usamos tus fotos solo para preparar tu pedido (Ley 25.326). Cada cliente es responsable por los derechos de las imágenes que sube. <span class="no-k">Tu diseño queda guardado en este navegador.</span><span class="k-only">En esta pantalla no se guarda nada: al terminar se borra todo.</span></p>
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="xModal" class="k-modal" hidden><div class="k-card"><div id="xBody"></div><div class="k-acts" id="xActs"></div></div></div>
 <div id="askModal" class="k-modal" hidden><div class="k-card"><div id="askBody"></div><div class="k-acts" id="askActs"></div></div></div>
 <div id="kModal" class="k-modal" hidden><div class="k-card"><div id="kBody"></div><div class="k-acts"><button id="kNo" class="btn alt big" type="button">Seguir</button><button id="kYes" class="btn big" type="button">Empezar de nuevo</button></div></div></div>
 <script>/*! QR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase · MIT license · https://github.com/kazuhikoarase/qrcode-generator */
@@ -616,16 +667,15 @@ const STK = "corazon,estrella,destello,margarita,mariposa,arcoiris,luna,sol,nube
 const STICKERS = ["❤️", "⭐", "✨", "🔥", "🌸", "🦋", "⚽", "🎮", "🐶", "🐱", "🌈", "👑", "💜", "😎", "🍀", "🎵"];
 const CASES = [["transparente", "Transparente", "Combina con el color de tu celu. Imprimimos blanco debajo para que los colores no se laven."], ["color", "De color", "Elegí el color de la funda para combinar, o cubrila con un fondo impreso."]];
 const CASE_COLORS = [["#141217", "Negra"], ["#fbfbfb", "Blanca"], ["#4F378B", "Violeta"], ["#CABFD9", "Lila"], ["#F6B8C8", "Rosa"], ["#E8445A", "Roja"], ["#9CC9E8", "Celeste"], ["#1F3A68", "Azul"], ["#A7D7B5", "Verde agua"], ["#2F5D45", "Verde"], ["#F3E1C7", "Arena"]];
-const FIN = [["mate", "Mate", "Sin laca. Terminación lisa, sin brillo."], ["sector", "Laca sectorizada", "Brillo en relieve solo en textos y stickers."], ["brillo", "Laca full", "Brillo en todo el diseño."]];
-const FIN_IMG = { mate: "fin-mate", sector: "fin-laca-sector", brillo: "fin-laca-full" };
+const FIN = [["mate", "Mate", "Sin brillo. Terminación lisa."], ["sector", "Laca sectorizada", "La máquina aplica brillo en algunos detalles automáticamente. El resto queda mate."], ["brillo", "Laca full", "Brillo en toda la impresión."]];
 // Galería de intenciones de la portada: cada una abre su plantilla después de elegir el celular
 const INTENTS = [
-  { id: "pareja", n: "Pareja", d: "Dos fotos y sus nombres", fb: "combo-acuarela", tpl: "dos", texts: [T("Ana & Juan", "Great Vibes", "400", "#ffffff", "#E8445A", 15, .5)] },
-  { id: "familia", n: "Familia", d: "Collage de 4 fotos", fb: "regalo", tpl: "grilla", texts: [T("Familia", "Pacifico", "400", "#ffffff", "#4F378B", 12, .955)] },
-  { id: "mascotas", n: "Mascotas", d: "Su foto y su nombre", fb: "combo-mascota", tpl: "full", texts: [T("ROCCO", "Bebas Neue", "400", "#ffffff", "#4F378B", 24, .86)] },
-  { id: "futbol", n: "Fútbol", d: "Tu nombre y tu número", fb: "combo-ondas", bg: "lg:#1F3A68:#2E86DE", texts: [T("MARTU", "Anton", "400", "#ffffff", "#0b1530", 14, .4), T("10", "Anton", "400", "#ffffff", "#0b1530", 62, .64)], pick: 0 },
-  { id: "nombre", n: "Tu nombre", d: "8 estilos para elegir", fb: "combo-flores", dis: "dis-flores", texts: [T("Sofía", "Great Vibes", "400", "#4F378B", "#ffffff", 24, .56)], pick: 0 },
-  { id: "arte", n: "Arte", d: "Diseños listos para personalizar", fb: "combo-galaxia", dis: "dis-mariposas", texts: [], designs: true },
+  { id: "pareja", e: "Llevá a tu persona favorita a todos lados", n: "Pareja", d: "Dos fotos y sus nombres", fb: "combo-acuarela", tpl: "dos", texts: [T("Ana & Juan", "Great Vibes", "400", "#ffffff", "#E8445A", 15, .5)] },
+  { id: "familia", e: "Tu familia, siempre con vos", n: "Familia", d: "Collage de 4 fotos", fb: "regalo", tpl: "grilla", texts: [T("Familia", "Pacifico", "400", "#ffffff", "#4F378B", 12, .955)] },
+  { id: "mascotas", e: "Tu compañero de cuatro patas, en tu mano", n: "Mascotas", d: "Su foto y su nombre", fb: "combo-mascota", tpl: "full", texts: [T("ROCCO", "Bebas Neue", "400", "#ffffff", "#4F378B", 24, .86)] },
+  { id: "futbol", e: "Tu nombre y tu número, como en la cancha", n: "Fútbol", d: "Tu nombre y tu número", fb: "combo-ondas", bg: "lg:#1F3A68:#2E86DE", texts: [T("MARTU", "Anton", "400", "#ffffff", "#0b1530", 14, .4), T("10", "Anton", "400", "#ffffff", "#0b1530", 62, .64)], pick: 0 },
+  { id: "nombre", e: "Tu nombre, con tu estilo", n: "Tu nombre", d: "8 estilos para elegir", fb: "combo-flores", dis: "dis-flores", texts: [T("Sofía", "Great Vibes", "400", "#4F378B", "#ffffff", 24, .56)], pick: 0 },
+  { id: "arte", e: "Arte que habla de vos", n: "Arte", d: "Diseños listos para personalizar", fb: "combo-galaxia", dis: "dis-mariposas", texts: [], designs: true },
 ];
 // Nombres de muestra que se reemplazan por el nombre del cliente
 const NAME_SAMPLES = new Set(["M.B.", "Sofía", "LUCAS", "Valentina", "MARTU 10", "ROCCO", "TU NOMBRE", "MARTU", "Ana & Juan"]);
@@ -682,7 +732,6 @@ function go(step, fromPop) {
   if (step === 3 && designError() && S.cart.length && !S.layers.length && S.bg === "none") loadItem(S.cart.pop());
   if (step === 3 && KIOSK && S.layers.some(l => l.type === "slot")) return kPhoneAsk(); // las fotos se suben desde el celu del cliente
   if (step === 3 && designError()) { toast(designError(), 3200); step = 2; }
-  if (step === 3 && S.finish === "sector" && !lacaPrintable()) { if (S.step !== 2) step = 2; else return sectorAsk(); }
   $("#done").hidden = true;
   S.step = step; $$(".pane").forEach(p => p.hidden = +p.dataset.step !== step);
   $$(".steps li").forEach(li => { const n = +li.dataset.step; li.classList.toggle("on", n === step); li.classList.toggle("done", n < step); });
@@ -789,7 +838,7 @@ function paintDesign(ctx, m, kind, live) {
   else if (kind === "blanco") { if (S.bg !== "none") { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, m.w, m.h); } S.layers.forEach(l => drawLayer(ctx, l, true)); }
   else if (kind === "barniz") {
     if (S.finish === "brillo") { if (S.bg !== "none") { ctx.fillStyle = "#000"; ctx.fillRect(0, 0, m.w, m.h); } S.layers.forEach(l => drawLayer(ctx, l, true)); }
-    else if (S.finish === "sector") S.layers.filter(l => l.type === "text" || l.sticker).forEach(l => drawLayer(ctx, l, true));
+    // sectorizada: no se fabrica máscara; la máquina define las zonas automáticamente
   }
   ctx.restore();
 }
@@ -818,7 +867,6 @@ function draw(c = cv()) {
   const a = S.finish === "brillo" ? .26 : S.caseType === "transparente" ? .14 : .08;
   gl.addColorStop(0, `rgba(255,255,255,${a})`); gl.addColorStop(.45, "rgba(255,255,255,0)"); gl.addColorStop(.46, "rgba(255,255,255,0)"); gl.addColorStop(1, `rgba(255,255,255,${a * .35})`);
   ctx.fillStyle = gl; ctx.fillRect(0, 0, m.w, m.h);
-  if (S.finish === "sector") { ctx.globalAlpha = .35; ctx.globalCompositeOperation = "screen"; S.layers.filter(l => l.type === "text").forEach(l => { ctx.save(); ctx.translate(-.25, -.25); drawLayer(ctx, Object.assign({}, l, { color: "#fff", stroke: null }), false); ctx.restore(); }); }
   ctx.restore();
   // borde de la funda
   rr(ctx, .35, .35, m.w - .7, m.h - .7, m.r); ctx.lineWidth = .7; ctx.strokeStyle = S.caseType === "color" && lightCase() ? "rgba(0,0,0,.18)" : "rgba(255,255,255,.35)"; ctx.stroke();
@@ -965,7 +1013,7 @@ function onTools(e) {
   }
   if (e.type !== "click" || t.tagName !== "BUTTON") return;
   const a = t.dataset.a; if (a === "del") return delSel();
-  if (a === "replace") { if (KIOSK) return kPhoneAsk(); pendingReplace = l.id; $("#file").click(); return; }
+  if (a === "replace") { if (KIOSK) { pendingReplace = l.id; return kPhoneAsk(); } pendingReplace = l.id; $("#file").click(); return; }
   snap();
   const box = l.clip ? { w: l.clip.w, h: l.clip.h, x: l.clip.x + l.clip.w / 2, y: l.clip.y + l.clip.h / 2 } : { w: m.w, h: m.h, x: m.w / 2, y: m.h / 2 };
   if (a === "center") { l.x = box.x; l.y = box.y; }
@@ -1102,7 +1150,7 @@ function itemTech(n, pre) { // datos para el taller (van en el .txt del pedido, 
   const m = model(), lf = layerFiles();
   const arch = [`${pre}-impresion-${m.id}.png (color)`, lf.blanco ? `${pre}-capa-blanco.png (blanco)` : "", lf.barniz ? `${pre}-capa-barniz.png (laca)` : ""].filter(Boolean).join(", ");
   return [`${n ? `Funda ${n}` : "Funda"}: ${m.name} (${m.id})`, `  Archivos: ${arch} + ${pre}-vista.jpg (referencia, no se imprime)`, `  Tamaño de impresión: ${m.w} × ${m.h} mm a ${CFG.pxmm} px/mm (${Math.round(CFG.pxmm * 25.4)} dpi)`,
-    `  Funda: ${caseName()} · Terminación: ${finName()}${!lf.barniz ? " (sin capa de laca)" : S.finish === "sector" ? " (laca solo en textos y stickers)" : " (laca en todo el diseño)"}`,
+    `  Funda: ${caseName()} · Terminación: ${S.finish === "brillo" ? "Laca full (capa-barniz = máscara de toda la impresión)" : S.finish === "sector" ? "Laca sectorizada automática en máquina (sin archivo de barniz: la máquina define las zonas)" : "Mate (sin laca, sin archivo de barniz)"}`,
     `  Blanco: ${lf.blanco ? "capa-blanco = máscara negra donde va blanco" : "no lleva (funda blanca)"}`, `  Cantidad: ${S.qty}`].join("\n");
 }
 function orderText(code, subido) {
@@ -1226,21 +1274,25 @@ function renderOptions() {
   $("#caseOpts").innerHTML = CASES.map(([v, n, d]) => `<button class="opt ${S.caseType === v ? "on" : ""}" data-case="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
   $("#caseColors").hidden = S.caseType !== "color";
   $("#caseColors").innerHTML = CASE_COLORS.map(([c, n]) => `<button class="${S.caseColor === c ? "on" : ""}" data-cc="${c}" style="background:${c}" aria-label="Funda ${n}" title="${n}"></button>`).join("") + `<small>Según stock del modelo; te confirmamos por WhatsApp.</small>`;
-  $("#finOpts").innerHTML = FIN.map(([v, n, d]) => `<button class="opt fin ${S.finish === v ? "on" : ""}" data-fin="${v}">${finDemo(v)}<b>${n}</b><small>${d}</small></button>`).join("");
+  const fo = $("#finOpts"), was = fo.classList.contains("play");
+  fo.innerHTML = FIN.map(([v, n, d]) => `<button class="opt fin ${S.finish === v ? "on" : ""}" data-fin="${v}" aria-pressed="${S.finish === v}">${milo(v)}<b>${n}</b><small>${d}</small></button>`).join("");
+  fo.classList.add("milo-set"); if (!was) finPlay(fo.parentNode);
   $("#bgs").innerHTML = BGS.map(b => `<button class="${S.bg === b ? "on" : ""} ${b === "none" ? "nobg" : ""}" data-bg="${b}" aria-label="Fondo ${b === "none" ? "sin color" : b}" style="background:${b === "none" ? "" : b.startsWith("lg:") ? `linear-gradient(135deg,${b.split(":")[1]},${b.split(":")[2]})` : b}">${b === "none" ? "∅" : ""}</button>`).join("");
   $("#combos").innerHTML = COMBOS.map((c, i) => `<button data-combo="${i}"><img src="/fundas/img/combo-${c.id}.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg'}))"><span>${c.n}</span></button>`).join("");
   $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="/fundas/img/${f}-t.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
   $("#stickers").innerHTML = STK.map(n => `<button data-sti="${n}" aria-label="Sticker ${n}"><img src="/fundas/img/stk-${n}.webp" alt="" loading="lazy"></button>`).join("") + STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
 
-function finDemo(v) { return `<i class="fin-demo f-${v}"><img src="/fundas/img/${FIN_IMG[v]}.webp" alt="" loading="lazy" onerror="this.remove()"><em>Aa</em><u>★</u></i>`; }
+function milo(v, big) { return `<span class="milo m-${v}${big ? " big" : ""}"><img src="/fundas/img/flota-mascotas.webp" alt="" loading="lazy"><i class="gl"></i><i class="sh"></i></span>`; }
+function finPlay(root) { (root || document).querySelectorAll(".milo-set").forEach(el => { el.classList.remove("play"); void el.offsetWidth; el.classList.add("play"); }); }
 
 /* ---------- Intenciones (portada) ---------- */
 /* Carrusel 3D de categorías: la del centro adelante, dos a cada lado atrás */
 const CF = { i: 0, built: false };
 function cfBuild() {
   const box = $("#intents"); if (S.intent) CF.i = Math.max(0, INTENTS.findIndex(x => x.id === S.intent));
-  box.innerHTML = `<div class="cf-stage">${INTENTS.map((it, k) => `<button type="button" class="cf-card" data-intent="${it.id}" data-k="${k}" aria-label="${it.n}: ${it.d}"><span class="cf-in" style="animation-delay:${-k * .7}s"><img src="/fundas/img/int-${it.id}.webp" alt="" ${k < 3 ? "" : 'loading="lazy"'} onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/fundas/img/${it.fb}.webp'}else this.remove()"><b>${it.n}</b><span>${it.d}</span></span></button>`).join("")}</div>
+  box.innerHTML = `<div class="cf-stage">${INTENTS.map((it, k) => `<button type="button" class="cf-card" data-intent="${it.id}" data-k="${k}" aria-label="${it.n}: ${it.d}"><span class="cf-in" style="animation-delay:${-k * .9}s"><img src="/fundas/img/flota-${it.id}.webp" alt="" draggable="false" ${k < 3 ? "" : 'loading="lazy"'}></span></button>`).join("")}</div>
+  <div class="cf-cap" aria-live="polite"><b></b><span></span></div>
   <div class="cf-nav"><button type="button" class="cf-arr" data-cf-step="-1" aria-label="Anterior">‹</button><div class="cf-chips">${INTENTS.map((it, k) => `<button type="button" data-cf="${k}">${it.n}</button>`).join("")}</div><button type="button" class="cf-arr" data-cf-step="1" aria-label="Siguiente">›</button></div>
   <button type="button" class="btn big cf-go" data-cf-go></button>`;
   const st = box.querySelector(".cf-stage"); let x0 = null;
@@ -1254,35 +1306,29 @@ function cfLayout() {
   const n = INTENTS.length;
   $$("#intents .cf-card").forEach(b => {
     let d = (+b.dataset.k - CF.i + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d), sg = Math.sign(d);
-    const nar = innerWidth < 600, tx = a === 0 ? 0 : a === 1 ? (nar ? 48 : 62) : a === 2 ? (nar ? 80 : 108) : 0;
+    const nar = innerWidth < 600, tx = a === 0 ? 0 : a === 1 ? (nar ? 78 : 88) : a === 2 ? (nar ? 136 : 160) : 0;
     b.style.transform = `translate(-50%,-50%) translateX(${sg * tx}%) translateZ(${-a * (innerWidth < 600 ? 120 : 170)}px) rotateY(${-sg * Math.min(a, 2) * 24}deg) scale(${a > 2 ? .6 : 1})`;
     b.style.zIndex = 10 - a; b.style.opacity = a > 2 ? 0 : 1; b.style.filter = a ? `brightness(${1 - a * .16}) saturate(${1 - a * .12})` : "";
     b.classList.toggle("cf-on", a === 0); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = a === 0 ? 0 : -1; b.style.pointerEvents = a > 2 ? "none" : "";
   });
   $$("#intents [data-cf]").forEach(c => c.setAttribute("aria-pressed", String(+c.dataset.cf === CF.i)));
   const go = $("#intents [data-cf-go]"); if (go) go.textContent = `Quiero ${INTENTS[CF.i].n} →`;
+  const cap = $("#intents .cf-cap"); if (cap) { cap.querySelector("b").textContent = INTENTS[CF.i].n; cap.querySelector("span").textContent = INTENTS[CF.i].e; }
 }
 function renderIntents() {
   if (!CF.built) cfBuild(); cfLayout();
   const it = INTENTS.find(i => i.id === S.intent), bar = $("#intentBar");
   bar.hidden = !it; if (it) bar.innerHTML = `Elegiste <b>${it.n}</b>. Ahora elegí tu celular y te abrimos esa plantilla. <button type="button" class="link" data-intent-clear>Quitar</button>`;
-  $("#finCompare").innerHTML = FIN.map(([v, n, d]) => `<div class="fin-card">${finDemo(v)}<b>${n}</b><span>${d}</span></div>`).join("");
+  if (!$("#finCompare").children.length) { $("#finCompare").innerHTML = FIN.map(([v, n, d]) => `<div class="fin-card">${milo(v, 1)}<b>${n}</b><span>${d}</span></div>`).join(""); $("#finCompare").classList.add("milo-set");
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { finPlay($("#finCompare").parentNode); io.disconnect(); } }, { threshold: .4 }); io.observe($("#finCompare")); } }
 }
 const designEmpty = () => !S.layers.length && S.bg === "none";
-const lacaPrintable = () => S.layers.some(l => (l.type === "text" && String(l.text || "").trim()) || l.sticker);
 // capas que realmente se generan para la funda actual
-function layerFiles() { return { blanco: !(S.caseType === "color" && S.caseColor === "#fbfbfb"), barniz: S.finish === "brillo" || (S.finish === "sector" && lacaPrintable()) }; }
+function layerFiles() { return { blanco: !(S.caseType === "color" && S.caseColor === "#fbfbfb"), barniz: S.finish === "brillo" }; } // solo la laca full lleva capa; la sectorizada es automática en máquina
 function ask(html, btns) {
   const md = $("#askModal"); $("#askBody").innerHTML = html; const acts = $("#askActs"); acts.innerHTML = "";
   btns.forEach(([t, cls, fn]) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn big " + (cls || ""); b.textContent = t; b.onclick = () => { md.hidden = true; fn && fn(); }; acts.appendChild(b); });
   md.hidden = false;
-}
-function sectorAsk() {
-  ask(`<h3>La laca sectorizada no tiene dónde ir</h3><p>Va solo sobre textos y stickers, y tu diseño no tiene ninguno. Elegí cómo seguir:</p>`, [
-    ["Pasar a laca full", "", () => { snap(); S.finish = "brillo"; renderOptions(); save(); go(3); }],
-    ["Agregar un texto", "alt", () => { addText(S.myName || "Tu nombre"); }],
-    ["Sin laca (mate)", "alt", () => { snap(); S.finish = "mate"; renderOptions(); save(); go(3); }],
-  ]);
 }
 function intentAfterModel() {
   const it = INTENTS.find(i => i.id === S.intent); const box = $("#intentApply"); if (!it) { box.hidden = true; return; }
@@ -1340,7 +1386,7 @@ function setMyName(v) {
 const KIOSK = (() => { try { const q = new URLSearchParams(location.search).get("modo"); if (q === "kiosco") sessionStorage.setItem("te-kiosco", "1"); if (q === "casa") sessionStorage.removeItem("te-kiosco"); return sessionStorage.getItem("te-kiosco") === "1"; } catch (e) { return false; } })();
 const K_IDLE = 120, K_WARN = 25, K_DONE = 60;
 let kIdle = 0, kTimer = null, kMode = null;
-function kReset() { location.replace(location.pathname + "?modo=kiosco"); }
+function kReset() { try { if (KX) fetch(CFG.drive, { method: "POST", body: JSON.stringify({ op: "k_del", s: KX.s, kt: KX.kt }), keepalive: true, credentials: "omit" }); } catch (e) { } location.replace(location.pathname + "?modo=kiosco"); }
 function kAsk(html, mode, secs) {
   kMode = mode; const md = $("#kModal"); md.hidden = false; let t = secs;
   const paint = () => { $("#kBody").innerHTML = html.replace("{t}", t); }; paint();
@@ -1358,7 +1404,7 @@ function kInit() {
   $("#kPhone").onclick = kPhoneAsk;
   $("#fPhoneLbl").textContent = "Tu WhatsApp (para avisarte)"; $("#fPhone").required = true;
 }
-function kPhoneAsk() {
+function kHandoff() {
   const u = new URL(location.origin + location.pathname); u.searchParams.set("modo", "casa");
   const m = model(), it = INTENTS.find(i => i.id === (S.intent || S.cat));
   if (m) u.searchParams.set("m", m.id); if (it) u.searchParams.set("i", it.id);
@@ -1366,6 +1412,87 @@ function kPhoneAsk() {
   const hay = !designEmpty() || S.cart.length;
   kAsk(`<h3>Seguí en tu celular</h3><p>Escaneá el código con la cámara. <b>En tu celu empezás un diseño nuevo</b> y subís tus fotos desde ahí${lleva ? `; ya te dejamos elegido ${lleva}` : ""}.</p>${hay ? `<p class="fine">Por tu privacidad, lo que diseñaste en esta pantalla no se pasa al celu.</p>` : ""}${qrSVG(u.href)}<p class="fine">Si querés seguir acá, tocá <b>Seguir</b>. Si no tocás nada, en <b>{t}</b> segundos esta pantalla ${hay ? "borra el diseño y " : ""}vuelve a empezar.</p>`, "phone", 90);
 }
+/* ---------- Pasar fotos del celu a la pantalla (buzón efímero cifrado) ----------
+   La pantalla crea una sesión aleatoria y una clave AES-256-GCM que solo viaja en el QR (fragmento #, nunca al servidor).
+   El celu sube las fotos ya cifradas al Apps Script (CacheService, 10 min); la pantalla las baja, se borran del buzón
+   y recién se muestran si el cliente acepta. Nada va al Drive de pedidos hasta aprobar el pedido. */
+const b64u = buf => { let s = ""; const a = new Uint8Array(buf); for (let i = 0; i < a.length; i += 32768) s += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const ub64u = t => { t = t.replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; const b = atob(t), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+const kxCall = o => fetch(CFG.drive, { method: "POST", body: JSON.stringify(o), credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.json());
+let KX = null; const KTRAY = [];
+function kPhoneAsk() { if (!CFG.drive) return kHandoff(); kxOpen(); }
+async function kxOpen() {
+  kxClose(true); const s = b64u(crypto.getRandomValues(new Uint8Array(16))), kt = b64u(crypto.getRandomValues(new Uint8Array(32)));
+  const x = KX = { s, kt, st: "init", got: new Map(), blobs: [], exp: Date.now() + 600e3, timer: null, slot: pendingSlot, rep: pendingReplace };
+  pendingSlot = pendingReplace = null; kMode = "xfer"; $("#xModal").hidden = false; kxPaint("Generando un código privado…");
+  try {
+    x.key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+    const raw = b64u(await crypto.subtle.exportKey("raw", x.key));
+    const r = await kxCall({ op: "k_open", s, kt }); if (KX !== x) return; if (!r.ok) throw new Error(r.error);
+    x.exp = Date.now() + (r.ttl || 600) * 1000; x.url = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}subir.html#s=${s}&k=${raw}`; x.st = "open";
+    kxPaint(); x.timer = setInterval(() => kxPoll(x), 1500); x.tick = setInterval(() => kxPaint(), 1000);
+  } catch (e) { if (KX === x) kxPaint("No pudimos crear el código. Probá de nuevo o seguí en tu celu.", true); }
+}
+function kxPaint(msg, err) {
+  const x = KX; if (!x || x.st === "consent") return; const t = Math.max(0, Math.round((x.exp - Date.now()) / 1000));
+  if (t <= 0 && x.st !== "done" && x.st !== "init") { kxClose(); return toast("El código para pasar fotos venció (dura 10 minutos). Tocá «Usar mis fotos» para generar otro.", 4500); }
+  const n = x.got.size, pend = x.total ? x.total - n : 0;
+  const estado = msg || (x.st === "open" ? "Esperando que escanees el código…" : x.st === "claimed" ? (n || pend ? `Recibiendo tus fotos… ${n} lista${n === 1 ? "" : "s"}${pend > 0 ? `, faltan ${pend}` : ""}` : "Celu conectado ✓ Elegí tus fotos en el celu.") : "");
+  const tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`, key = [x.st, !!x.url, n > 0, !!err].join("|");
+  if (x.painted === key) { $("#xBody .x-st").textContent = estado; $("#xT").textContent = tt; const vb = $("#xActs [data-ver]"); if (vb) vb.textContent = `Ver mis fotos (${n})`; return; }
+  x.painted = key; // se redibuja solo al cambiar de etapa (el QR no parpadea)
+  $("#xBody").innerHTML = `<h3>Pasá tus fotos desde tu celu</h3><p>Escaneá con la cámara, elegí una o varias fotos y aparecen acá, en tu diseño. Sin cuenta ni app.</p>
+    ${x.url && x.st !== "claimed" ? qrSVG(x.url) : x.st === "claimed" ? `<div class="x-ok">📱 ✓</div>` : `<div class="qr x-wait"></div>`}
+    <p class="x-st${err ? " bad" : ""}" aria-live="polite"></p>
+    <p class="fine">Código privado de un solo uso · vence en <b id="xT">${tt}</b> · las fotos viajan cifradas y se borran al terminar.</p>`;
+  $("#xBody .x-st").textContent = estado;
+  $("#xActs").innerHTML = ""; const acts = [];
+  if (n) acts.push([`Ver mis fotos (${n})`, "", kxConsent, 1]);
+  acts.push(["Cancelar", "alt", () => kxClose()]);
+  acts.push(["Prefiero seguir todo en mi celu", "link", () => { kxClose(); kHandoff(); }]);
+  acts.forEach(([t2, cls, fn, ver]) => { const b = document.createElement("button"); b.type = "button"; b.className = cls === "link" ? "link" : "btn big " + cls; b.textContent = t2; b.onclick = fn; if (ver) b.dataset.ver = 1; $("#xActs").appendChild(b); });
+}
+function kxMsg(h, p, btns) { $("#xBody").innerHTML = `<h3>${h}</h3><p>${p}</p>`; $("#xActs").innerHTML = ""; btns.forEach(([t, cls, fn]) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn big " + cls; b.textContent = t; b.onclick = fn; $("#xActs").appendChild(b); }); }
+async function kxPoll(x) {
+  if (KX !== x || x.busy || x.st === "consent") return; x.busy = true;
+  try {
+    const r = await kxCall({ op: "k_poll", s: x.s, kt: x.kt }); if (KX !== x) return;
+    if (!r.ok) { if (r.error === "vencida") { x.exp = 0; kxPaint(); } return; }
+    if (r.st === "closed") { kxEnd(); return kxMsg("Se canceló desde el celu", "Borramos las fotos. No se muestra nada en esta pantalla.", [["Cerrar", "", () => kxClose()]]); }
+    if (r.st === "claimed" && x.st === "open") x.st = "claimed";
+    x.total = r.fotos.length + x.got.size - r.fotos.filter(f => x.got.has(f.i)).length;
+    for (const f of r.fotos) { // bajar y descifrar ya (se borra del buzón), pero NO mostrar hasta el consentimiento
+      if (x.got.has(f.i) || KX !== x) continue;
+      const g = await kxCall({ op: "k_get", s: x.s, kt: x.kt, i: f.i }); if (KX !== x) return; if (!g.ok) continue;
+      const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub64u(g.iv) }, x.key, ub64u(g.d)));
+      const type = plain[0] === 80 ? "image/png" : "image/jpeg"; x.got.set(f.i, new Blob([plain.subarray(1)], { type }));
+    }
+    kxPaint(); if (r.fin && x.got.size && x.got.size >= r.fotos.length) kxConsent();
+  } catch (e) { } finally { x.busy = false; }
+}
+function kxConsent() {
+  const x = KX; if (!x || !x.got.size) return; x.st = "consent"; const n = x.got.size;
+  kxMsg(`Llegaron ${n} foto${n === 1 ? "" : "s"} de tu celu`, "¿Las mostramos en esta pantalla para seguir diseñando?", [[`Sí, mostrar`, "", kxAccept], ["No, descartar", "alt", () => { kxClose(); toast("Descartamos las fotos."); }]]);
+}
+async function kxAccept() {
+  const x = KX; if (!x) return; const blobs = [...x.got.values()]; const slot0 = x.slot, rep0 = x.rep; kxClose(); toast("Sumando tus fotos…", 1500);
+  const its = []; for (const b of blobs) { try { its.push(await normalize(b)); } catch (e) { } }
+  if (!its.length) return toast("No pudimos abrir esas fotos.");
+  let k = 0; const slots = () => S.layers.filter(l => l.type === "slot").length;
+  if (rep0 && S.layers.some(l => l.id === rep0 && l.type === "img")) { pendingReplace = rep0; addImageLayer(its[k++], uid()); }
+  if (k < its.length && slot0 && S.layers.some(l => l.id === slot0 && l.type === "slot")) { pendingSlot = slot0; addImageLayer(its[k++], uid()); }
+  while (k < its.length && slots()) addImageLayer(its[k++], uid()); // rellena los recuadros vacíos en orden
+  if (k === 0 && its.length === 1) addImageLayer(its[k++], uid()); // sin recuadros: una sola foto va directo a la funda
+  for (; k < its.length; k++) { const id = uid(); IMGS.set(id, its[k]); KTRAY.push(id); } // el resto queda en la bandeja
+  renderTray(); draw();
+  toast(KTRAY.length ? "Listo. Tus otras fotos quedaron en «Tus fotos»: tocá una para sumarla." : "¡Listo! Ya están en tu funda.", 3800);
+}
+function renderTray() {
+  const box = $("#kTray"); if (!box) return; box.hidden = !KTRAY.length;
+  box.innerHTML = KTRAY.length ? `<b>Tus fotos</b> <span class="fine">tocá para sumarla a la funda</span><div class="k-tray">${KTRAY.map(id => `<button type="button" data-tray="${id}"><img alt="Foto" src="${URL.createObjectURL(IMGS.get(id).blob)}"></button>`).join("")}</div>` : "";
+}
+function kxEnd() { const x = KX; if (!x) return; clearInterval(x.timer); clearInterval(x.tick); x.st = "done"; kxCall({ op: "k_del", s: x.s, kt: x.kt }).catch(() => { }); }
+function kxClose(silent) { const x = KX; if (x) { kxEnd(); x.got.clear(); KX = null; } if (!silent) { $("#xModal").hidden = true; kMode = null; kIdle = 0; } }
 function qrSVG(text) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); return `<div class="qr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div>`; } catch (e) { return `<p>${text}</p>`; } }
 
 /* ---------- Arranque ---------- */
@@ -1403,7 +1530,7 @@ async function init() {
   // Paso 2
   const c = cv();
   c.addEventListener("pointerdown", pdown); c.addEventListener("pointermove", pmove); c.addEventListener("pointerup", pup); c.addEventListener("pointercancel", pup); c.addEventListener("wheel", wheel, { passive: false });
-  c.addEventListener("click", e => { const h = hit(toMM(e)); if (h && h.type === "slot") { if (KIOSK) return kPhoneAsk(); pendingSlot = h.id; $("#file").click(); } });
+  c.addEventListener("click", e => { const h = hit(toMM(e)); if (h && h.type === "slot") { if (KIOSK) { pendingSlot = h.id; return kPhoneAsk(); } pendingSlot = h.id; $("#file").click(); } });
   $("#file").addEventListener("change", async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f || KIOSK) return;
     if (f.size > 30e6) return toast("La foto pesa más de 30 MB. Elegí una más liviana.");
@@ -1411,6 +1538,7 @@ async function init() {
     try { addImageLayer(await normalize(f), uid()); } catch (err) { toast("No pudimos abrir esa imagen. Probá con otra (JPG o PNG)."); }
   });
   $("#addText").onclick = () => addText();
+  $("#kTray").addEventListener("click", e => { const b = e.target.closest("[data-tray]"); if (!b) return; const id = b.dataset.tray, i = KTRAY.indexOf(id); if (i < 0) return; KTRAY.splice(i, 1); addImageLayer(IMGS.get(id), id); renderTray(); });
   $("#undo").onclick = undo; $("#redo").onclick = redo; updUndo();
   $("#tpls").addEventListener("click", e => { const b = e.target.closest("[data-tpl]"); if (b) applyTemplate(b.dataset.tpl); });
   $("#tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; $$("#tabs button").forEach(x => x.setAttribute("aria-selected", x === b)); $$(".tab").forEach(t => t.hidden = t.id !== "tab-" + b.dataset.tab); });
@@ -1424,6 +1552,7 @@ async function init() {
   $("#stickers").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) addSticker(b.dataset.st); const bi = e.target.closest("[data-sti]"); if (bi) addStickerImg(bi.dataset.sti); });
   $("#caseOpts").addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (!b) return; S.caseType = b.dataset.case; renderOptions(); draw(); save(); });
   $("#caseColors").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (!b) return; S.caseColor = b.dataset.cc; renderOptions(); draw(); save(); });
+  document.addEventListener("click", e => { if (e.target.closest("[data-fin-luz]")) finPlay(e.target.closest("section, .tab") || document); });
   $("#finOpts").addEventListener("click", e => { const b = e.target.closest("[data-fin]"); if (!b) return; S.finish = b.dataset.fin; renderOptions(); draw(); save(); renderProps(); });
   $("#layerTools").addEventListener("click", onTools); $("#layerTools").addEventListener("input", onTools);
   $$(".toQuote").forEach(b => b.onclick = () => go(3));

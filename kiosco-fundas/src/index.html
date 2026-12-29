@@ -70,7 +70,7 @@
     <div class="lp-uv"><img src="/fundas/img/macro-uv.webp" alt="Detalle de impresión UV con brillo en relieve" loading="lazy">
       <ul class="feats">
         <li><i>🎨</i><b>Colores que duran</b><span>Tinta UV curada al instante, resiste el uso diario.</span></li>
-        <li><i>✨</i><b>Brillo en relieve</b><span>Laca UV que se siente al tacto, donde vos elijas.</span></li>
+        <li><i>✨</i><b>Brillo en relieve</b><span>Laca UV con brillo que se siente al tacto.</span></li>
         <li><i>⚪</i><b>Blanco de base</b><span>En fundas transparentes los colores no se lavan.</span></li>
         <li><i>👀</i><b>Lo ves antes</b><span>Mirás tu diseño en la funda antes de aprobarlo.</span></li>
       </ul>
@@ -80,8 +80,9 @@
   <section class="lp-sec">
     <p class="eyebrow">Terminación</p>
     <h2>Mate, laca sectorizada o laca full</h2>
-    <p class="lead dark">La elegís en el editor y la ves aplicada en tu diseño.</p>
+    <p class="lead dark">Vos elegís el tipo de terminación. En la sectorizada, la máquina decide sola dónde va el brillo.</p>
     <div id="finCompare" class="fin-compare"></div>
+    <p class="fin-note"><button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button> · Ejemplo ilustrativo. Las zonas pueden variar.</p>
   </section>
 
   <section class="lp-promo-card">
@@ -128,6 +129,7 @@
         <button id="kPhone" class="btn big k-only" type="button">📱 Usar mis fotos</button>
         <button id="addText" class="btn big alt">Aa Agregar texto</button>
       </div>
+      <div id="kTray" class="k-trayw k-only" hidden></div>
       <p class="fine rights">Al subir una imagen declarás que tenés derecho a usarla. Quien la sube es responsable por sus derechos; Team Electronic no interviene ni opina sobre tu elección.</p>
       <div id="layerTools" class="layer-tools" hidden></div>
       <div id="tabs" class="tabs" role="tablist">
@@ -154,7 +156,7 @@
       <div class="tab" id="tab-funda" hidden><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
       <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso</p><div id="bgs" class="sw bgs"></div></div>
       <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
-      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="sub">La laca UV da brillo y relieve al tacto. Lo que ves en la funda es la terminación que elegiste.</p></div>
+      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="fin-note"><button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button> · Ejemplo ilustrativo. Las zonas pueden variar.</p><p class="sub">Elegís el tipo de terminación, no las zonas: con laca sectorizada la máquina aplica brillo en algunos detalles automáticamente y el resto queda mate.</p></div>
     </div>
   </div>
   <div class="ed-cta"><div><small>Precio efectivo</small><b class="ctaPrice"></b><small>2 por $50.000</small></div><button class="btn toQuote">Continuar con mi funda →</button></div>
@@ -221,6 +223,7 @@
   <p class="fine">Usamos tus fotos solo para preparar tu pedido (Ley 25.326). Cada cliente es responsable por los derechos de las imágenes que sube. <span class="no-k">Tu diseño queda guardado en este navegador.</span><span class="k-only">En esta pantalla no se guarda nada: al terminar se borra todo.</span></p>
 </footer>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="xModal" class="k-modal" hidden><div class="k-card"><div id="xBody"></div><div class="k-acts" id="xActs"></div></div></div>
 <div id="askModal" class="k-modal" hidden><div class="k-card"><div id="askBody"></div><div class="k-acts" id="askActs"></div></div></div>
 <div id="kModal" class="k-modal" hidden><div class="k-card"><div id="kBody"></div><div class="k-acts"><button id="kNo" class="btn alt big" type="button">Seguir</button><button id="kYes" class="btn big" type="button">Empezar de nuevo</button></div></div></div>
 <script>/*QR*/</script>

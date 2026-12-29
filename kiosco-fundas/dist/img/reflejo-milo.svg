@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="488" viewBox="0 0 272 488">
+<title>Reflejo ilustrativo de MILO. Solo para la comparación en pantalla.</title>
+<g fill="#fff">
+<path d="M42 397Q42 392 49 392Q56 391 58 396L67 416L77 396Q79 391 86 392Q92 392 92 398L92 441Q92 446 85 446Q78 446 78 441L79 417L72 434Q67 442 62 434L55 418L56 441Q56 446 49 446Q42 446 42 441Z"/>
+<rect x="100" y="391" width="15" height="55" rx="5"/>
+<path d="M122 397Q122 390 130 391Q138 391 137.5 397L136.5 431L146 431Q152 431 152 439Q152 445 145 445L129 446Q122 446 122 439Z"/>
+<path fill-rule="evenodd" d="M173 391C199 390 200 446 173 446C147 446 147 391 173 391ZM173 404C165 404 165 433 173 433C181 433 181 404 173 404Z"/>
+<ellipse cx="209" cy="409" rx="4.4" ry="6.3" transform="rotate(-16 209 409)"/>
+<ellipse cx="222" cy="403.5" rx="4.7" ry="6.8" transform="rotate(12 222 403.5)"/>
+<ellipse cx="233" cy="409.5" rx="4.2" ry="6.8" transform="rotate(40 233 409.5)"/>
+<ellipse cx="237.5" cy="421.5" rx="4.1" ry="6" transform="rotate(48 237.5 421.5)"/>
+<path d="M213 419C218 417 222 412 226 417C229 420 230 427 231 431C232 438 227 440 221 437C215 431 209 436 206 431C203 426 207 422 213 419Z"/>
+</g></svg>
