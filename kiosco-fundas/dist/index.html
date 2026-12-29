@@ -614,7 +614,7 @@ function nameText(sample, name) {
 }
 
 const STYLE_N = { acuarela: "acuarela", anime: "anime", cartoon3d: "dibujo 3D", popart: "pop art", minimal: "minimalista", foto: "foto realista", floral: "floral", graffiti: "graffiti", retro: "retro 80s" };
-let S = { cart: [], aiStyle: "acuarela", step: 1, brand: "apple", model: null, caseType: "transparente", caseColor: "#141217", finish: "brillo", bg: "none", layers: [], sel: null, qty: 1, envio: "retiro", name: "", phone: "", note: "", mejora: false, myName: "", intent: null };
+let S = { cart: [], aiStyle: "acuarela", step: 1, brand: "apple", model: null, caseType: "transparente", caseColor: "#141217", finish: "brillo", bg: "none", layers: [], sel: null, qty: 1, envio: "retiro", name: "", phone: "", note: "", mejora: false, myName: "", intent: null, cat: null };
 const IMGS = new Map(); // id -> {img: HTMLImageElement|Canvas, blob}
 
 /* ---------- Persistencia (IndexedDB) ---------- */
@@ -656,6 +656,7 @@ function designError() {
 function go(step, fromPop) {
   if (step > 1 && !S.model) { toast("Primero elegí tu celular"); step = 1; }
   if (step === 3 && designError() && S.cart.length && !S.layers.length && S.bg === "none") loadItem(S.cart.pop());
+  if (step === 3 && KIOSK && S.layers.some(l => l.type === "slot")) return kPhoneAsk(); // las fotos se suben desde el celu del cliente
   if (step === 3 && designError()) { toast(designError(), 3200); step = 2; }
   if (step === 3 && S.finish === "sector" && !lacaPrintable()) { if (S.step !== 2) step = 2; else return sectorAsk(); }
   $("#done").hidden = true;
@@ -846,10 +847,10 @@ function addSticker(e) {
 }
 /* Deshacer / rehacer */
 const HIST = [], REDO = [];
-function snap() { HIST.push(JSON.stringify({ layers: S.layers, bg: S.bg })); if (HIST.length > 60) HIST.shift(); REDO.length = 0; updUndo(); }
-function restoreSnap(j) { const o = JSON.parse(j); S.layers = o.layers; S.bg = o.bg; S.sel = null; renderTools(); renderOptions(); draw(); save(); updUndo(); }
-function undo() { if (!HIST.length) return; REDO.push(JSON.stringify({ layers: S.layers, bg: S.bg })); restoreSnap(HIST.pop()); }
-function redo() { if (!REDO.length) return; HIST.push(JSON.stringify({ layers: S.layers, bg: S.bg })); restoreSnap(REDO.pop()); }
+function snap() { HIST.push(JSON.stringify({ layers: S.layers, bg: S.bg, cat: S.cat })); if (HIST.length > 60) HIST.shift(); REDO.length = 0; updUndo(); }
+function restoreSnap(j) { const o = JSON.parse(j); S.layers = o.layers; S.bg = o.bg; S.cat = o.cat || null; S.sel = null; renderTools(); renderOptions(); draw(); save(); updUndo(); }
+function undo() { if (!HIST.length) return; REDO.push(JSON.stringify({ layers: S.layers, bg: S.bg, cat: S.cat })); restoreSnap(HIST.pop()); }
+function redo() { if (!REDO.length) return; HIST.push(JSON.stringify({ layers: S.layers, bg: S.bg, cat: S.cat })); restoreSnap(REDO.pop()); }
 function updUndo() { const u = $("#undo"), r = $("#redo"); if (u) u.disabled = !HIST.length; if (r) r.disabled = !REDO.length; }
 
 async function loadDesign(f) {
@@ -858,7 +859,7 @@ async function loadDesign(f) {
   S.layers = [l].concat(S.layers.filter(x => !x.design)); return l;
 }
 async function applyCombo(c) {
-  const m = model(); snap(); toast("Armando tu funda…", 1200);
+  const m = model(); snap(); S.cat = INTENTS.includes(c) ? c.id : null; // categoría de ESTE diseño (no viaja a otra funda ni a otro cliente) toast("Armando tu funda…", 1200);
   S.layers = []; S.bg = "none"; S.sel = null;
   try {
     if (c.tpl) { applyTemplate(c.tpl, true); }
@@ -1029,13 +1030,13 @@ const finName = () => FIN.find(c => c[0] === S.finish)[1];
 const toBlob = (c, type = "image/png", q) => new Promise(r => c.toBlob(r, type, q));
 
 /* ---------- Paso 3: cotizador ---------- */
-const ITEM_KEYS = ["model", "caseType", "caseColor", "finish", "bg", "layers", "qty", "_dpi"];
+const ITEM_KEYS = ["model", "caseType", "caseColor", "finish", "bg", "layers", "qty", "_dpi", "cat"];
 const totalQty = () => S.qty + S.cart.reduce((a, it) => a + it.qty, 0);
 function currentItem() { const o = { id: uid() }; ITEM_KEYS.forEach(k => o[k] = JSON.parse(JSON.stringify(S[k] === undefined ? null : S[k]))); return o; }
 function loadItem(it) { ITEM_KEYS.forEach(k => S[k] = it[k]); S.sel = null; HIST.length = 0; REDO.length = 0; updUndo(); if (S.model) $("#modelName").textContent = model().name; renderOptions(); renderTools(); }
 function withItem(it, fn) { const bk = {}; ITEM_KEYS.forEach(k => bk[k] = S[k]); const sv = S.sel; ITEM_KEYS.forEach(k => S[k] = it[k]); S.sel = null; try { return fn(); } finally { ITEM_KEYS.forEach(k => S[k] = bk[k]); S.sel = sv; } }
 function itemLabel(it) { return withItem(it, () => `${model().name} · ${caseName()} · ${finName()}`); }
-function newDesign(keepModel) { S.cart.push(currentItem()); S.layers = []; S.bg = "none"; S.qty = 1; S._dpi = null; S.sel = null; HIST.length = 0; REDO.length = 0; updUndo(); if (!keepModel) S.model = null; save(); }
+function newDesign(keepModel) { S.cart.push(currentItem()); S.cat = null; S.intent = null; S.layers = []; S.bg = "none"; S.qty = 1; S._dpi = null; S.sel = null; HIST.length = 0; REDO.length = 0; updUndo(); if (!keepModel) S.model = null; save(); }
 const listaDe = ef => Math.ceil(ef / (1 - CFG.descEfectivo) / 1000) * 1000; // sobre el total: 1 = $36.000, 2 = $59.000
 function unitPrice(q = totalQty()) {
   const ef = CFG.escalas.filter(e => q >= e[0]).pop()[1];
@@ -1309,7 +1310,7 @@ function kInit() {
 }
 function kPhoneAsk() {
   const u = new URL(location.origin + location.pathname); u.searchParams.set("modo", "casa");
-  const m = model(), it = INTENTS.find(i => i.id === S.intent);
+  const m = model(), it = INTENTS.find(i => i.id === (S.intent || S.cat));
   if (m) u.searchParams.set("m", m.id); if (it) u.searchParams.set("i", it.id);
   const lleva = [m ? `tu <b>${m.name}</b>` : "", it ? `la idea <b>${it.n}</b>` : ""].filter(Boolean).join(" y ");
   const hay = !designEmpty() || S.cart.length;
@@ -1387,7 +1388,7 @@ async function init() {
   $("#order").addEventListener("submit", sendOrder);
   const okUpd = () => { $("#send").disabled = !($("#ok1").checked && $("#ok2").checked); }; $("#ok1").onchange = okUpd; $("#ok2").onchange = okUpd;
   $("#editAgain").onclick = () => { $("#ok1").checked = $("#ok2").checked = false; $("#send").disabled = true; go(2); };
-  $("#newCase").onclick = () => { Object.assign(S, { cart: [], model: null, layers: [], bg: "none", sel: null, qty: 1, caseType: "transparente", caseColor: "#141217", finish: "brillo", mejora: false, note: "", _dpi: null, intent: null }); HIST.length = 0; REDO.length = 0; pendingSlot = null; updUndo(); renderOptions(); renderModels(); go(1); };
+  $("#newCase").onclick = () => { Object.assign(S, { cart: [], model: null, layers: [], bg: "none", sel: null, qty: 1, caseType: "transparente", caseColor: "#141217", finish: "brillo", mejora: false, note: "", _dpi: null, intent: null, cat: null }); HIST.length = 0; REDO.length = 0; pendingSlot = null; updUndo(); renderOptions(); renderModels(); go(1); };
   const want = new URLSearchParams(location.search).get("paso");
   // Pase desde el kiosco: solo modelo e intención validados (sin datos personales)
   let hand = null;
