@@ -42,7 +42,7 @@
         <div class="lp-ef"><small>Precio efectivo</small><b id="hEf"></b><span>funda incluida</span></div>
         <div class="lp-other"><span>Lista <b id="hLista"></b></span><span>Regular <s id="hReg"></s></span></div>
       </div>
-      <p class="lp-promo">🔥 2 fundas por <b id="hPromo"></b></p>
+      <a class="lp-promo" href="#promo2"><span class="lp-promo-tag">Promo</span><span>2 fundas por <b id="hPromo"></b> en efectivo</span><em>Ahorrá <span id="hSave"></span></em></a>
       <a href="#amas" class="btn big lp-cta">Diseñar mi funda →</a>
     </div>
   </div>
@@ -51,16 +51,20 @@
     <h2>¿Qué querés llevar?</h2>
     <div id="intents" class="cf"></div>
   </section>
-  <ul class="trust"><li><i>📦</i>Funda incluida</li><li><i>✨</i>Brillo UV</li><li><i>👀</i>Ves el resultado</li><li><i>💬</i>Atención humana</li></ul>
 
   <section id="elegir" class="lp-sec">
     <p class="eyebrow">Paso 1</p>
     <h2>¿Qué celular tenés?</h2>
     <p id="intentBar" class="intent-bar" hidden></p>
-    <div class="search"><input id="q" type="search" placeholder="Buscá tu modelo (ej: Samsung A15, 16 Pro)" aria-label="Buscar modelo"></div>
-    <div id="brands" class="brands" role="tablist"></div>
-    <div id="models" class="models"></div>
-    <p class="nomodel">¿No está tu celular? <a id="noModel" target="_blank" rel="noopener">Consultanos por WhatsApp</a></p>
+    <div class="msearch" role="search">
+      <svg class="ms-lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Buscá tu celular: iPhone 16, A15, Moto G…" aria-label="Buscar modelo de celular" aria-describedby="msHint">
+      <button type="button" id="qClear" class="ms-clear" aria-label="Borrar búsqueda" hidden>×</button>
+    </div>
+    <p id="msHint" class="ms-ex">Probá: <button type="button" data-qex="iPhone 16">iPhone 16</button><button type="button" data-qex="A15">A15</button><button type="button" data-qex="Moto G">Moto G…</button></p>
+    <div id="brands" class="brands" role="tablist" aria-label="Marca"></div>
+    <div id="models" class="models" aria-live="polite"></div>
+    <div class="m-help"><span>¿No está en la lista?</span><button type="button" class="btn alt m-ask" data-consult>Consultar por mi funda</button></div>
   </section>
 
   <section class="lp-sec lp-pain">
@@ -80,14 +84,22 @@
   <section class="lp-sec">
     <p class="eyebrow">Terminación</p>
     <h2>Mate, laca sectorizada o laca full</h2>
-    <p class="lead dark">Vos elegís el tipo de terminación. En la sectorizada, la máquina decide sola dónde va el brillo.</p>
+    <p class="lead dark">Mirá de cerca cómo queda cada una sobre el mismo diseño.</p>
     <div id="finCompare" class="fin-compare"></div>
-    <p class="fin-note">En la sectorizada, la máquina aplica brillo en algunos detalles automáticamente. El resto queda mate. Ejemplo ilustrativo. Las zonas pueden variar. <button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button></p>
+    <p class="fin-note">Simulación ilustrativa. En la sectorizada, la máquina decide qué detalles brillan.</p>
   </section>
 
-  <section class="lp-promo-card">
-    <img src="/fundas/img/promo-dos.webp" alt="Dos fundas personalizadas distintas en una mano" loading="lazy">
-    <div><p class="eyebrow light">Promo</p><b>2 fundas<br>por $50.000</b><span>Diseños y celulares distintos. Una para vos y otra para regalar.</span><a href="#elegir" class="btn">Empezar</a></div>
+  <section id="promo2" class="pc2" aria-labelledby="pcH">
+    <div class="pc-txt">
+      <p class="pc-eye">Promo 2 fundas · en efectivo</p>
+      <h2 id="pcH" class="pc-h">Ahorrá <span id="pSave"></span></h2>
+      <p class="pc-sub">2 fundas por <b id="pTot"></b> en efectivo</p>
+      <div class="pc-prices"><span class="pc-each"><b id="pEach"></b> cada una</span><span class="pc-reg">Por separado <s id="pReg"></s> <small>(2 en efectivo)</small></span></div>
+      <p class="pc-note">Una para vos y otra para regalar. Pueden ser diseños y celulares distintos.</p>
+      <a href="#elegir" class="btn pc-cta">Diseñar la primera <span aria-hidden="true">→</span></a>
+      <p class="pc-hint">La segunda la sumás en el resumen, antes de pedir.</p>
+    </div>
+    <div class="pc-art" aria-hidden="true"><img class="pc-f1" src="/fundas/img/flota-pareja.webp" alt="" loading="lazy"><img class="pc-f2" src="/fundas/img/flota-mascotas.webp" alt="" loading="lazy"></div>
   </section>
 
   <section class="lp-sec how" aria-label="Cómo funciona">
@@ -156,7 +168,7 @@
       <div class="tab" id="tab-funda" hidden><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
       <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso</p><div id="bgs" class="sw bgs"></div></div>
       <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
-      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="fin-note">En la sectorizada, la máquina aplica brillo en algunos detalles automáticamente. El resto queda mate. Ejemplo ilustrativo. Las zonas pueden variar. <button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button></p><p class="sub">Elegís el tipo de terminación, no las zonas.</p></div>
+      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="fin-note">Simulación ilustrativa. En la sectorizada, la máquina decide qué detalles brillan.</p></div>
     </div>
   </div>
   <div class="ed-cta"><div><small>Precio efectivo</small><b class="ctaPrice"></b><small>2 por $50.000</small></div><button class="btn toQuote">Continuar con mi funda →</button></div>

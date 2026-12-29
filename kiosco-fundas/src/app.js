@@ -90,7 +90,7 @@ const track = (ev, data) => { try { window.fbq && fbq("track", ev, data); } catc
 const FONTS = [["Montserrat", "800"], ["Bebas Neue", "400"], ["Anton", "400"], ["Playfair Display", "700"], ["Abril Fatface", "400"], ["Pacifico", "400"], ["Lobster", "400"], ["Dancing Script", "700"], ["Great Vibes", "400"], ["Satisfy", "400"], ["Caveat", "700"], ["Permanent Marker", "400"], ["Righteous", "400"], ["Nunito", "800"]];
 // Estilos de nombre listos: [etiqueta, fuente, peso, color, borde, giro]
 const NAME_STYLES = [["Firma", "Great Vibes", "400", "#ffffff", null, 0], ["Deportivo", "Anton", "400", "#ffffff", "#22112D", -90], ["Lujo", "Playfair Display", "700", "#F3E1C7", null, 0], ["Romántico", "Dancing Script", "700", "#E8445A", "#ffffff", 0], ["Retro", "Lobster", "400", "#FFD32A", "#E8445A", 0], ["Neón", "Righteous", "400", "#ffffff", "#9C5CE7", 0], ["Manuscrito", "Caveat", "700", "#22112D", null, 0], ["Clásico", "Montserrat", "800", "#ffffff", "#4F378B", 0]];
-const DESIGNS = [["dis-marmol", "Mármol"], ["dis-flores", "Flores"], ["dis-galaxia", "Galaxia"], ["dis-mariposas", "Mariposas"], ["dis-ondas", "Ondas"], ["dis-tropical", "Tropical"], ["dis-cuadros", "Retro 70"], ["dis-acuarela", "Acuarela"]];
+const DESIGNS = [["dis-marmol", "Mármol"], ["dis-flores", "Flores"], ["dis-galaxia", "Galaxia"], ["dis-mariposas", "Mariposas"], ["dis-ondas", "Ondas"], ["dis-tropical", "Tropical"], ["dis-cuadros", "Retro 70"], ["dis-acuarela", "Acuarela"], ["dis-cebra", "Cebra"], ["dis-lunares", "Lunares pop"]];
 // Fundas listas para personalizar: diseño de fondo + textos/plantilla (todo original)
 const T = (text, font, w, color, stroke, size, y, rot = 0) => ({ text, font, w, color, stroke, size, y, rot });
 const COMBOS = [
@@ -113,12 +113,16 @@ const CASE_COLORS = [["#141217", "Negra"], ["#fbfbfb", "Blanca"], ["#4F378B", "V
 const FIN = [["mate", "Mate", "Sin brillo"], ["sector", "Laca sectorizada", "Brillo en detalles"], ["brillo", "Laca full", "Brillo en toda la imagen"]];
 // Galería de intenciones de la portada: cada una abre su plantilla después de elegir el celular
 const INTENTS = [
-  { id: "pareja", e: "Llevá a tu persona favorita a todos lados", n: "Pareja", d: "Dos fotos y sus nombres", fb: "combo-acuarela", tpl: "dos", texts: [T("Ana & Juan", "Great Vibes", "400", "#ffffff", "#E8445A", 15, .5)] },
-  { id: "familia", e: "Tu familia, siempre con vos", n: "Familia", d: "Collage de 4 fotos", fb: "regalo", tpl: "grilla", texts: [T("Familia", "Pacifico", "400", "#ffffff", "#4F378B", 12, .955)] },
-  { id: "mascotas", e: "Tu compañero de cuatro patas, en tu mano", n: "Mascotas", d: "Su foto y su nombre", fb: "combo-mascota", tpl: "full", texts: [T("ROCCO", "Bebas Neue", "400", "#ffffff", "#4F378B", 24, .86)] },
-  { id: "futbol", e: "Tu nombre y tu número, como en la cancha", n: "Fútbol", d: "Tu nombre y tu número", fb: "combo-ondas", bg: "lg:#1F3A68:#2E86DE", texts: [T("MARTU", "Anton", "400", "#ffffff", "#0b1530", 14, .4), T("10", "Anton", "400", "#ffffff", "#0b1530", 62, .64)], pick: 0 },
-  { id: "nombre", e: "Tu nombre, con tu estilo", n: "Tu nombre", d: "8 estilos para elegir", fb: "combo-flores", dis: "dis-flores", texts: [T("Sofía", "Great Vibes", "400", "#4F378B", "#ffffff", 24, .56)], pick: 0 },
-  { id: "arte", e: "Arte que habla de vos", n: "Arte", d: "Diseños listos para personalizar", fb: "combo-galaxia", dis: "dis-mariposas", texts: [], designs: true },
+  { id: "pareja", h: "Su historia, en dos fotos", x: "Elegí dos fotos y sumá sus nombres.", c: "Crear nuestra funda", e: "Llevá a tu persona favorita a todos lados", n: "Pareja", d: "Dos fotos y sus nombres", fb: "combo-acuarela", tpl: "dos", texts: [T("Ana & Juan", "Great Vibes", "400", "#ffffff", "#E8445A", 15, .5)] },
+  { id: "flores", g: "nombre", acc: "#f4b6c9", h: "Tu nombre entre flores", x: "Un diseño floral listo: escribí tu nombre y queda armado.", c: "Poner mi nombre", e: "Flores con tu nombre", n: "Flores", d: "Flores con tu nombre", dis: "dis-flores", texts: [T("Sofía", "Great Vibes", "400", "#4F378B", "#ffffff", 24, .56)], pick: 0 },
+  { id: "familia", h: "Toda la familia, en una funda", x: "Armá un collage con 4 fotos y sumá un nombre o una frase.", c: "Armar mi collage", e: "Tu familia, siempre con vos", n: "Familia", d: "Collage de 4 fotos", fb: "regalo", tpl: "grilla", texts: [T("Familia", "Pacifico", "400", "#ffffff", "#4F378B", 12, .955)] },
+  { id: "retro", g: "arte", acc: "#ffcf6e", h: "Onda retro, buena vibra", x: "Cuadros y caritas setentosas con una frase que podés cambiar.", c: "Elegir el retro", e: "Retro 70", n: "Retro", d: "Retro 70 con frase", dis: "dis-cuadros", texts: [T("good vibes", "Caveat", "700", "#22112D", "#ffffff", 16, .86)], pick: 0 },
+  { id: "mascotas", h: "Tu compañero, siempre con vos", x: "Subí su mejor foto y sumá su nombre.", c: "Crear su funda", e: "Tu compañero de cuatro patas, en tu mano", n: "Mascotas", d: "Su foto y su nombre", fb: "combo-mascota", tpl: "full", texts: [T("ROCCO", "Bebas Neue", "400", "#ffffff", "#4F378B", 24, .86)] },
+  { id: "iniciales", g: "nombre", acc: "#e6d3ae", h: "Tus iniciales, en mármol", x: "Mármol elegante con tus iniciales en dorado.", c: "Poner mis iniciales", e: "Mármol con iniciales", n: "Iniciales", d: "Mármol con iniciales", dis: "dis-marmol", texts: [T("M.B.", "Playfair Display", "700", "#B8892B", null, 17, .64)], pick: 0 },
+  { id: "futbol", h: "Tu camiseta, en tu celular", x: "Poné tu nombre y tu número sobre los colores que quieras.", c: "Crear mi funda de fútbol", e: "Tu nombre y tu número, como en la cancha", n: "Fútbol", d: "Tu nombre y tu número", fb: "combo-ondas", bg: "lg:#1F3A68:#2E86DE", texts: [T("MARTU", "Anton", "400", "#ffffff", "#0b1530", 14, .4), T("10", "Anton", "400", "#ffffff", "#0b1530", 62, .64)], pick: 0 },
+  { id: "panda", g: "arte", acc: "#b6e0a4", h: "Un panda con mucha onda", x: "Personaje ilustrado, listo para tu funda.", c: "Elegir el panda", e: "Panda ilustrado", n: "Panda", d: "Personaje ilustrado", dis: "dis-panda", texts: [] },
+  { id: "nombre", h: "Tu nombre, con tu estilo", x: "Escribí tu nombre y probá 8 estilos de letra.", c: "Probar mi nombre", e: "Tu nombre, con tu estilo", n: "Tu nombre", d: "8 estilos para elegir", bg: "#F3BAC2", texts: [T("Sofía", "Great Vibes", "400", "#8B1E3F", null, 28, .55, -8)], pick: 0 }, // fondo rosa liso, distinto de Flores
+  { id: "arte", h: "Arte que habla de vos", x: "Elegí un diseño listo y sumale tu nombre o una foto.", c: "Elegir mi diseño", e: "Arte que habla de vos", n: "Arte", d: "Diseños listos para personalizar", fb: "combo-galaxia", dis: "dis-mariposas", texts: [], designs: true },
 ];
 // Nombres de muestra que se reemplazan por el nombre del cliente
 const NAME_SAMPLES = new Set(["M.B.", "Sofía", "LUCAS", "Valentina", "MARTU 10", "ROCCO", "TU NOMBRE", "MARTU", "Ana & Juan"]);
@@ -194,19 +198,71 @@ function miniSVG(m) {
   return `<svg viewBox="0 0 ${m.w} ${m.h}" aria-hidden="true">${g}</svg>`;
 }
 function renderBrands() {
-  $("#brands").innerHTML = BRANDS.map(([id, n]) => `<button role="tab" aria-selected="${S.brand === id}" data-b="${id}">${n}</button>`).join("");
+  $("#brands").innerHTML = BRANDS.map(([id, n]) => `<button type="button" role="tab" aria-selected="${S.brand === id && !($("#q").value || "").trim()}" data-b="${id}">${n}</button>`).join("");
 }
+/* Búsqueda de modelo: tokens exactos (letra/número separados), "+" = Plus, coincidencia exacta primero aunque sea de otra marca */
+const mNorm = v => String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\+/g, " plus ").replace(/promax/g, "pro max")
+  .replace(/([a-z])(\d)/g, "$1 $2").replace(/(\d)([a-z])/g, "$1 $2").replace(/[^a-z0-9]+/g, " ").trim();
+const M_BRANDW = new Set(["apple", "iphone", "samsung", "galaxy", "motorola", "moto", "xiaomi", "redmi"]);
+const M_STOP = new Set(["celular", "funda", "para", "de", "el", "mi", "modelo"]);
+const tokEq = (q, t) => /^\d+$/.test(q) ? /^\d+$/.test(t) && +q === +t : q === t || (q.length >= 3 && /^[a-z]+$/.test(t) && t.startsWith(q));
+function mAlts(m) { // "Moto G04 / G24" → ["Moto G04", "Moto G24"]
+  const parts = m.name.split(" / "); const pre = parts[0].split(" ").slice(0, -1).join(" ");
+  return parts.map((p, k) => k ? (pre + " " + p).trim() : p);
+}
+function mScore(m, qt) { // null = no coincide; 0 = exacta; >0 = palabras de más
+  const bn = (BRANDS.find(b => b[0] === m.brand) || [0, ""])[1];
+  let best = null;
+  mAlts(m).forEach(alt => {
+    const tt = mNorm(`${m.brand} ${bn} ${alt}`).split(" "); const used = new Set();
+    for (const q of qt) { const k = tt.findIndex((t, x) => !used.has(x) && tokEq(q, t)); if (k < 0) return; used.add(k); }
+    const extra = tt.filter((t, x) => !used.has(x) && !M_BRANDW.has(t)).length; if (best === null || extra < best) best = extra;
+  });
+  return best;
+}
+function mSeries(m) {
+  const n = m.name; let k, o;
+  if (m.brand === "apple") { const x = n.match(/iPhone (\d+)/); const v = x ? +x[1] : 17; k = `iPhone ${v}`; o = -v; }
+  else if (m.brand === "samsung") { const x = n.match(/Galaxy ([A-Z])/); k = `Galaxy ${x[1]}`; o = x[1] === "S" ? 0 : 1; }
+  else if (m.brand === "motorola") { k = /Edge/.test(n) ? "Moto Edge" : `Moto ${n.match(/Moto ([A-Z])/)[1]}`; o = { "Moto G": 0, "Moto Edge": 1, "Moto E": 2 }[k]; }
+  else { k = /Note/.test(n) ? "Redmi Note" : "Redmi"; o = k === "Redmi Note" ? 0 : 1; }
+  return { k, o, label: k === "iPhone 17" ? "iPhone 17 y Air" : k };
+}
+const mNum = m => { const x = m.name.match(/(\d+)/); return x ? +x[1] : 0; };
+const mCard = m => `<button type="button" class="model${S.model === m.id ? " sel" : ""}" data-m="${m.id}"${S.model === m.id ? ' aria-current="true"' : ""}><span class="mn">${m.name}</span>${miniSVG(m)}</button>`;
 function renderModels() {
-  const norm = v => String(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  const q = norm($("#q").value || ""); const toks = q.split(" ").filter(t => t && !["celular", "funda", "para"].includes(t));
-  const brandName = id => (BRANDS.find(b => b[0] === id) || [0, ""])[1];
-  const list = M.filter(m => { if (!q) return m.brand === S.brand; const txt = norm(`${m.brand} ${brandName(m.brand)} ${m.name}`).replace(/galaxy|moto /g, x => x + " ").replace(/\s+/g, ""); return toks.every(t => txt.includes(t.replace(/\s/g, ""))); });
-  const grid = $("#models");
-  let shown = q ? list : list.slice().reverse(); const more = !q && !renderModels.all && shown.length > 8; if (more) shown = shown.slice(0, 8);
-  grid.innerHTML = (list.length ? shown.map(m => `<button class="model${S.model === m.id ? " sel" : ""}" data-m="${m.id}">${miniSVG(m)}<span>${m.name}</span></button>`).join("")
-    : `<p class="empty">No lo encontramos en la lista. Escribinos y te confirmamos si lo hacemos.</p>`) + (more ? `<button class="more" data-all="1">Ver todos los modelos (${list.length}) ↓</button>` : "");
+  const raw = ($("#q").value || "").slice(0, 60), qt = mNorm(raw).split(" ").filter(t => t && !M_STOP.has(t)), grid = $("#models");
+  $("#qClear").hidden = !raw;
+  if (qt.length) { // búsqueda universal, en todas las marcas
+    const r = M.map((m, k) => ({ m, k, sc: mScore(m, qt) })).filter(x => x.sc !== null).sort((a, b) => a.sc - b.sc || BRANDS.findIndex(x => x[0] === a.m.brand) - BRANDS.findIndex(x => x[0] === b.m.brand) || (a.m.brand === "apple" ? a.k - b.k : mNum(b.m) - mNum(a.m) || a.m.name.length - b.m.name.length));
+    const ex = r.filter(x => x.sc === 0), rest = r.filter(x => x.sc > 0);
+    grid.innerHTML = !r.length ? `<div class="m-empty"><b>No encontramos «${esc(raw.trim())}» en la lista.</b><span>Puede que lo hagamos igual: consultanos con el botón de abajo.</span></div>`
+      : (ex.length ? `<section class="ser"><h4>${ex.length === 1 ? "Coincidencia exacta" : "Coincidencias exactas"}</h4><div class="ser-g">${ex.map(x => mCard(x.m)).join("")}</div></section>` : "")
+      + (rest.length ? `<section class="ser"><h4>${ex.length ? "También coinciden" : "Modelos que coinciden"}</h4><div class="ser-g">${rest.map(x => mCard(x.m)).join("")}</div></section>` : "");
+    renderModels.top = ex.length === 1 ? ex[0].m.id : r.length === 1 ? r[0].m.id : null;
+    $$("#brands [data-b]").forEach(b => b.setAttribute("aria-selected", "false"));
+    return;
+  }
+  renderModels.top = null; renderBrands();
+  const groups = {}; M.filter(m => m.brand === S.brand).forEach((m, k) => { const se = mSeries(m); (groups[se.k] = groups[se.k] || { ...se, list: [] }).list.push(m); });
+  let G = Object.values(groups).sort((a, b) => a.o - b.o);
+  if (S.brand !== "apple") G.forEach(g => g.list.sort((a, b) => mNum(b) - mNum(a) || a.name.length - b.name.length));
+  const LIM = 4, more = S.brand === "apple" && !renderModels.all && G.length > LIM, hiddenN = more ? G.slice(LIM).reduce((t, g) => t + g.list.length, 0) : 0;
+  if (more) G = G.slice(0, LIM);
+  grid.innerHTML = G.map(g => `<section class="ser"><h4>${g.label}</h4><div class="ser-g">${g.list.map(mCard).join("")}</div></section>`).join("")
+    + (more ? `<button type="button" class="more" data-all="1">Ver modelos anteriores (${hiddenN}) ↓</button>` : "");
 }
-
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+// consulta si no está el modelo: en la web abre WhatsApp con el texto listo (sin enviar); en el kiosco, ayuda en pantalla + QR al celu
+function mConsultText() {
+  const q = ($("#q").value || "").replace(/[^\p{L}\p{N} +.\-\/]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  return `Hola Team! Quiero una funda personalizada y no encuentro mi celular en la lista.${q ? ` Busqué: ${q}.` : ""} Mi modelo es: `;
+}
+function mConsult() {
+  const url = `https://wa.me/${CFG.wa}?text=${encodeURIComponent(mConsultText())}`;
+  if (!KIOSK) { window.open(url, "_blank", "noopener"); return; }
+  ask(`<h3>Consultá por tu modelo</h3><p>Pedile ayuda a un vendedor del local, o escaneá con tu celu para escribirnos por WhatsApp desde tu teléfono.</p>${qrSVG(url)}<p class="fine">Se abre en tu celu con el mensaje listo. Desde esta pantalla no se envía nada.</p>`, [["Listo", "alt", () => { $("#askBody").innerHTML = ""; }]]);
+}
 /* ---------- Paso 2: editor ---------- */
 const cv = () => $("#cv");
 let V = { k: 4, ox: 0, oy: 0 }; // px por mm en pantalla y origen
@@ -717,55 +773,124 @@ function renderOptions() {
   $("#caseOpts").innerHTML = CASES.map(([v, n, d]) => `<button class="opt ${S.caseType === v ? "on" : ""}" data-case="${v}"><b>${n}</b><small>${d}</small></button>`).join("");
   $("#caseColors").hidden = S.caseType !== "color";
   $("#caseColors").innerHTML = CASE_COLORS.map(([c, n]) => `<button class="${S.caseColor === c ? "on" : ""}" data-cc="${c}" style="background:${c}" aria-label="Funda ${n}" title="${n}"></button>`).join("") + `<small>Según stock del modelo; te confirmamos por WhatsApp.</small>`;
-  const fo = $("#finOpts"), was = fo.classList.contains("play");
-  fo.innerHTML = FIN.map(([v, n, d]) => `<button class="opt fin ${S.finish === v ? "on" : ""}" data-fin="${v}" aria-pressed="${S.finish === v}">${milo(v)}<b>${n}</b><small>${d}</small></button>`).join("");
-  fo.classList.add("milo-set"); if (!was) finPlay(fo.parentNode);
+  $("#finOpts").innerHTML = FIN.map(([v, n, d]) => `<button class="opt fin ${S.finish === v ? "on" : ""}" data-fin="${v}" aria-pressed="${S.finish === v}"><span class="acb-img">${acbImg(v)}<span class="acb-zoom" data-acb-zoom="${v}" role="button" tabindex="0" aria-label="Ver ${n} más grande">${svgI('<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M10.5 8v5M8 10.5h5"/>')}</span></span><span class="acb-t"><b>${n}</b><small>${d}</small><em>${FIN_TXT[v]}</em></span></button>`).join("");
   $("#bgs").innerHTML = BGS.map(b => `<button class="${S.bg === b ? "on" : ""} ${b === "none" ? "nobg" : ""}" data-bg="${b}" aria-label="Fondo ${b === "none" ? "sin color" : b}" style="background:${b === "none" ? "" : b.startsWith("lg:") ? `linear-gradient(135deg,${b.split(":")[1]},${b.split(":")[2]})` : b}">${b === "none" ? "∅" : ""}</button>`).join("");
   $("#combos").innerHTML = COMBOS.map((c, i) => `<button data-combo="${i}"><img src="/fundas/img/combo-${c.id}.webp" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'noimg'}))"><span>${c.n}</span></button>`).join("");
   $("#designs").innerHTML = DESIGNS.map(([f, n]) => `<button data-dis="${f}"><img src="/fundas/img/${f}-t.webp" alt="" loading="lazy" onerror="this.closest('button').remove()"><span>${n}</span></button>`).join("");
   $("#stickers").innerHTML = STK.map(n => `<button data-sti="${n}" aria-label="Sticker ${n}"><img src="/fundas/img/stk-${n}.webp" alt="" loading="lazy"></button>`).join("") + STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
 
-const MILO_IN = `<img src="/fundas/img/flota-mascotas.webp" alt="" loading="lazy"><i class="ed"></i><i class="lt"></i><i class="gl"></i><i class="sh"></i>`;
-// funda completa + detalle ampliado de la misma zona (MILO y la huella), para comparar también en una captura fija
-function milo(v, big) { return `<span class="milo-w m-${v}${big ? " big" : ""}"><span class="milo">${MILO_IN}</span><span class="milo-z" aria-hidden="true"><span class="milo">${MILO_IN}</span></span></span>`; }
-function finPlay(root) { (root || document).querySelectorAll(".milo-set").forEach(el => { el.classList.remove("play"); void el.offsetWidth; el.classList.add("play"); }); }
+const FIN_TXT = { mate: "Terminación lisa, sin reflejos.", sector: "Algunos detalles brillan y el resto queda mate.", brillo: "Brillo parejo sobre todo el diseño." };
+const FIN_ALT = { mate: "Primer plano de la funda con terminación mate, sin brillo", sector: "Primer plano con laca sectorizada: brillo solo en algunos detalles", brillo: "Primer plano con laca full: brillo en toda la imagen" };
+const FIN_SRC = { mate: "mate", sector: "sector", brillo: "full" };
+const acbImg = v => `<img src="/fundas/img/acabado-${FIN_SRC[v]}.webp" width="1024" height="512" alt="${FIN_ALT[v]}" loading="lazy" decoding="async">`;
+function acbZoom(v) { // ampliar en pantalla completa, con pestañas para alternar al mismo encuadre
+  let z = $("#acbZoom"); if (!z) { z = document.createElement("div"); z.id = "acbZoom"; z.className = "acb-lb"; z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true"); z.setAttribute("aria-label", "Comparar terminaciones"); document.body.appendChild(z);
+    z.addEventListener("click", e => { const t = e.target.closest("[data-acb-v]"); if (t) return acbZoom(t.dataset.acbV); if (e.target === z || e.target.closest("[data-acb-x]")) { z.hidden = true; document.body.classList.remove("lb-open"); } });
+    addEventListener("keydown", e => { if (!z.hidden && e.key === "Escape") { z.hidden = true; document.body.classList.remove("lb-open"); } }); }
+  const [, n, d] = FIN.find(f => f[0] === v);
+  z.innerHTML = `<div class="acb-lb-in"><button type="button" class="acb-x" data-acb-x aria-label="Cerrar">×</button>
+    <div class="acb-tabs" role="tablist">${FIN.map(([k, nn]) => `<button type="button" role="tab" data-acb-v="${k}" aria-selected="${k === v}">${nn}</button>`).join("")}</div>
+    <div class="acb-lb-img">${acbImg(v).replace(' loading="lazy"', "")}</div><p class="acb-lb-t"><b>${n}</b> · ${d}. ${FIN_TXT[v]}</p><p class="fin-note">${FIN_NOTE}</p></div>`;
+  z.hidden = false; document.body.classList.add("lb-open"); const sel = z.querySelector('[aria-selected="true"]'); if (sel) sel.focus();
+}
+const FIN_NOTE = "Simulación ilustrativa. En la sectorizada, la máquina decide qué detalles brillan.";
 
 /* ---------- Intenciones (portada) ---------- */
 /* Carrusel 3D de categorías: la del centro adelante, dos a cada lado atrás */
 const CF = { i: 0, built: false };
+const CF_ICON = { // íconos lineales propios (24×24, trazo)
+  pareja: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  familia: '<circle cx="8" cy="7" r="2.6"/><circle cx="16" cy="7" r="2.6"/><circle cx="12" cy="13.2" r="1.9"/><path d="M3.5 20v-2.5A4 4 0 0 1 7.5 13.5h1M20.5 20v-2.5a4 4 0 0 0-4-4h-1M8.8 20v-.8a3.2 3.2 0 0 1 6.4 0v.8"/>',
+  mascotas: '<ellipse cx="12" cy="16" rx="4.2" ry="3.4"/><circle cx="6.2" cy="11" r="1.8"/><circle cx="17.8" cy="11" r="1.8"/><circle cx="9.4" cy="6.6" r="1.8"/><circle cx="14.6" cy="6.6" r="1.8"/>',
+  futbol: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.6l3.6 2.6-1.4 4.2H9.8L8.4 10.2z"/><path d="M12 3.5v4.1M15.6 10.2l4.4-1.4M14.2 14.4l2.7 3.7M9.8 14.4l-2.7 3.7M8.4 10.2 4 8.8"/>',
+  nombre: '<path d="M3 18.5 7.6 6h.8l4.6 12.5M4.8 14h6.4"/><path d="M20.5 11.6v6.9M20.5 13.8a2.9 2.9 0 1 0 0 2.5"/>',
+  arte: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.9 1.9-1.8 0-1.4-1.2-1.6-1.2-2.8 0-1 .8-1.7 1.9-1.7h2.2a3.7 3.7 0 0 0 3.7-3.7C20.5 6.6 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11.2" r="1.1"/><circle cx="10.2" cy="7.4" r="1.1"/><circle cx="14.8" cy="7.6" r="1.1"/>'
+};
+const svgI = (p, c) => `<svg class="${c || "ic"}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const CF_PERKS = [["Funda incluida", "El precio ya la incluye", '<rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><rect x="9" y="5.2" width="3.6" height="4.6" rx="1.2"/><path d="M15.5 16.5l1.2 1.2 2.6-2.6" stroke-width="1.9"/>'],
+  ["Vista previa", "Ves tu diseño en la funda", '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'],
+  ["3 acabados UV", "Mate, sectorizada o full", '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>']];
+const CF_ACC = { pareja: "#ffb38a", familia: "#ffd08a", mascotas: "#7fd6bd", futbol: "#8db6ff", nombre: "#f6a8c8", arte: "#c6a6ff" };
+// Grupos: cada pasión es una pestaña; una entrada con g:"arte" se suma como variante de esa pestaña (hasta 10 en el carrusel)
+const cfHead = it => it.g || it.id;
 function cfBuild() {
   const box = $("#intents"); if (S.intent) CF.i = Math.max(0, INTENTS.findIndex(x => x.id === S.intent));
-  box.innerHTML = `<div class="cf-stage">${INTENTS.map((it, k) => `<button type="button" class="cf-card" data-intent="${it.id}" data-k="${k}" aria-label="${it.n}: ${it.d}"><span class="cf-in" style="animation-delay:${-k * .9}s"><img src="/fundas/img/flota-${it.id}.webp" alt="" draggable="false" ${k < 3 ? "" : 'loading="lazy"'}></span></button>`).join("")}</div>
-  <div class="cf-cap" aria-live="polite"><b></b><span></span></div>
-  <div class="cf-nav"><button type="button" class="cf-arr" data-cf-step="-1" aria-label="Anterior">‹</button><div class="cf-chips">${INTENTS.map((it, k) => `<button type="button" data-cf="${k}">${it.n}</button>`).join("")}</div><button type="button" class="cf-arr" data-cf-step="1" aria-label="Siguiente">›</button></div>
-  <button type="button" class="btn big cf-go" data-cf-go></button>`;
-  const st = box.querySelector(".cf-stage"); let x0 = null;
-  st.addEventListener("pointerdown", e => { x0 = e.clientX; });
-  st.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { cfGo(CF.i + (dx < 0 ? 1 : -1)); st.dataset.swiped = "1"; setTimeout(() => delete st.dataset.swiped, 50); } });
-  box.addEventListener("keydown", e => { if (e.key === "ArrowLeft") cfGo(CF.i - 1); if (e.key === "ArrowRight") cfGo(CF.i + 1); });
-  CF.built = true; addEventListener("resize", cfLayout);
+  const tabs = INTENTS.map((it, k) => [it, k]).filter(([it]) => !it.g);
+  box.innerHTML = `<div class="cf-wrap"><div class="cf-glow" aria-hidden="true"></div><div class="cf-stage" aria-roledescription="carrusel" aria-label="Ideas de funda">${INTENTS.map((it, k) => `<button type="button" class="cf-card" data-intent="${it.id}" data-k="${k}" aria-label="${it.n}: ${it.d}"><span class="cf-in" style="animation-delay:${-k * .9}s"><img src="/fundas/img/flota-${it.id}.webp" alt="" draggable="false" ${k < 3 ? "" : 'loading="lazy"'} onerror="this.closest('.cf-card').hidden=true"></span></button>`).join("")}</div>
+  <button type="button" class="cf-arr cf-prev" data-cf-step="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" class="cf-arr cf-next" data-cf-step="1" aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div>
+  <div class="cf-dots" aria-label="Posición en el carrusel">${INTENTS.map((it, k) => `<button type="button" data-cf="${k}" data-dot aria-label="${k + 1} de ${INTENTS.length}: ${it.n}"></button>`).join("")}</div>
+  <div class="cf-tabs" role="tablist" aria-label="Tipo de funda">${tabs.map(([it, k]) => `<button type="button" role="tab" data-cf="${k}" data-tab-g="${it.id}">${svgI(CF_ICON[it.id] || CF_ICON.arte)}<span>${it.n}</span></button>`).join("")}</div>
+  <div class="cf-vars" hidden></div>
+  <div class="cf-copy" aria-live="polite"><h3 class="cf-h"></h3><p class="cf-x"></p>
+  <button type="button" class="btn cf-go" data-cf-go></button><p class="cf-next-step">Después elegís tu celular.</p></div>
+  <ul class="cf-perks">${CF_PERKS.map(([t, d, p]) => `<li>${svgI(p)}<span><b>${t}</b><small>${d}</small></span></li>`).join("")}</ul>`;
+  const st = box.querySelector(".cf-stage"), wrap = box.querySelector(".cf-wrap");
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const step = () => { const c = st.querySelector(".cf-card.cf-on") || st.querySelector(".cf-card"); return (c ? c.offsetWidth : 200) * 1.12; };
+  // arrastre con dedo o mouse: sigue al puntero y encaja en la más cercana
+  let drag = null;
+  const supClick = () => { st.dataset.swiped = "1"; setTimeout(() => delete st.dataset.swiped, 80); };
+  st.addEventListener("pointerdown", e => { if (e.button > 0) return; drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), dx: 0, moved: false, type: e.pointerType }; });
+  st.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return; drag.dx = e.clientX - drag.x0;
+    if (!drag.moved && Math.abs(drag.dx) > 8 && Math.abs(drag.dx) > Math.abs(e.clientY - drag.y0)) { drag.moved = true; st.classList.add("dragging"); try { st.setPointerCapture(e.pointerId); } catch (_) { } }
+    if (drag.moved) cfLayout(CF.i - drag.dx / step());
+  });
+  const end = (e, cancel) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return; const d0 = drag; drag = null; st.classList.remove("dragging");
+    if (!d0.moved) return; supClick();
+    if (cancel) return cfLayout();
+    const v = d0.dx / Math.max(1, performance.now() - d0.t0); // px/ms: un gesto rápido corto también avanza
+    let off = Math.round(d0.dx / step()); if (!off && Math.abs(d0.dx) > 30 && Math.abs(v) > .35) off = d0.dx < 0 ? -1 : 1;
+    cfGo(CF.i - Math.max(-3, Math.min(3, off)));
+  };
+  st.addEventListener("pointerup", e => end(e)); st.addEventListener("pointercancel", e => end(e, true)); st.addEventListener("lostpointercapture", e => { if (drag && drag.moved) end(e); });
+  // mouse por arriba: un barrido horizontal mueve una posición (con umbral y pausa); quedarse a un costado avanza despacio
+  const H = { x: null, acc: 0, cool: 0, side: 0, t: null, since: 0 };
+  const stopSide = () => { clearInterval(H.t); H.t = null; H.side = 0; };
+  st.addEventListener("pointerdown", () => { H.x = null; H.acc = 0; stopSide(); }, true);
+  wrap.addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || drag || e.buttons || reduce() || !matchMedia("(hover: hover)").matches) return;
+    if (e.target.closest(".cf-arr")) { H.x = null; stopSide(); return; } // sobre las flechas manda el clic
+    const r = st.getBoundingClientRect(), now = performance.now();
+    if (H.x !== null && now > H.cool) { H.acc += e.clientX - H.x; const th = Math.max(110, r.width * .16); if (Math.abs(H.acc) > th) { cfGo(CF.i + (H.acc > 0 ? 1 : -1)); H.acc = 0; H.cool = now + 450; } }
+    H.x = e.clientX; const rel = (e.clientX - r.left) / r.width, side = rel < .2 ? -1 : rel > .8 ? 1 : 0;
+    if (side !== H.side) { stopSide(); H.side = side; if (side) { H.since = now; H.t = setInterval(() => { if (performance.now() - H.since > 900) cfGo(CF.i + H.side); }, 1300); } }
+  });
+  wrap.addEventListener("pointerleave", () => { H.x = null; H.acc = 0; stopSide(); });
+  box.addEventListener("keydown", e => { if (e.target.closest("input,textarea")) return; const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); cfGo(CF.i + k); } if (e.key === "Home") cfGo(0); if (e.key === "End") cfGo(INTENTS.length - 1); });
+  CF.built = true; addEventListener("resize", () => cfLayout());
 }
 function cfGo(k) { const n = INTENTS.length; CF.i = ((k % n) + n) % n; cfLayout(); }
-function cfLayout() {
-  const n = INTENTS.length;
+function cfLayout(pos) {
+  const n = INTENTS.length, p = pos === undefined ? CF.i : pos, nar = innerWidth < 600;
   $$("#intents .cf-card").forEach(b => {
-    let d = (+b.dataset.k - CF.i + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d), sg = Math.sign(d);
-    const nar = innerWidth < 600, tx = a === 0 ? 0 : a === 1 ? (nar ? 78 : 88) : a === 2 ? (nar ? 136 : 160) : 0;
-    b.style.transform = `translate(-50%,-50%) translateX(${sg * tx}%) translateZ(${-a * (innerWidth < 600 ? 120 : 170)}px) rotateY(${-sg * Math.min(a, 2) * 24}deg) scale(${a > 2 ? .6 : 1})`;
-    b.style.zIndex = 10 - a; b.style.opacity = a > 2 ? 0 : 1; b.style.filter = a ? `brightness(${1 - a * .16}) saturate(${1 - a * .12})` : "";
-    b.classList.toggle("cf-on", a === 0); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = a === 0 ? 0 : -1; b.style.pointerEvents = a > 2 ? "none" : "";
+    let d = +b.dataset.k - p; d = ((d % n) + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d), sg = Math.sign(d);
+    const tx = a <= 1 ? a * 112 : a <= 2 ? 112 + (a - 1) * 84 : 196 + (a - 2) * 60;
+    const ry = Math.min(a, 1) * 38 + Math.max(0, Math.min(a, 2) - 1) * 8, sc = 1 - Math.min(a, 2) * .1, tz = Math.min(a, 2.5) * (nar ? 110 : 150);
+    b.style.transform = `translate(-50%,-50%) translateX(${sg * tx}%) translateZ(${-tz}px) rotateY(${-sg * ry}deg) scale(${sc})`;
+    b.style.zIndex = String(100 - Math.round(a * 10)); b.style.opacity = String(a <= 2 ? 1 : Math.max(0, 1 - (a - 2) * 2));
+    b.style.filter = a > .05 ? `brightness(${1 - Math.min(a, 2) * .09}) saturate(${1 - Math.min(a, 2) * .1})` : "";
+    const on = Math.round(a * 100) === 0 || (pos === undefined && a === 0);
+    b.classList.toggle("cf-on", on); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = +b.dataset.k === CF.i ? 0 : -1; b.style.pointerEvents = a > 2.2 ? "none" : "";
+    b.setAttribute("aria-hidden", String(a > 2.2));
   });
-  $$("#intents [data-cf]").forEach(c => c.setAttribute("aria-pressed", String(+c.dataset.cf === CF.i)));
-  const go = $("#intents [data-cf-go]"); if (go) go.textContent = `Quiero ${INTENTS[CF.i].n} →`;
-  const cap = $("#intents .cf-cap"); if (cap) { cap.querySelector("b").textContent = INTENTS[CF.i].n; cap.querySelector("span").textContent = INTENTS[CF.i].e; }
+  if (pos !== undefined) return; // durante el arrastre solo se mueve
+  const it = INTENTS[CF.i], head = cfHead(it), grp = INTENTS.map((x, k) => [x, k]).filter(([x]) => cfHead(x) === head);
+  $$("#intents [data-tab-g]").forEach(c => { const on = c.dataset.tabG === head; c.setAttribute("aria-selected", String(on)); c.setAttribute("aria-pressed", String(on)); c.tabIndex = on ? 0 : -1; });
+  $$("#intents [data-dot]").forEach(c => c.setAttribute("aria-current", String(+c.dataset.cf === CF.i)));
+  const vars = $("#intents .cf-vars"); if (vars) { vars.hidden = grp.length < 2; vars.innerHTML = grp.length < 2 ? "" : grp.map(([x, k]) => `<button type="button" data-cf="${k}" aria-pressed="${k === CF.i}">${!x.g && x.id === "arte" ? "Galería" : x.n}</button>`).join(""); }
+  const go = $("#intents [data-cf-go]"); if (go) go.innerHTML = `${it.c} <span aria-hidden="true">→</span>`;
+  const h = $("#intents .cf-h"), x = $("#intents .cf-x"); if (h) { h.textContent = it.h; x.textContent = it.x; }
+  const w = $("#intents .cf-wrap"); if (w) w.style.setProperty("--acc", it.acc || CF_ACC[head] || "#c6a6ff");
 }
 function renderIntents() {
   if (!CF.built) cfBuild(); cfLayout();
   const it = INTENTS.find(i => i.id === S.intent), bar = $("#intentBar");
   bar.hidden = !it; if (it) bar.innerHTML = `Elegiste <b>${it.n}</b>. Ahora elegí tu celular y te abrimos esa plantilla. <button type="button" class="link" data-intent-clear>Quitar</button>`;
-  if (!$("#finCompare").children.length) { $("#finCompare").innerHTML = FIN.map(([v, n, d]) => `<div class="fin-card">${milo(v, 1)}<b>${n}</b><span>${d}</span></div>`).join(""); $("#finCompare").classList.add("milo-set");
-    if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { finPlay($("#finCompare").parentNode); io.disconnect(); } }, { threshold: .4 }); io.observe($("#finCompare")); } }
+  if (!$("#finCompare").children.length) $("#finCompare").innerHTML = `<div class="acb-tabs" role="tablist" aria-label="Terminación">${FIN.map(([v, n], k) => `<button type="button" role="tab" data-acb-tab="${v}" aria-selected="${k === 0}">${n}</button>`).join("")}</div>
+    <div class="acb-grid">${FIN.map(([v, n, d], k) => `<figure class="acb-item${k === 0 ? " on" : ""}" data-acb="${v}"><button type="button" class="acb-img" data-acb-zoom="${v}" aria-label="Ver ${n} más grande">${acbImg(v)}<span class="acb-zoom" aria-hidden="true">${svgI('<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M10.5 8v5M8 10.5h5"/>')}</span></button><figcaption><b>${n}</b><span>${d}</span><small>${FIN_TXT[v]}</small></figcaption></figure>`).join("")}</div>`;
 }
 const designEmpty = () => !S.layers.length && S.bg === "none";
 // capas que realmente se generan para la funda actual
@@ -959,6 +1084,8 @@ async function init() {
   const had = await restore();
   const p1 = unitPrice(1), p2 = unitPrice(2);
   $("#hReg").textContent = money(p1.regular); $("#hLista").textContent = money(p1.lista); $("#hEf").textContent = money(p1.ef); $("#hPromo").textContent = money(p2.ef * 2);
+  const save2 = p1.ef * 2 - p2.ef * 2; // valores reales desde CFG.escalas
+  $("#hSave").textContent = money(save2); $("#pSave").textContent = money(save2); $("#pTot").textContent = money(p2.ef * 2); $("#pEach").textContent = money(p2.ef); $("#pReg").textContent = money(p1.ef * 2);
   $$(".ctaPrice").forEach(e => e.textContent = money(p1.ef));
   if (KIOSK) kInit();
   if (!CFG.ia) { const t = $('[data-tab="ia"]'); if (t) t.remove(); const p = $("#tab-ia"); if (p) p.remove(); }
@@ -984,8 +1111,11 @@ async function init() {
   // Paso 1
   $("#brands").addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (!b) return; S.brand = b.dataset.b; $("#q").value = ""; renderModels.all = false; renderBrands(); renderModels(); });
   $("#q").addEventListener("input", renderModels);
+  $("#q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); if (renderModels.top) { const b = $(`#models [data-m="${renderModels.top}"]`); if (b) b.click(); } else { const f = $("#models [data-m]"); if (f) f.focus(); } } if (e.key === "Escape") { $("#q").value = ""; renderModels(); } });
+  $("#qClear").addEventListener("click", () => { $("#q").value = ""; renderModels(); $("#q").focus(); });
+  $("#msHint").addEventListener("click", e => { const b = e.target.closest("[data-qex]"); if (!b) return; $("#q").value = b.dataset.qex; renderModels(); $("#q").focus(); });
+  $(".m-help [data-consult]").addEventListener("click", mConsult);
   $("#models").addEventListener("click", e => { if (e.target.closest("[data-all]")) { renderModels.all = true; renderModels(); return; } const b = e.target.closest("[data-m]"); if (!b) return; const prev = S.model; S.model = b.dataset.m; if (prev && prev !== S.model) S.layers.forEach(l => { const m = model(); l.x = Math.min(l.x, m.w); l.y = Math.min(l.y, m.h); }); track("ViewContent", { content_name: model().name }); $("#modelName").textContent = model().name; go(2); intentAfterModel(); renderProps(); });
-  $("#noModel").href = `https://wa.me/${CFG.wa}?text=${encodeURIComponent("Hola Team! No encuentro mi celular en el kiosco de fundas. Tengo un ")}`;
   // Paso 2
   const c = cv();
   c.addEventListener("pointerdown", pdown); c.addEventListener("pointermove", pmove); c.addEventListener("pointerup", pup); c.addEventListener("pointercancel", pup); c.addEventListener("wheel", wheel, { passive: false });
@@ -1011,7 +1141,11 @@ async function init() {
   $("#stickers").addEventListener("click", e => { const b = e.target.closest("[data-st]"); if (b) addSticker(b.dataset.st); const bi = e.target.closest("[data-sti]"); if (bi) addStickerImg(bi.dataset.sti); });
   $("#caseOpts").addEventListener("click", e => { const b = e.target.closest("[data-case]"); if (!b) return; S.caseType = b.dataset.case; renderOptions(); draw(); save(); });
   $("#caseColors").addEventListener("click", e => { const b = e.target.closest("[data-cc]"); if (!b) return; S.caseColor = b.dataset.cc; renderOptions(); draw(); save(); });
-  document.addEventListener("click", e => { if (e.target.closest("[data-fin-luz]")) finPlay(e.target.closest("section, .tab") || document); });
+  document.addEventListener("click", e => {
+    const z = e.target.closest("[data-acb-zoom]"); if (z) { e.preventDefault(); e.stopPropagation(); return acbZoom(z.dataset.acbZoom); }
+    const t = e.target.closest("[data-acb-tab]"); if (t) { const v = t.dataset.acbTab, box = t.closest("#finCompare"); box.querySelectorAll("[data-acb-tab]").forEach(x => x.setAttribute("aria-selected", String(x === t))); box.querySelectorAll(".acb-item").forEach(x => x.classList.toggle("on", x.dataset.acb === v)); }
+  }, true);
+  document.addEventListener("keydown", e => { const z = e.target.closest && e.target.closest(".acb-zoom[data-acb-zoom]"); if (z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); acbZoom(z.dataset.acbZoom); } });
   $("#finOpts").addEventListener("click", e => { const b = e.target.closest("[data-fin]"); if (!b) return; S.finish = b.dataset.fin; renderOptions(); draw(); save(); renderProps(); });
   $("#layerTools").addEventListener("click", onTools); $("#layerTools").addEventListener("input", onTools);
   $$(".toQuote").forEach(b => b.onclick = () => go(3));
