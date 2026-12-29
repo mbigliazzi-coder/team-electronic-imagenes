@@ -1,60 +1,227 @@
-<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:; form-action 'none'; base-uri 'none'">
-<title>Team Electronic · Control de fundas</title>
+<title>Team Electronic · Taller de fundas</title>
 <style>
-body{font:17px/1.5 system-ui;background:#f6f5fa;color:#241a39;margin:4vh auto;padding:0 4vw;max-width:1024px}
-h1{margin:0;font-size:36px}button,input{padding:15px;border:1px solid #ddd;border-radius:12px;font:inherit;margin:4px}button{background:#50368a;color:white;cursor:pointer;font-weight:bold}button[type=submit]{background:#ffa851;color:#251735}pre,article{background:white;border-radius:18px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}article{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px}img{max-height:270px;max-width:190px;object-fit:contain}strong{color:#823509}small{color:#564571}
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;background:#f6f5fa;color:#261b38;margin:3vh auto;padding:0 3vw;max-width:1160px}
+header,article,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1,h2,p{margin:5px 0 12px}h2{font-size:19px}
+button,input,select{padding:12px 16px;border:1px solid #ddd;border-radius:12px;font:inherit;max-width:100%}button{background:#50368a;color:white;cursor:pointer;font-weight:650}button[type=submit],#save{background:#ffa851;color:#231534}button:disabled{opacity:.55;cursor:default}
+main{display:grid;grid-template-columns:minmax(235px,1fr) minmax(0,2fr);gap:18px}section,aside,fieldset{background:white;padding:20px;border:0;border-radius:18px;min-width:0;margin:14px 0}aside{align-self:start}article{padding:12px 0;border-bottom:1px solid #ddd}article div{flex:1;min-width:160px}img{width:110px}small{display:block;color:#625475}pre{white-space:pre-wrap;font:inherit}select{width:100%;padding:5px}option{padding:6px}details{margin:16px 0}label{display:block;margin-bottom:14px}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}#status{font-weight:650;color:#492479;overflow-wrap:anywhere}#queue,article,pre{overflow-wrap:anywhere}button.secondary{background:#f0eafa;color:#472480}
+@media(max-width:790px){main{display:block}select{height:130px}}
 </style>
-<small>TEAM ELECTRONIC  /  USO INTERNO</small>
-<h1>Control de fundas</h1>
-<p>Abrí este archivo localmente en Chrome o Edge de la PC del taller. Elegí la carpeta <b>Pedidos fundas</b> de Drive sincronizada. La lectura es local y de solo consulta.</p>
-<button id="open">Elegir carpeta</button><span id="root"></span>
-<form><input required aria-label="Código TF" placeholder="TF-2812-AB12" maxlength="24" autocomplete="off"><button type="submit">Revisar pedido</button><button type="button" id="clear">Limpiar</button></form>
-<p role="status"></p><section></section>
-<footer>Verificá en el software de Ocamaster el modelo, la plantilla, escala, posición y capas. Confirmá pago y aprobación final con el cliente. Esta pantalla no envía a imprimir.</footer>
+<header><h1>Taller de fundas</h1><b>TEAM ELECTRONIC · Uso interno</b></header>
+<p>Las fotos se revisan en esta PC. Este asistente prepara las capas y deja la impresión a cargo del operador.</p>
+<fieldset class="row"><button id="open">1 · Abrir Pedidos fundas</button><span id="root">Drive sincronizado, solo lectura</span><button class="secondary" id="close">Desconectar</button></fieldset>
+<main><aside><h2>Pedidos detectados</h2><p id="count">Elegí la carpeta de entrada.</p>
+<select size="9" aria-label="Pedidos disponibles"></select>
+<small>Se actualiza cada 10 segundos mientras la ventana está activa. Seleccioná un código para revisar sus archivos.</small>
+</aside><section>
+<form class="row"><input required aria-label="Código TF" placeholder="TF-2812-AB12" maxlength="24" autocomplete="off"><button type="submit">Revisar</button><button type="button" class="secondary" id="clear">Limpiar</button></form>
+<p role="status" id="status"></p><div id="review"></div>
+<div id="controls" hidden>
+<label><input type="checkbox" id="approve"> Verifiqué el modelo, la cantidad, el pago y la aprobación final del cliente. La vista coincide con el diseño que se va a imprimir.</label>
+<label><input type="checkbox" id="tiff"> Agregar copias TIFF de prueba para importar en el programa de la máquina.<small>Conserva los PNG. Comprobá transparencia y escala antes de usar TIFF. Importá un solo formato.</small></label>
+<button id="save" disabled>2 · Preparar en carpeta local</button>
+<small>Elegí una carpeta privada vacía, fuera de Drive y de cualquier cola automática. Se creará una subcarpeta por código. Las copias incluyen diseños personales. Eliminalas después de la entrega.</small></div>
+</section></main>
+<footer>En Ocamaster, verificá plantilla, escala en milímetros, orientación, cámara y canales antes de habilitar la impresión. La vista JPG es solo de referencia. Usá las máscaras según el perfil del equipo.</footer>
 <script>
-const $=s=>document.querySelector(s), msg=$('[role=status]'), area=$('section');
-let dir, run=0, urls=[];
-function clearAll(){run++;area.replaceChildren();msg.textContent='';urls.forEach(u=>URL.revokeObjectURL(u));urls=[]}
-$('#clear').onclick=()=>{clearAll();$('input').value='';$('input').focus()};
-$('input').oninput=clearAll;
-$('#open').onclick=async()=>{clearAll();dir=null;$('#root').textContent='';try{dir=await window.showDirectoryPicker({mode:'read'});$('#root').textContent=dir.name;$('input').focus()}catch{msg.textContent='Elegí la carpeta en Chrome o Edge y permití la lectura local.'}};
-function check(v,s){if(!v)throw Error(s)}
-function put(el,tag,s){let a=document.createElement(tag);a.textContent=s;el.append(a);return a}
-async function inspect(root,code,k){
- check(/^TF-\d{4}-[A-Z0-9]{4}$/.test(code),'Revisá el código TF completo.');
- const folder=await root.getDirectoryHandle(code), files=new Map();
- for await (const [n,h] of folder.entries()){if(h.kind==='file'&&n.startsWith(code+'-'))files.set(n,h)}
- async function read(n){check(files.has(n),'Falta '+n+'. Esperá la sincronización.');let f=await files.get(n).getFile();check(f.size>0,'Archivo vacío '+n);return f}
- const note=await (await read(code+'-pedido.txt')).text();
- check(note.includes('Pedido: '+code),'La ficha y la carpeta no coinciden.');
- const list=[...note.matchAll(/^Funda: (.+) · (.+)\r?$/gm)];
- check(list.length,'Formato de ficha desconocido. Revisá manualmente.');
- const fragment=document.createDocumentFragment();
- put(fragment,'pre',note);
- if(/retoc|mejoren|reaproba/i.test(note))put(fragment,'strong','Atención • Verificá si hay retoques pendientes y pedí aprobación del resultado final.');
- for(let i=0;i<list.length;i++){
- const pre=code+(list.length>1?'-funda'+(i+1):'')+'-', [_,base,finish]=list[i];
- const images=[...files.keys()].filter(n=>n.startsWith(pre+'impresion-')&&n.endsWith('.png'));
- check(images.length===1,'Falta o se duplicó la capa de color de la funda '+(i+1));
- const item=put(fragment,'article',''),photo=put(item,'img',''), info=put(item,'div','');
- put(info,'b','Funda '+(i+1)+' · '+base+' · '+finish);
- const preview=await read(pre+'vista.jpg');check(k===run,'Cancelado');photo.src=URL.createObjectURL(preview);urls.push(photo.src);await photo.decode();
- let names=[images[0]],white=pre+'capa-blanco.png',coat=pre+'capa-barniz.png';
- if(!/blanca/i.test(base)||files.has(white))names.push(white);
- check(/mate|sin barniz|brillo|laca/i.test(finish),'Acabado desconocido.');
- if(!/mate|sin barniz/i.test(finish))names.push(coat);else check(!files.has(coat),'Hay barniz en una funda mate. Revisá las capas.');
- let size,mm;
- for(const name of names){const bmp=await createImageBitmap(await read(name));let d=bmp.width+' × '+bmp.height+' px';mm=(bmp.width/12).toFixed(1)+' × '+(bmp.height/12).toFixed(1)+' mm';
- const canvas=document.createElement('canvas');canvas.width=bmp.width;canvas.height=bmp.height;
- const context=canvas.getContext('2d');context.drawImage(bmp,0,0);bmp.close();
- const pixels=context.getImageData(0,0,canvas.width,canvas.height).data;
- let ink=0;for(let j=3;j<pixels.length;j+=4)if(pixels[j]>0)ink++;
- check(ink>0,'Capa vacía · '+name);
- check(!size||size===d,'Las capas tienen distintas dimensiones.');size=d;put(info,'div',name+' · '+(ink*400/pixels.length).toFixed(1)+'% con contenido')}
- put(info,'small',size+' · '+mm+' a 12 px/mm. Verificá plantilla, cobertura y escala manualmente.');
- }
- if(k===run){area.append(fragment);msg.textContent='Archivos disponibles para revisión del operador · '+code}
+'use strict';
+const TF=/^TF-\d{4}-[A-Z0-9]{4}$/;
+function check(ok,message){if(!ok)throw Error(message)}
+function plan(code,note,names){
+ check(TF.test(code),'Código TF inválido.');
+ note=note.replace(/\r\n/g,'\n').trim();
+ check(note.split('\n')[1]==='Pedido: '+code,'La ficha y la carpeta no coinciden.');
+ const pieces=note.split('\n--- Para el taller ---\n');
+ check(pieces.length<=2,'Ficha ambigua. Revisá el pedido.');
+ const list=[...pieces[0].matchAll(/^Funda: (.+?) · (Mate|Laca full|Full brillo|Laca sectorizada)\nCantidad: (\d+)$/gm)];
+ check(list.length>0 && list.length<=99,'Ficha incompleta o antigua. Revisá manualmente.');
+ const lines=pieces[1]?.split('\n');
+ if(lines)check(lines[0]==='Código: '+code && /^Origen: (web|kiosco del local)$/.test(lines[1]) && lines.length===4+6*list.length,'Ficha técnica incompleta.');
+ const expected=new Set([code+'-pedido.txt']);
+ const items=list.map(([,base,finish,q],i)=>{
+  const number=i+1,pre=code+(list.length===1?'':'-funda'+number)+'-';
+  base=base.replace(/ con fondo impreso$/,'');
+  const colors=names.filter(s=>s.startsWith(pre+'impresion-')&&/^[a-z0-9-]+\.png$/.test(s.slice((pre+'impresion-').length)));
+  check(colors.length===1,'Color faltante o duplicado en funda '+number+'. Esperá la sincronización.');
+  const preview=pre+'vista.jpg', png=[colors[0]],model=png[0].slice((pre+'impresion-').length,-4);
+  if(base!=='Blanca')png.push(pre+'capa-blanco.png');
+  const auto=finish==='Laca sectorizada' && Boolean(lines?.[2+i*6+3]?.match(/automática en máquina/i));
+  if(finish!=='Mate'&&!auto)png.push(pre+'capa-barniz.png');
+  for(const name of [preview,...png]){check(names.includes(name),'Falta '+name+'. Esperá la sincronización.');expected.add(name)}
+  check(+q>=1&&+q<=50,'Cantidad fuera de rango.');
+  let width,height;
+  if(lines){
+   const [m,files,size,type,white,qty]=lines.slice(2+i*6);
+   const mm=/^  Tamaño de impresión: (\d+(?:\.\d+)?) × (\d+(?:\.\d+)?) mm a 12 px\/mm \(305 dpi\)$/.exec(size);
+   check(m.startsWith((list.length>1?'Funda '+number:'Funda')+': ') && m.endsWith(' ('+model+')') && mm && qty==='  Cantidad: '+q && type.startsWith('  Funda: '+base+' · Terminación: '+(auto?'Laca sectorizada automática en máquina':finish)+' (') && files==='  Archivos: '+png.map(n=>n+' ('+(n===colors[0]?'color':n.endsWith('blanco.png')?'blanco':'laca')+')').join(', ')+' + '+preview+' (referencia, no se imprime)' && white.startsWith(base==='Blanca'?'  Blanco: no lleva':'  Blanco: capa-blanco'),'La ficha técnica y las capas no coinciden.');
+   width=+mm[1];height=+mm[2];
+  }
+  return {number,model,base,finish,auto,qty:+q,width,height,png,preview};
+ });
+ check(names.every(n=>!(/\.(png|jpg|txt)$/i.test(n))||expected.has(n)),'Archivos extra o duplicados. Verificá la carpeta.');
+ return {items,legacy:!lines,retouch:/Pido retoque de foto/i.test(note),oldMask:items.some(x=>x.finish==='Laca sectorizada'&&!x.auto)};
 }
-$('form').onsubmit=async e=>{e.preventDefault();clearAll();let k=run;msg.textContent='Leyendo…';try{check(dir,'Primero seleccioná Pedidos fundas.');await inspect(dir,$('input').value.trim().toUpperCase(),k)}catch(e){if(k===run){clearAll();msg.textContent=e.name==='NotFoundError'?'Pedido sin sincronizar o código incorrecto.':e.message}}}
+const hash=async f=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('');
+async function inspect(root,code,display){
+ check(TF.test(code),'Ingresá un código TF completo.');
+ const folder=await root.getDirectoryHandle(code), files=new Map(),fingerprints={};
+ for await(const [n,h] of folder.entries())if(h.kind==='file')files.set(n,h);
+ async function read(n){
+  const f=await files.get(n)?.getFile();
+  check(f?.size>0 && f.size<=25*1024*1024,'Archivo vacío, ausente o demasiado grande · '+n);
+  fingerprints[n]=await hash(f);return f;
+ }
+ const note=await (await read(code+'-pedido.txt')).text();
+ const p=plan(code,note,[...files.keys()]);
+ for(const x of p.items){
+  const jpg=await read(x.preview);
+  const img=await createImageBitmap(jpg);img.close();
+  x.layers=[];
+  for(const n of x.png){
+   const f=await read(n),head=new DataView(await f.slice(0,24).arrayBuffer());
+   check(head.byteLength===24&&head.getUint32(0)===0x89504e47&&head.getUint32(4)===0x0d0a1a0a,'PNG inválido.');
+   const w=head.getUint32(16),h=head.getUint32(20);
+   check(w>0&&h>0&&w*h<=16000000,'Medidas fuera de rango.');
+   if(x.width==null&&p.legacy){x.width=w/12;x.height=h/12}
+   check(w===Math.round(x.width*12)&&h===Math.round(x.height*12),'Escala o dimensiones incorrectas · '+n);
+   const bmp=await createImageBitmap(f),canvas=document.createElement('canvas');
+   canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');ctx.drawImage(bmp,0,0);bmp.close();
+   const a=ctx.getImageData(0,0,w,h).data;
+   let ink=0;for(let j=3;j<a.length;j+=4)if(a[j])ink++;
+   check(ink>0,'Capa vacía · '+n);
+   x.layers.push({name:n,coverage:(ink*100/(w*h)).toFixed(1),sha256:fingerprints[n],file:f});
+   canvas.width=canvas.height=1;
+  }
+  if(display)display(x,jpg);
+ }
+ return {...p,code,note,fingerprints};
+}
+// TIFF RGB con alfa no premultiplicada. Una tira, sin compresión, 120 px por cm.
+// No inventar perfiles ICC ni canales de tinta del software del fabricante.
+function rgbaTiff(w,h,rgba){
+ check(w>0&&h>0&&rgba.byteLength===4*w*h,'Raster incorrecto.');
+ const header=new ArrayBuffer(224),dv=new DataView(header);
+ const u16=(p,v)=>dv.setUint16(p,v,true),u32=(p,v)=>dv.setUint32(p,v,true);
+ u16(0,0x4949);u16(2,42);u32(4,8);
+ const tags=[[256,4,w],[257,4,h],[258,3,200,4],[259,3,1],[262,3,2],[273,4,224],[274,3,1],
+ [277,3,4],[278,4,h],[279,4,rgba.byteLength],[282,5,208],[283,5,216],[284,3,1],[296,3,3],[338,3,2]];
+ u16(8,tags.length);
+ tags.forEach(([tag,type,val,count=1],i)=>{const p=10+i*12;u16(p,tag);u16(p+2,type);u32(p+4,count);u32(p+8,val)});
+ for(let i=0;i<4;i++)u16(200+2*i,8);
+ for(const p of [208,216]){u32(p,120);u32(p+4,1)}
+ return new Blob([header,rgba],{type:'image/tiff'});
+}
+async function convertTiff(f){
+ const bmp=await createImageBitmap(f),c=document.createElement('canvas');
+ c.width=bmp.width;c.height=bmp.height;
+ const ctx=c.getContext('2d');ctx.drawImage(bmp,0,0);bmp.close();
+ return rgbaTiff(c.width,c.height,ctx.getImageData(0,0,c.width,c.height).data);
+}
+
+async function prepare(source,target,reviewed,tiff=false){
+ check(!await source.isSameEntry(target)&&await source.resolve(target)===null&&await target.resolve(source)===null,'Separá la entrada de la salida.');
+ const {code}=reviewed;
+ const fresh=await inspect(source,code);
+ check(JSON.stringify(fresh.fingerprints)===JSON.stringify(reviewed.fingerprints),'Pedido modificado. Revisá y aprobá nuevamente.');
+ check(!fresh.legacy&&!fresh.retouch&&!fresh.oldMask,'Revisión manual requerida.');
+ for await(const [n,h] of target.entries()){
+  check(n.toUpperCase()!==code,'Ese código ya existe. No se reemplazó ningún archivo.');
+  check(TF.test(n)&&h.kind==='directory','Elegí una carpeta exclusiva para fundas.');
+ }
+ const dest=await target.getDirectoryHandle(code,{create:true});
+ for await(const _ of dest.entries())throw Error('Carpeta ocupada.');
+ async function write(d,n,f){
+  const out=await d.getFileHandle(n,{create:true}),s=await out.createWritable();
+  try{await s.write(f);await s.close()}catch(e){await s.abort().catch(()=>{});throw e}
+  check(await hash(await out.getFile())===await hash(f),'Falló la verificación de la copia.');
+ }
+ const designs=[];
+ for(const x of fresh.items){
+  const d=await dest.getDirectoryHandle('Funda-'+x.number,{create:true});
+  for(const layer of x.layers)await write(d,layer.name,layer.file);
+  if(tiff){
+   const extra=await d.getDirectoryHandle('TIFF-verificar',{create:true});
+   for(const layer of x.layers)await write(extra,layer.name.slice(0,-4)+'.tif',await convertTiff(layer.file));
+  }
+  designs.push({funda:x.number,modelo:x.model,cantidad:x.qty,base:x.base,acabado:x.finish,laca_automatica_en_maquina:x.auto,ancho_mm:x.width,alto_mm:x.height,px_mm:12,capas:x.layers.map(y=>({nombre:y.name,sha256:y.sha256}))});
+ }
+ const packet={codigo:code,copias_tiff:tiff,estado:'pendiente_de_control_en_maquina',disenos:designs};
+ await write(dest,'control.json',new Blob([JSON.stringify(packet,null,2)]));
+}
+const $=s=>document.querySelector(s),msg=$('#status'),area=$('#review'),list=$('select'),input=$('form input');
+let dir=null,version=0,urls=[],busy=false,scanning=false,checked=null,last=0;
+function clearReview(){
+ version++;checked=null;area.replaceChildren();msg.textContent='';urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+ $('#controls').hidden=true;$('#approve').checked=false;$('#tiff').checked=false;$('#save').disabled=true;
+}
+function put(el,tag,s){let a=document.createElement(tag);a.textContent=s;el.append(a);return a}
+function reset(){clearReview();input.value='';list.value='';input.focus()}
+function disconnect(){dir=null;reset();list.replaceChildren();$('#root').textContent='Drive sincronizado, solo lectura';$('#count').textContent='Elegí la carpeta de entrada.'}
+$('#close').onclick=disconnect;$('#clear').onclick=reset;input.oninput=clearReview;
+async function scan(){
+ if(!dir||scanning||busy||document.hidden)return;
+ const source=dir;scanning=true;
+ try{
+  const codes=[];
+  for await(const [n,h] of source.entries())if(h.kind==='directory'&&TF.test(n))codes.push(n);
+  if(dir!==source)return;
+  const selected=list.value;
+  const day=c=>{const d=new Date(),t=new Date(d.getFullYear(),+c.slice(5,7)-1,+c.slice(3,5));if(t>d)t.setFullYear(t.getFullYear()-1);return +t};
+  codes.sort((a,b)=>day(b)-day(a)||a.localeCompare(b));
+  if(codes.join()!==Array.from(list.options,o=>o.value).join()){
+   list.replaceChildren(...codes.map(c=>new Option(c,c)));list.value=selected;
+  }
+  $('#count').textContent=codes.length+' códigos · '+new Date().toLocaleTimeString('es-AR');
+ }catch{if(source===dir)$('#count').textContent='Sin acceso. Volvé a abrir la carpeta.'}finally{scanning=false}
+}
+$('#open').onclick=async()=>{
+ disconnect();
+ try{dir=await window.showDirectoryPicker({mode:'read'});$('#root').textContent=dir.name;input.focus();await scan()}
+ catch(e){if(e.name!=='AbortError')msg.textContent='Abrí el archivo en Chrome o Edge y permití leer la carpeta de Drive.'}
+};
+function show(x,jpg){
+ const card=put(area,'article',''),image=put(card,'img',''),info=put(card,'div','');
+ image.alt='Referencia de funda '+x.number;image.src=URL.createObjectURL(jpg);urls.push(image.src);
+ put(info,'b',x.qty+' × '+x.model+' · '+x.base+' · '+x.finish);
+ put(info,'div',Number(x.width.toFixed(2))+' × '+Number(x.height.toFixed(2))+' mm · 12 px/mm');
+ if(x.auto)put(info,'b','Sectorizada automática · Activá la función en la máquina. Sin capa de barniz externa.');
+ for(const l of x.layers)put(info,'small',l.name+' · '+l.coverage+'% con contenido');
+}
+async function review(){
+ clearReview();const v=version, code=input.value.trim().toUpperCase();
+ try{
+  check(dir,'Primero elegí Pedidos fundas.');msg.textContent='Comprobando archivos…';
+  const images=[],result=await inspect(dir,code,(...args)=>images.push(args));
+  if(version!==v)return;
+  images.forEach(args=>show(...args));
+  const notes=put(area,'details','');put(notes,'summary','Ver ficha y notas del cliente');put(notes,'pre',result.note);
+  if(result.oldMask){msg.textContent='Pedido anterior con máscara sectorizada. Confirmá el acabado con el cliente y revisalo manualmente.';return}
+  if(result.retouch||result.legacy){msg.textContent=result.retouch?'Retoque solicitado. Pedí nueva aprobación y procesá la versión final por separado.':'Ficha anterior sin medidas verificables. Solo revisión manual.';return}
+  checked=result;msg.textContent=code+' · Capas verificadas. Revisá las notas y la vista.';$('#controls').hidden=false;
+ }catch(e){if(v===version){clearReview();msg.textContent=e.name==='NotFoundError'?'Revisá el código o esperá que termine de sincronizar.':e.message}}
+}
+list.onchange=()=>{input.value=list.value;review()};
+$('form').onsubmit=e=>{e.preventDefault();review()};
+$('#approve').onchange=()=>{$('#save').disabled=!checked||!$('#approve').checked};
+$('#save').onclick=async()=>{
+ if(!checked||busy||!$('#approve').checked)return;
+ busy=true;const job=checked, controls=document.querySelectorAll('input,button,select');
+ controls.forEach(c=>c.disabled=true);
+ try{
+  const dest=await window.showDirectoryPicker({mode:'readwrite',id:'salidaTeam'});
+  msg.textContent='Revalidando y copiando originales…';
+  const work=()=>prepare(dir,dest,job,$('#tiff').checked);
+  await navigator.locks.request('taller-'+job.code,work);
+  clearReview();msg.textContent=job.code+' · Copia verificada en '+dest.name+'. Pendiente de control en Ocamaster.';
+ }catch(e){
+  if(e.name!=='AbortError'){clearReview();msg.textContent=e.message+' No uses copias parciales. Revisá antes de reintentar.'}
+ }finally{busy=false;controls.forEach(c=>c.disabled=false);$('#save').disabled=!checked||!$('#approve').checked}
+};
+for(const e of ['keydown','pointerdown','wheel'])document.addEventListener(e,()=>last=Date.now());
+setInterval(()=>{if(!busy&&(input.value||checked)&&Date.now()-last>180000)reset();scan()},10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scan()});
+window.addEventListener('pagehide',disconnect);
 </script></html>
