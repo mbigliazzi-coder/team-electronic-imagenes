@@ -110,7 +110,7 @@ const STK = "corazon,estrella,destello,margarita,mariposa,arcoiris,luna,sol,nube
 const STICKERS = ["❤️", "⭐", "✨", "🔥", "🌸", "🦋", "⚽", "🎮", "🐶", "🐱", "🌈", "👑", "💜", "😎", "🍀", "🎵"];
 const CASES = [["transparente", "Transparente", "Combina con el color de tu celu. Imprimimos blanco debajo para que los colores no se laven."], ["color", "De color", "Elegí el color de la funda para combinar, o cubrila con un fondo impreso."]];
 const CASE_COLORS = [["#141217", "Negra"], ["#fbfbfb", "Blanca"], ["#4F378B", "Violeta"], ["#CABFD9", "Lila"], ["#F6B8C8", "Rosa"], ["#E8445A", "Roja"], ["#9CC9E8", "Celeste"], ["#1F3A68", "Azul"], ["#A7D7B5", "Verde agua"], ["#2F5D45", "Verde"], ["#F3E1C7", "Arena"]];
-const FIN = [["mate", "Mate", "Sin brillo. Terminación lisa."], ["sector", "Laca sectorizada", "La máquina aplica brillo en algunos detalles automáticamente. El resto queda mate."], ["brillo", "Laca full", "Brillo en toda la impresión."]];
+const FIN = [["mate", "Mate", "Sin brillo"], ["sector", "Laca sectorizada", "Brillo en detalles"], ["brillo", "Laca full", "Brillo en toda la imagen"]];
 // Galería de intenciones de la portada: cada una abre su plantilla después de elegir el celular
 const INTENTS = [
   { id: "pareja", e: "Llevá a tu persona favorita a todos lados", n: "Pareja", d: "Dos fotos y sus nombres", fb: "combo-acuarela", tpl: "dos", texts: [T("Ana & Juan", "Great Vibes", "400", "#ffffff", "#E8445A", 15, .5)] },
@@ -726,7 +726,9 @@ function renderOptions() {
   $("#stickers").innerHTML = STK.map(n => `<button data-sti="${n}" aria-label="Sticker ${n}"><img src="/fundas/img/stk-${n}.webp" alt="" loading="lazy"></button>`).join("") + STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
 
-function milo(v, big) { return `<span class="milo m-${v}${big ? " big" : ""}"><img src="/fundas/img/flota-mascotas.webp" alt="" loading="lazy"><i class="gl"></i><i class="sh"></i></span>`; }
+const MILO_IN = `<img src="/fundas/img/flota-mascotas.webp" alt="" loading="lazy"><i class="ed"></i><i class="lt"></i><i class="gl"></i><i class="sh"></i>`;
+// funda completa + detalle ampliado de la misma zona (MILO y la huella), para comparar también en una captura fija
+function milo(v, big) { return `<span class="milo-w m-${v}${big ? " big" : ""}"><span class="milo">${MILO_IN}</span><span class="milo-z" aria-hidden="true"><span class="milo">${MILO_IN}</span></span></span>`; }
 function finPlay(root) { (root || document).querySelectorAll(".milo-set").forEach(el => { el.classList.remove("play"); void el.offsetWidth; el.classList.add("play"); }); }
 
 /* ---------- Intenciones (portada) ---------- */
@@ -866,19 +868,32 @@ let KX = null; const KTRAY = [];
 function kPhoneAsk() { if (!CFG.drive) return kHandoff(); kxOpen(); }
 async function kxOpen() {
   kxClose(true); const s = b64u(crypto.getRandomValues(new Uint8Array(16))), kt = b64u(crypto.getRandomValues(new Uint8Array(32)));
-  const x = KX = { s, kt, st: "init", got: new Map(), blobs: [], exp: Date.now() + 600e3, timer: null, slot: pendingSlot, rep: pendingReplace };
+  const x = KX = { s, kt, st: "init", got: new Map(), blobs: [], born: Date.now(), since: Date.now(), exp: Date.now() + 600e3, timer: null, slot: pendingSlot, rep: pendingReplace };
+  kxAct = Date.now(); x.wd = setInterval(kxWatch, 1000);
   pendingSlot = pendingReplace = null; kMode = "xfer"; $("#xModal").hidden = false; kxPaint("Generando un código privado…");
   try {
     x.key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
     const raw = b64u(await crypto.subtle.exportKey("raw", x.key));
     const r = await kxCall({ op: "k_open", s, kt }); if (KX !== x) return; if (!r.ok) throw new Error(r.error);
-    x.exp = Date.now() + (r.ttl || 600) * 1000; x.url = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}subir.html#s=${s}&k=${raw}`; x.st = "open";
+    x.exp = Date.now() + (r.ttl || 600) * 1000; x.url = `${location.origin}/fundas/subir.html#s=${s}&k=${raw}`; x.st = "open"; x.since = Date.now(); // ruta absoluta: sirve con /fundas, /fundas/ o /fundas/index.html
     kxPaint(); x.timer = setInterval(() => kxPoll(x), 1500); x.tick = setInterval(() => kxPaint(), 1000);
-  } catch (e) { if (KX === x) kxPaint("No pudimos crear el código. Probá de nuevo o seguí en tu celu.", true); }
+  } catch (e) { if (KX === x) { kxSet("error"); kxPaint("No pudimos crear el código. Probá de nuevo o seguí en tu celu.", true); } }
 }
+/* Vigilancia independiente: nada queda abierto si la persona se va.
+   Máximo absoluto 10 min desde el QR; 60 s sin tocar en consentimiento, error o aviso de cancelación. */
+const KX_MAX = 600e3, KX_QUIET = 60e3; let kxAct = 0;
+function kxSet(st) { const x = KX; if (x) { x.st = st; x.since = Date.now(); } }
+function kxExpired(x) { const now = Date.now(); if (now - x.born >= KX_MAX) return "max"; if ((x.st === "consent" || x.st === "init" || x.st === "error" || x.st === "done") && now - Math.max(x.since, kxAct) >= KX_QUIET) return "quiet"; return ""; }
+function kxWatch() {
+  const x = KX; if (!x) return; const why = kxExpired(x); if (!why) return;
+  if (x.got.size || x.st === "consent" || x.st === "claimed") { kxClose(); kReset(); return; } // hubo fotos o un celu conectado: se borra todo
+  kxClose(); toast(why === "max" ? "El código para pasar fotos venció (dura 10 minutos). Tocá «Usar mis fotos» para generar otro." : "Cerramos el pase de fotos por inactividad.", 4500);
+}
+["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if (KX) kxAct = Date.now(); }, { passive: true, capture: true }));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kxWatch(); });
 function kxPaint(msg, err) {
   const x = KX; if (!x || x.st === "consent") return; const t = Math.max(0, Math.round((x.exp - Date.now()) / 1000));
-  if (t <= 0 && x.st !== "done" && x.st !== "init") { kxClose(); return toast("El código para pasar fotos venció (dura 10 minutos). Tocá «Usar mis fotos» para generar otro.", 4500); }
+  if (t <= 0 && x.st !== "done" && x.st !== "init" && x.st !== "error") { kxClose(); return toast("El código para pasar fotos venció (dura 10 minutos). Tocá «Usar mis fotos» para generar otro.", 4500); }
   const n = x.got.size, pend = x.total ? x.total - n : 0;
   const estado = msg || (x.st === "open" ? "Esperando que escanees el código…" : x.st === "claimed" ? (n || pend ? `Recibiendo tus fotos… ${n} lista${n === 1 ? "" : "s"}${pend > 0 ? `, faltan ${pend}` : ""}` : "Celu conectado ✓ Elegí tus fotos en el celu.") : "");
   const tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`, key = [x.st, !!x.url, n > 0, !!err].join("|");
@@ -901,8 +916,8 @@ async function kxPoll(x) {
   try {
     const r = await kxCall({ op: "k_poll", s: x.s, kt: x.kt }); if (KX !== x) return;
     if (!r.ok) { if (r.error === "vencida") { x.exp = 0; kxPaint(); } return; }
-    if (r.st === "closed") { kxEnd(); return kxMsg("Se canceló desde el celu", "Borramos las fotos. No se muestra nada en esta pantalla.", [["Cerrar", "", () => kxClose()]]); }
-    if (r.st === "claimed" && x.st === "open") x.st = "claimed";
+    if (r.st === "closed") { x.got.clear(); kxEnd(); kxSet("done"); return kxMsg("Se canceló desde el celu", "Borramos las fotos. No se muestra nada en esta pantalla.", [["Cerrar", "", () => kxClose()]]); }
+    if (r.st === "claimed" && x.st === "open") kxSet("claimed");
     x.total = r.fotos.length + x.got.size - r.fotos.filter(f => x.got.has(f.i)).length;
     for (const f of r.fotos) { // bajar y descifrar ya (se borra del buzón), pero NO mostrar hasta el consentimiento
       if (x.got.has(f.i) || KX !== x) continue;
@@ -914,11 +929,12 @@ async function kxPoll(x) {
   } catch (e) { } finally { x.busy = false; }
 }
 function kxConsent() {
-  const x = KX; if (!x || !x.got.size) return; x.st = "consent"; const n = x.got.size;
+  const x = KX; if (!x || !x.got.size) return; kxSet("consent"); kxAct = 0; const n = x.got.size;
   kxMsg(`Llegaron ${n} foto${n === 1 ? "" : "s"} de tu celu`, "¿Las mostramos en esta pantalla para seguir diseñando?", [[`Sí, mostrar`, "", kxAccept], ["No, descartar", "alt", () => { kxClose(); toast("Descartamos las fotos."); }]]);
 }
 async function kxAccept() {
-  const x = KX; if (!x) return; const blobs = [...x.got.values()]; const slot0 = x.slot, rep0 = x.rep; kxClose(); toast("Sumando tus fotos…", 1500);
+  const x = KX; if (!x) return; if (kxExpired(x)) return kxWatch(); // controla la hora también al aceptar
+  const blobs = [...x.got.values()]; const slot0 = x.slot, rep0 = x.rep; kxClose(); toast("Sumando tus fotos…", 1500);
   const its = []; for (const b of blobs) { try { its.push(await normalize(b)); } catch (e) { } }
   if (!its.length) return toast("No pudimos abrir esas fotos.");
   let k = 0; const slots = () => S.layers.filter(l => l.type === "slot").length;
@@ -934,8 +950,8 @@ function renderTray() {
   const box = $("#kTray"); if (!box) return; box.hidden = !KTRAY.length;
   box.innerHTML = KTRAY.length ? `<b>Tus fotos</b> <span class="fine">tocá para sumarla a la funda</span><div class="k-tray">${KTRAY.map(id => `<button type="button" data-tray="${id}"><img alt="Foto" src="${URL.createObjectURL(IMGS.get(id).blob)}"></button>`).join("")}</div>` : "";
 }
-function kxEnd() { const x = KX; if (!x) return; clearInterval(x.timer); clearInterval(x.tick); x.st = "done"; kxCall({ op: "k_del", s: x.s, kt: x.kt }).catch(() => { }); }
-function kxClose(silent) { const x = KX; if (x) { kxEnd(); x.got.clear(); KX = null; } if (!silent) { $("#xModal").hidden = true; kMode = null; kIdle = 0; } }
+function kxEnd() { const x = KX; if (!x) return; clearInterval(x.timer); clearInterval(x.tick); kxSet("done"); kxCall({ op: "k_del", s: x.s, kt: x.kt }).catch(() => { }); }
+function kxClose(silent) { const x = KX; if (x) { clearInterval(x.wd); kxEnd(); x.got.clear(); KX = null; } if (!silent) { $("#xModal").hidden = true; kMode = null; kIdle = 0; } }
 function qrSVG(text) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); return `<div class="qr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div>`; } catch (e) { return `<p>${text}</p>`; } }
 
 /* ---------- Arranque ---------- */

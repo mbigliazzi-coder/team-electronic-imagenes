@@ -325,3 +325,36 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 .fin-note{text-align:center;font-size:13px;color:#6b5f80;margin:10px 0 0}
 .opt.fin .milo{max-width:92px}
 .kiosk .fin-card .milo{max-width:300px}.kiosk .opt.fin .milo{max-width:130px}.kiosk .fin-note{font-size:18px}
+
+/* v2 comparador: diferencias visibles también en captura fija */
+.milo-w{display:block;width:100%;max-width:240px;margin:0 auto 6px}
+.milo-w>.milo{max-width:none;margin:0 auto 8px;width:64%}
+.milo .ed,.milo .lt{display:none}
+.milo-z{display:block;position:relative;width:100%;aspect-ratio:232/96;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1.5px rgba(34,17,45,.12),0 6px 14px rgba(34,17,45,.16);background:#0c3b33}
+.milo-z .milo{position:absolute;width:117.24%;height:auto;left:-8.62%;top:-387.5%;margin:0;max-width:none}
+.milo-z .milo img{filter:none!important}
+.m-mate .milo img{filter:drop-shadow(0 10px 12px rgba(34,17,45,.25)) saturate(.88) contrast(.94) brightness(.97)}
+.m-mate .milo-z .milo img{filter:saturate(.88) contrast(.94) brightness(.97)!important}
+.m-sector .milo .ed,.m-sector .milo .lt{display:block}
+.m-sector .milo .ed{background:rgba(10,20,15,.75);transform:translate(1.2%,.5%)}
+.m-sector .milo .lt{background:url(/fundas/img/flota-mascotas.webp) 0 0/100% 100%;filter:brightness(1.08) saturate(1.05)}
+.m-sector .milo .gl{background:
+  linear-gradient(115deg,transparent 0 30%,rgba(255,255,255,.95) 31%,#fff 34%,rgba(255,255,255,.95) 36%,transparent 37% 60%,rgba(255,255,255,.8) 61% 62.5%,transparent 63.5%) 0 90%/100% 12% no-repeat,
+  linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 32%,rgba(255,255,255,0) 50%,rgba(70,40,0,.3) 100%) 0 90%/100% 12% no-repeat}
+.m-sector .milo img{filter:drop-shadow(0 10px 12px rgba(34,17,45,.25)) saturate(.9) contrast(.95) brightness(.97)}
+.m-sector .milo-z .milo img{filter:saturate(.9) contrast(.95) brightness(.97)!important}
+.m-brillo .milo img{filter:drop-shadow(0 10px 12px rgba(34,17,45,.25)) saturate(1.12) contrast(1.06)}
+.m-brillo .milo-z .milo img{filter:saturate(1.12) contrast(1.06)!important}
+.m-brillo .milo .gl{background:linear-gradient(118deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 22%,rgba(255,255,255,0) 40%,rgba(255,255,255,.42) 46%,rgba(255,255,255,.55) 49%,rgba(255,255,255,.42) 52%,rgba(255,255,255,0) 58%,rgba(255,255,255,0) 72%,rgba(255,255,255,.3) 76%,rgba(255,255,255,0) 80%,rgba(255,255,255,.12) 100%)}
+.milo-z .milo .sh{display:none}
+.fin-card b,.opt.fin b{display:block;line-height:1.15}
+.fin-card span,.opt.fin small{display:block;font-weight:700;color:#4F378B}
+.fin-compare{gap:14px}
+.fin-card .milo-w{max-width:260px}
+.opt.fin .milo-w{max-width:150px}.opt.fin .milo-w>.milo{width:58%}
+.opt.fin{align-content:start}
+.kiosk .fin-card .milo-w{max-width:320px}.kiosk .opt.fin .milo-w{max-width:200px}
+.fin-note{max-width:640px;margin:12px auto 0;line-height:1.45}
+.milo-z .milo{max-width:none!important;width:117.24%!important}
+.opt.fin .milo-w>.milo,.fin-card .milo-w>.milo{max-width:none}
+@media(max-width:600px){.fin-card b,.opt.fin b{min-height:2.3em;display:flex;align-items:center;justify-content:center}}

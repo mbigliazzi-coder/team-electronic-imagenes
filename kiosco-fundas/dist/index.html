@@ -340,6 +340,39 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 .fin-note{text-align:center;font-size:13px;color:#6b5f80;margin:10px 0 0}
 .opt.fin .milo{max-width:92px}
 .kiosk .fin-card .milo{max-width:300px}.kiosk .opt.fin .milo{max-width:130px}.kiosk .fin-note{font-size:18px}
+
+/* v2 comparador: diferencias visibles también en captura fija */
+.milo-w{display:block;width:100%;max-width:240px;margin:0 auto 6px}
+.milo-w>.milo{max-width:none;margin:0 auto 8px;width:64%}
+.milo .ed,.milo .lt{display:none}
+.milo-z{display:block;position:relative;width:100%;aspect-ratio:232/96;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1.5px rgba(34,17,45,.12),0 6px 14px rgba(34,17,45,.16);background:#0c3b33}
+.milo-z .milo{position:absolute;width:117.24%;height:auto;left:-8.62%;top:-387.5%;margin:0;max-width:none}
+.milo-z .milo img{filter:none!important}
+.m-mate .milo img{filter:drop-shadow(0 10px 12px rgba(34,17,45,.25)) saturate(.88) contrast(.94) brightness(.97)}
+.m-mate .milo-z .milo img{filter:saturate(.88) contrast(.94) brightness(.97)!important}
+.m-sector .milo .ed,.m-sector .milo .lt{display:block}
+.m-sector .milo .ed{background:rgba(10,20,15,.75);transform:translate(1.2%,.5%)}
+.m-sector .milo .lt{background:url(/fundas/img/flota-mascotas.webp) 0 0/100% 100%;filter:brightness(1.08) saturate(1.05)}
+.m-sector .milo .gl{background:
+  linear-gradient(115deg,transparent 0 30%,rgba(255,255,255,.95) 31%,#fff 34%,rgba(255,255,255,.95) 36%,transparent 37% 60%,rgba(255,255,255,.8) 61% 62.5%,transparent 63.5%) 0 90%/100% 12% no-repeat,
+  linear-gradient(180deg,rgba(255,255,255,.85) 0%,rgba(255,255,255,.25) 32%,rgba(255,255,255,0) 50%,rgba(70,40,0,.3) 100%) 0 90%/100% 12% no-repeat}
+.m-sector .milo img{filter:drop-shadow(0 10px 12px rgba(34,17,45,.25)) saturate(.9) contrast(.95) brightness(.97)}
+.m-sector .milo-z .milo img{filter:saturate(.9) contrast(.95) brightness(.97)!important}
+.m-brillo .milo img{filter:drop-shadow(0 10px 12px rgba(34,17,45,.25)) saturate(1.12) contrast(1.06)}
+.m-brillo .milo-z .milo img{filter:saturate(1.12) contrast(1.06)!important}
+.m-brillo .milo .gl{background:linear-gradient(118deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 22%,rgba(255,255,255,0) 40%,rgba(255,255,255,.42) 46%,rgba(255,255,255,.55) 49%,rgba(255,255,255,.42) 52%,rgba(255,255,255,0) 58%,rgba(255,255,255,0) 72%,rgba(255,255,255,.3) 76%,rgba(255,255,255,0) 80%,rgba(255,255,255,.12) 100%)}
+.milo-z .milo .sh{display:none}
+.fin-card b,.opt.fin b{display:block;line-height:1.15}
+.fin-card span,.opt.fin small{display:block;font-weight:700;color:#4F378B}
+.fin-compare{gap:14px}
+.fin-card .milo-w{max-width:260px}
+.opt.fin .milo-w{max-width:150px}.opt.fin .milo-w>.milo{width:58%}
+.opt.fin{align-content:start}
+.kiosk .fin-card .milo-w{max-width:320px}.kiosk .opt.fin .milo-w{max-width:200px}
+.fin-note{max-width:640px;margin:12px auto 0;line-height:1.45}
+.milo-z .milo{max-width:none!important;width:117.24%!important}
+.opt.fin .milo-w>.milo,.fin-card .milo-w>.milo{max-width:none}
+@media(max-width:600px){.fin-card b,.opt.fin b{min-height:2.3em;display:flex;align-items:center;justify-content:center}}
 </style>
 </head>
 <body>
@@ -409,7 +442,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
     <h2>Mate, laca sectorizada o laca full</h2>
     <p class="lead dark">Vos elegís el tipo de terminación. En la sectorizada, la máquina decide sola dónde va el brillo.</p>
     <div id="finCompare" class="fin-compare"></div>
-    <p class="fin-note"><button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button> · Ejemplo ilustrativo. Las zonas pueden variar.</p>
+    <p class="fin-note">En la sectorizada, la máquina aplica brillo en algunos detalles automáticamente. El resto queda mate. Ejemplo ilustrativo. Las zonas pueden variar. <button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button></p>
   </section>
 
   <section class="lp-promo-card">
@@ -483,7 +516,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
       <div class="tab" id="tab-funda" hidden><div id="caseOpts" class="opts"></div><div id="caseColors" class="sw cc" hidden></div></div>
       <div class="tab" id="tab-fondo" hidden><p class="sub">Color de fondo impreso</p><div id="bgs" class="sw bgs"></div></div>
       <div class="tab" id="tab-stickers" hidden><div id="stickers" class="stickers"></div></div>
-      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="fin-note"><button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button> · Ejemplo ilustrativo. Las zonas pueden variar.</p><p class="sub">Elegís el tipo de terminación, no las zonas: con laca sectorizada la máquina aplica brillo en algunos detalles automáticamente y el resto queda mate.</p></div>
+      <div class="tab" id="tab-acabado" hidden><div id="finOpts" class="opts fin-opts"></div><p class="fin-note">En la sectorizada, la máquina aplica brillo en algunos detalles automáticamente. El resto queda mate. Ejemplo ilustrativo. Las zonas pueden variar. <button type="button" class="link" data-fin-luz>↻ Ver la luz otra vez</button></p><p class="sub">Elegís el tipo de terminación, no las zonas.</p></div>
     </div>
   </div>
   <div class="ed-cta"><div><small>Precio efectivo</small><b class="ctaPrice"></b><small>2 por $50.000</small></div><button class="btn toQuote">Continuar con mi funda →</button></div>
@@ -667,7 +700,7 @@ const STK = "corazon,estrella,destello,margarita,mariposa,arcoiris,luna,sol,nube
 const STICKERS = ["❤️", "⭐", "✨", "🔥", "🌸", "🦋", "⚽", "🎮", "🐶", "🐱", "🌈", "👑", "💜", "😎", "🍀", "🎵"];
 const CASES = [["transparente", "Transparente", "Combina con el color de tu celu. Imprimimos blanco debajo para que los colores no se laven."], ["color", "De color", "Elegí el color de la funda para combinar, o cubrila con un fondo impreso."]];
 const CASE_COLORS = [["#141217", "Negra"], ["#fbfbfb", "Blanca"], ["#4F378B", "Violeta"], ["#CABFD9", "Lila"], ["#F6B8C8", "Rosa"], ["#E8445A", "Roja"], ["#9CC9E8", "Celeste"], ["#1F3A68", "Azul"], ["#A7D7B5", "Verde agua"], ["#2F5D45", "Verde"], ["#F3E1C7", "Arena"]];
-const FIN = [["mate", "Mate", "Sin brillo. Terminación lisa."], ["sector", "Laca sectorizada", "La máquina aplica brillo en algunos detalles automáticamente. El resto queda mate."], ["brillo", "Laca full", "Brillo en toda la impresión."]];
+const FIN = [["mate", "Mate", "Sin brillo"], ["sector", "Laca sectorizada", "Brillo en detalles"], ["brillo", "Laca full", "Brillo en toda la imagen"]];
 // Galería de intenciones de la portada: cada una abre su plantilla después de elegir el celular
 const INTENTS = [
   { id: "pareja", e: "Llevá a tu persona favorita a todos lados", n: "Pareja", d: "Dos fotos y sus nombres", fb: "combo-acuarela", tpl: "dos", texts: [T("Ana & Juan", "Great Vibes", "400", "#ffffff", "#E8445A", 15, .5)] },
@@ -1283,7 +1316,9 @@ function renderOptions() {
   $("#stickers").innerHTML = STK.map(n => `<button data-sti="${n}" aria-label="Sticker ${n}"><img src="/fundas/img/stk-${n}.webp" alt="" loading="lazy"></button>`).join("") + STICKERS.map(s => `<button data-st="${s}">${s}</button>`).join("");
 }
 
-function milo(v, big) { return `<span class="milo m-${v}${big ? " big" : ""}"><img src="/fundas/img/flota-mascotas.webp" alt="" loading="lazy"><i class="gl"></i><i class="sh"></i></span>`; }
+const MILO_IN = `<img src="/fundas/img/flota-mascotas.webp" alt="" loading="lazy"><i class="ed"></i><i class="lt"></i><i class="gl"></i><i class="sh"></i>`;
+// funda completa + detalle ampliado de la misma zona (MILO y la huella), para comparar también en una captura fija
+function milo(v, big) { return `<span class="milo-w m-${v}${big ? " big" : ""}"><span class="milo">${MILO_IN}</span><span class="milo-z" aria-hidden="true"><span class="milo">${MILO_IN}</span></span></span>`; }
 function finPlay(root) { (root || document).querySelectorAll(".milo-set").forEach(el => { el.classList.remove("play"); void el.offsetWidth; el.classList.add("play"); }); }
 
 /* ---------- Intenciones (portada) ---------- */
@@ -1423,19 +1458,32 @@ let KX = null; const KTRAY = [];
 function kPhoneAsk() { if (!CFG.drive) return kHandoff(); kxOpen(); }
 async function kxOpen() {
   kxClose(true); const s = b64u(crypto.getRandomValues(new Uint8Array(16))), kt = b64u(crypto.getRandomValues(new Uint8Array(32)));
-  const x = KX = { s, kt, st: "init", got: new Map(), blobs: [], exp: Date.now() + 600e3, timer: null, slot: pendingSlot, rep: pendingReplace };
+  const x = KX = { s, kt, st: "init", got: new Map(), blobs: [], born: Date.now(), since: Date.now(), exp: Date.now() + 600e3, timer: null, slot: pendingSlot, rep: pendingReplace };
+  kxAct = Date.now(); x.wd = setInterval(kxWatch, 1000);
   pendingSlot = pendingReplace = null; kMode = "xfer"; $("#xModal").hidden = false; kxPaint("Generando un código privado…");
   try {
     x.key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
     const raw = b64u(await crypto.subtle.exportKey("raw", x.key));
     const r = await kxCall({ op: "k_open", s, kt }); if (KX !== x) return; if (!r.ok) throw new Error(r.error);
-    x.exp = Date.now() + (r.ttl || 600) * 1000; x.url = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}subir.html#s=${s}&k=${raw}`; x.st = "open";
+    x.exp = Date.now() + (r.ttl || 600) * 1000; x.url = `${location.origin}/fundas/subir.html#s=${s}&k=${raw}`; x.st = "open"; x.since = Date.now(); // ruta absoluta: sirve con /fundas, /fundas/ o /fundas/index.html
     kxPaint(); x.timer = setInterval(() => kxPoll(x), 1500); x.tick = setInterval(() => kxPaint(), 1000);
-  } catch (e) { if (KX === x) kxPaint("No pudimos crear el código. Probá de nuevo o seguí en tu celu.", true); }
+  } catch (e) { if (KX === x) { kxSet("error"); kxPaint("No pudimos crear el código. Probá de nuevo o seguí en tu celu.", true); } }
 }
+/* Vigilancia independiente: nada queda abierto si la persona se va.
+   Máximo absoluto 10 min desde el QR; 60 s sin tocar en consentimiento, error o aviso de cancelación. */
+const KX_MAX = 600e3, KX_QUIET = 60e3; let kxAct = 0;
+function kxSet(st) { const x = KX; if (x) { x.st = st; x.since = Date.now(); } }
+function kxExpired(x) { const now = Date.now(); if (now - x.born >= KX_MAX) return "max"; if ((x.st === "consent" || x.st === "init" || x.st === "error" || x.st === "done") && now - Math.max(x.since, kxAct) >= KX_QUIET) return "quiet"; return ""; }
+function kxWatch() {
+  const x = KX; if (!x) return; const why = kxExpired(x); if (!why) return;
+  if (x.got.size || x.st === "consent" || x.st === "claimed") { kxClose(); kReset(); return; } // hubo fotos o un celu conectado: se borra todo
+  kxClose(); toast(why === "max" ? "El código para pasar fotos venció (dura 10 minutos). Tocá «Usar mis fotos» para generar otro." : "Cerramos el pase de fotos por inactividad.", 4500);
+}
+["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if (KX) kxAct = Date.now(); }, { passive: true, capture: true }));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") kxWatch(); });
 function kxPaint(msg, err) {
   const x = KX; if (!x || x.st === "consent") return; const t = Math.max(0, Math.round((x.exp - Date.now()) / 1000));
-  if (t <= 0 && x.st !== "done" && x.st !== "init") { kxClose(); return toast("El código para pasar fotos venció (dura 10 minutos). Tocá «Usar mis fotos» para generar otro.", 4500); }
+  if (t <= 0 && x.st !== "done" && x.st !== "init" && x.st !== "error") { kxClose(); return toast("El código para pasar fotos venció (dura 10 minutos). Tocá «Usar mis fotos» para generar otro.", 4500); }
   const n = x.got.size, pend = x.total ? x.total - n : 0;
   const estado = msg || (x.st === "open" ? "Esperando que escanees el código…" : x.st === "claimed" ? (n || pend ? `Recibiendo tus fotos… ${n} lista${n === 1 ? "" : "s"}${pend > 0 ? `, faltan ${pend}` : ""}` : "Celu conectado ✓ Elegí tus fotos en el celu.") : "");
   const tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`, key = [x.st, !!x.url, n > 0, !!err].join("|");
@@ -1458,8 +1506,8 @@ async function kxPoll(x) {
   try {
     const r = await kxCall({ op: "k_poll", s: x.s, kt: x.kt }); if (KX !== x) return;
     if (!r.ok) { if (r.error === "vencida") { x.exp = 0; kxPaint(); } return; }
-    if (r.st === "closed") { kxEnd(); return kxMsg("Se canceló desde el celu", "Borramos las fotos. No se muestra nada en esta pantalla.", [["Cerrar", "", () => kxClose()]]); }
-    if (r.st === "claimed" && x.st === "open") x.st = "claimed";
+    if (r.st === "closed") { x.got.clear(); kxEnd(); kxSet("done"); return kxMsg("Se canceló desde el celu", "Borramos las fotos. No se muestra nada en esta pantalla.", [["Cerrar", "", () => kxClose()]]); }
+    if (r.st === "claimed" && x.st === "open") kxSet("claimed");
     x.total = r.fotos.length + x.got.size - r.fotos.filter(f => x.got.has(f.i)).length;
     for (const f of r.fotos) { // bajar y descifrar ya (se borra del buzón), pero NO mostrar hasta el consentimiento
       if (x.got.has(f.i) || KX !== x) continue;
@@ -1471,11 +1519,12 @@ async function kxPoll(x) {
   } catch (e) { } finally { x.busy = false; }
 }
 function kxConsent() {
-  const x = KX; if (!x || !x.got.size) return; x.st = "consent"; const n = x.got.size;
+  const x = KX; if (!x || !x.got.size) return; kxSet("consent"); kxAct = 0; const n = x.got.size;
   kxMsg(`Llegaron ${n} foto${n === 1 ? "" : "s"} de tu celu`, "¿Las mostramos en esta pantalla para seguir diseñando?", [[`Sí, mostrar`, "", kxAccept], ["No, descartar", "alt", () => { kxClose(); toast("Descartamos las fotos."); }]]);
 }
 async function kxAccept() {
-  const x = KX; if (!x) return; const blobs = [...x.got.values()]; const slot0 = x.slot, rep0 = x.rep; kxClose(); toast("Sumando tus fotos…", 1500);
+  const x = KX; if (!x) return; if (kxExpired(x)) return kxWatch(); // controla la hora también al aceptar
+  const blobs = [...x.got.values()]; const slot0 = x.slot, rep0 = x.rep; kxClose(); toast("Sumando tus fotos…", 1500);
   const its = []; for (const b of blobs) { try { its.push(await normalize(b)); } catch (e) { } }
   if (!its.length) return toast("No pudimos abrir esas fotos.");
   let k = 0; const slots = () => S.layers.filter(l => l.type === "slot").length;
@@ -1491,8 +1540,8 @@ function renderTray() {
   const box = $("#kTray"); if (!box) return; box.hidden = !KTRAY.length;
   box.innerHTML = KTRAY.length ? `<b>Tus fotos</b> <span class="fine">tocá para sumarla a la funda</span><div class="k-tray">${KTRAY.map(id => `<button type="button" data-tray="${id}"><img alt="Foto" src="${URL.createObjectURL(IMGS.get(id).blob)}"></button>`).join("")}</div>` : "";
 }
-function kxEnd() { const x = KX; if (!x) return; clearInterval(x.timer); clearInterval(x.tick); x.st = "done"; kxCall({ op: "k_del", s: x.s, kt: x.kt }).catch(() => { }); }
-function kxClose(silent) { const x = KX; if (x) { kxEnd(); x.got.clear(); KX = null; } if (!silent) { $("#xModal").hidden = true; kMode = null; kIdle = 0; } }
+function kxEnd() { const x = KX; if (!x) return; clearInterval(x.timer); clearInterval(x.tick); kxSet("done"); kxCall({ op: "k_del", s: x.s, kt: x.kt }).catch(() => { }); }
+function kxClose(silent) { const x = KX; if (x) { clearInterval(x.wd); kxEnd(); x.got.clear(); KX = null; } if (!silent) { $("#xModal").hidden = true; kMode = null; kIdle = 0; } }
 function qrSVG(text) { try { const q = qrcode(0, "M"); q.addData(text); q.make(); return `<div class="qr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div>`; } catch (e) { return `<p>${text}</p>`; } }
 
 /* ---------- Arranque ---------- */
