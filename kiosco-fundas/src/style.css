@@ -531,3 +531,8 @@ body.lb-open{overflow:hidden}
 .kiosk .brands button{font-size:20px;padding:14px}.kiosk .ser h4{font-size:17px}.kiosk .models .model{min-height:88px}.kiosk .models .model .mn{font-size:21px}.kiosk .models .model svg{height:60px!important}
 .kiosk .m-help span{font-size:20px}.kiosk .m-ask.btn{font-size:20px;padding:14px 24px}
 .kiosk .m-help{display:flex!important}
+/* carrusel v5: aire entre laterales y flechas por fuera de las fundas */
+@media(min-width:768px){.cf-wrap{max-width:none}.cf-arr.cf-prev{left:auto;right:calc(50% + 335px)}.cf-arr.cf-next{right:auto;left:calc(50% + 335px)}}
+@media(min-width:1200px){.cf-arr.cf-prev{right:calc(50% + 496px)}.cf-arr.cf-next{left:calc(50% + 496px)}}
+.kiosk #intents .cf-card{width:min(300px,calc(23.1vw - 51px))}
+.kiosk .cf-arr.cf-prev{left:auto;right:calc(50% + min(678px,calc(50vw - 84px)))}.kiosk .cf-arr.cf-next{right:auto;left:calc(50% + min(678px,calc(50vw - 84px)))}

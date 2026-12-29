@@ -546,6 +546,11 @@ body.lb-open{overflow:hidden}
 .kiosk .brands button{font-size:20px;padding:14px}.kiosk .ser h4{font-size:17px}.kiosk .models .model{min-height:88px}.kiosk .models .model .mn{font-size:21px}.kiosk .models .model svg{height:60px!important}
 .kiosk .m-help span{font-size:20px}.kiosk .m-ask.btn{font-size:20px;padding:14px 24px}
 .kiosk .m-help{display:flex!important}
+/* carrusel v5: aire entre laterales y flechas por fuera de las fundas */
+@media(min-width:768px){.cf-wrap{max-width:none}.cf-arr.cf-prev{left:auto;right:calc(50% + 335px)}.cf-arr.cf-next{right:auto;left:calc(50% + 335px)}}
+@media(min-width:1200px){.cf-arr.cf-prev{right:calc(50% + 496px)}.cf-arr.cf-next{left:calc(50% + 496px)}}
+.kiosk #intents .cf-card{width:min(300px,calc(23.1vw - 51px))}
+.kiosk .cf-arr.cf-prev{left:auto;right:calc(50% + min(678px,calc(50vw - 84px)))}.kiosk .cf-arr.cf-next{right:auto;left:calc(50% + min(678px,calc(50vw - 84px)))}
 </style>
 </head>
 <body>
@@ -1640,16 +1645,17 @@ function cfBuild() {
 function cfGo(k) { const n = INTENTS.length; CF.i = ((k % n) + n) % n; cfLayout(); }
 function cfLayout(pos) {
   const n = INTENTS.length, p = pos === undefined ? CF.i : pos, nar = innerWidth < 600;
+  const vis = innerWidth >= 1200 || document.documentElement.classList.contains("kiosk") ? 2 : 1; // 5 visibles en anchos grandes, 3 en el resto
   $$("#intents .cf-card").forEach(b => {
     let d = +b.dataset.k - p; d = ((d % n) + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d), sg = Math.sign(d);
-    const tx = a <= 1 ? a * 112 : a <= 2 ? 112 + (a - 1) * 84 : 196 + (a - 2) * 60;
+    const tx = a <= 1 ? a * 112 : a <= 2 ? 112 + (a - 1) * 108 : 220 + (a - 2) * 60;
     const ry = Math.min(a, 1) * 38 + Math.max(0, Math.min(a, 2) - 1) * 8, sc = 1 - Math.min(a, 2) * .1, tz = Math.min(a, 2.5) * (nar ? 110 : 150);
     b.style.transform = `translate(-50%,-50%) translateX(${sg * tx}%) translateZ(${-tz}px) rotateY(${-sg * ry}deg) scale(${sc})`;
-    b.style.zIndex = String(100 - Math.round(a * 10)); b.style.opacity = String(a <= 2 ? 1 : Math.max(0, 1 - (a - 2) * 2));
+    b.style.zIndex = String(100 - Math.round(a * 10)); b.style.opacity = String(a <= vis ? 1 : Math.max(0, 1 - (a - vis) * 2));
     b.style.filter = a > .05 ? `brightness(${1 - Math.min(a, 2) * .09}) saturate(${1 - Math.min(a, 2) * .1})` : "";
     const on = Math.round(a * 100) === 0 || (pos === undefined && a === 0);
-    b.classList.toggle("cf-on", on); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = +b.dataset.k === CF.i ? 0 : -1; b.style.pointerEvents = a > 2.2 ? "none" : "";
-    b.setAttribute("aria-hidden", String(a > 2.2));
+    b.classList.toggle("cf-on", on); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = +b.dataset.k === CF.i ? 0 : -1; b.style.pointerEvents = a > vis + .2 ? "none" : "";
+    b.setAttribute("aria-hidden", String(a > vis + .2));
   });
   if (pos !== undefined) return; // durante el arrastre solo se mueve
   const it = INTENTS[CF.i], head = cfHead(it), grp = INTENTS.map((x, k) => [x, k]).filter(([x]) => cfHead(x) === head);

@@ -865,16 +865,17 @@ function cfBuild() {
 function cfGo(k) { const n = INTENTS.length; CF.i = ((k % n) + n) % n; cfLayout(); }
 function cfLayout(pos) {
   const n = INTENTS.length, p = pos === undefined ? CF.i : pos, nar = innerWidth < 600;
+  const vis = innerWidth >= 1200 || document.documentElement.classList.contains("kiosk") ? 2 : 1; // 5 visibles en anchos grandes, 3 en el resto
   $$("#intents .cf-card").forEach(b => {
     let d = +b.dataset.k - p; d = ((d % n) + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d), sg = Math.sign(d);
-    const tx = a <= 1 ? a * 112 : a <= 2 ? 112 + (a - 1) * 84 : 196 + (a - 2) * 60;
+    const tx = a <= 1 ? a * 112 : a <= 2 ? 112 + (a - 1) * 108 : 220 + (a - 2) * 60;
     const ry = Math.min(a, 1) * 38 + Math.max(0, Math.min(a, 2) - 1) * 8, sc = 1 - Math.min(a, 2) * .1, tz = Math.min(a, 2.5) * (nar ? 110 : 150);
     b.style.transform = `translate(-50%,-50%) translateX(${sg * tx}%) translateZ(${-tz}px) rotateY(${-sg * ry}deg) scale(${sc})`;
-    b.style.zIndex = String(100 - Math.round(a * 10)); b.style.opacity = String(a <= 2 ? 1 : Math.max(0, 1 - (a - 2) * 2));
+    b.style.zIndex = String(100 - Math.round(a * 10)); b.style.opacity = String(a <= vis ? 1 : Math.max(0, 1 - (a - vis) * 2));
     b.style.filter = a > .05 ? `brightness(${1 - Math.min(a, 2) * .09}) saturate(${1 - Math.min(a, 2) * .1})` : "";
     const on = Math.round(a * 100) === 0 || (pos === undefined && a === 0);
-    b.classList.toggle("cf-on", on); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = +b.dataset.k === CF.i ? 0 : -1; b.style.pointerEvents = a > 2.2 ? "none" : "";
-    b.setAttribute("aria-hidden", String(a > 2.2));
+    b.classList.toggle("cf-on", on); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = +b.dataset.k === CF.i ? 0 : -1; b.style.pointerEvents = a > vis + .2 ? "none" : "";
+    b.setAttribute("aria-hidden", String(a > vis + .2));
   });
   if (pos !== undefined) return; // durante el arrastre solo se mueve
   const it = INTENTS[CF.i], head = cfHead(it), grp = INTENTS.map((x, k) => [x, k]).filter(([x]) => cfHead(x) === head);
