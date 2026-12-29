@@ -268,6 +268,30 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
 .fin-demo:has(img) em,.fin-demo:has(img) u{display:none}
 .fin-demo:has(img)::after{display:none}
 .kiosk .k-card{max-width:760px;font-size:22px;padding:36px}.kiosk .k-card h3{font-size:36px}.kiosk .qr{width:min(420px,60vw)}.kiosk .k-acts .btn{font-size:22px}
+
+/* carrusel 3D de categorías */
+.lp-intents{overflow:hidden}
+#intents{display:block}
+.cf-stage{position:relative;height:clamp(360px,92vw,560px);perspective:1100px;transform-style:preserve-3d;touch-action:pan-y;user-select:none}
+#intents .cf-card{position:absolute;left:50%;top:48%;width:min(52%,330px);aspect-ratio:4/5;min-height:0!important;padding:0;border:0;background:none;border-radius:22px;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s;will-change:transform;cursor:pointer;overflow:visible;box-shadow:none;outline:0}
+#intents .cf-card::after{display:none}
+.cf-in{position:absolute;inset:0;display:grid;align-content:end;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#5b3f9e,#22112D);color:#fff;text-align:left;box-shadow:0 18px 40px #22112d40;animation:cfFloat 5s ease-in-out infinite}
+.cf-in::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#22112de0)}
+.cf-in img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cf-in b,.cf-in>span{position:relative;z-index:1;padding:0 16px}
+.cf-in b{font:900 24px/1.1 Montserrat}.cf-in>span{font-size:14px;opacity:.92;padding-bottom:16px;padding-top:2px}
+.cf-card.cf-on .cf-in{box-shadow:0 26px 60px #22112d66}
+.cf-card.on .cf-in{outline:4px solid var(--o);outline-offset:-4px}
+@keyframes cfFloat{0%,100%{transform:translateY(-7px)}50%{transform:translateY(7px)}}
+@media (prefers-reduced-motion:reduce){.cf-in{animation:none}#intents .cf-card{transition:none}}
+.cf-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
+.cf-arr{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #4F378B;background:#fff;color:#4F378B;font:700 26px/1 Montserrat;cursor:pointer}
+.cf-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px}
+.cf-chips button{flex:none;border:1.5px solid #d9d0ea;background:#fff;border-radius:999px;padding:7px 12px;font:600 13px Montserrat;color:#3b2a63;cursor:pointer}
+.cf-chips button[aria-pressed=true]{background:#4F378B;border-color:#4F378B;color:#fff}
+.cf-go{display:block;width:auto;min-width:260px;margin:14px auto 0}
+@media(min-width:860px){.cf-stage{height:560px}#intents .cf-card{width:330px}}
+.kiosk .cf-stage{height:clamp(520px,62vh,820px)}.kiosk #intents .cf-card{width:min(46%,480px)}.kiosk .cf-in b{font-size:36px}.kiosk .cf-in>span{font-size:19px}.kiosk .cf-chips button{font-size:18px;padding:12px 18px}.kiosk .cf-arr{width:64px;height:64px;font-size:36px}
 </style>
 </head>
 <body>
@@ -304,7 +328,7 @@ input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(-
   <section id="amas" class="lp-sec lp-intents">
     <p class="eyebrow">Empezá por lo que te gusta</p>
     <h2>¿Qué querés llevar?</h2>
-    <div id="intents" class="intents"></div>
+    <div id="intents" class="cf"></div>
   </section>
   <ul class="trust"><li><i>📦</i>Funda incluida</li><li><i>✨</i>Brillo UV</li><li><i>👀</i>Ves el resultado</li><li><i>💬</i>Atención humana</li></ul>
 
@@ -1212,8 +1236,34 @@ function renderOptions() {
 function finDemo(v) { return `<i class="fin-demo f-${v}"><img src="/fundas/img/${FIN_IMG[v]}.webp" alt="" loading="lazy" onerror="this.remove()"><em>Aa</em><u>★</u></i>`; }
 
 /* ---------- Intenciones (portada) ---------- */
+/* Carrusel 3D de categorías: la del centro adelante, dos a cada lado atrás */
+const CF = { i: 0, built: false };
+function cfBuild() {
+  const box = $("#intents"); if (S.intent) CF.i = Math.max(0, INTENTS.findIndex(x => x.id === S.intent));
+  box.innerHTML = `<div class="cf-stage">${INTENTS.map((it, k) => `<button type="button" class="cf-card" data-intent="${it.id}" data-k="${k}" aria-label="${it.n}: ${it.d}"><span class="cf-in" style="animation-delay:${-k * .7}s"><img src="/fundas/img/int-${it.id}.webp" alt="" ${k < 3 ? "" : 'loading="lazy"'} onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/fundas/img/${it.fb}.webp'}else this.remove()"><b>${it.n}</b><span>${it.d}</span></span></button>`).join("")}</div>
+  <div class="cf-nav"><button type="button" class="cf-arr" data-cf-step="-1" aria-label="Anterior">‹</button><div class="cf-chips">${INTENTS.map((it, k) => `<button type="button" data-cf="${k}">${it.n}</button>`).join("")}</div><button type="button" class="cf-arr" data-cf-step="1" aria-label="Siguiente">›</button></div>
+  <button type="button" class="btn big cf-go" data-cf-go></button>`;
+  const st = box.querySelector(".cf-stage"); let x0 = null;
+  st.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  st.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { cfGo(CF.i + (dx < 0 ? 1 : -1)); st.dataset.swiped = "1"; setTimeout(() => delete st.dataset.swiped, 50); } });
+  box.addEventListener("keydown", e => { if (e.key === "ArrowLeft") cfGo(CF.i - 1); if (e.key === "ArrowRight") cfGo(CF.i + 1); });
+  CF.built = true; addEventListener("resize", cfLayout);
+}
+function cfGo(k) { const n = INTENTS.length; CF.i = ((k % n) + n) % n; cfLayout(); }
+function cfLayout() {
+  const n = INTENTS.length;
+  $$("#intents .cf-card").forEach(b => {
+    let d = (+b.dataset.k - CF.i + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d), sg = Math.sign(d);
+    const nar = innerWidth < 600, tx = a === 0 ? 0 : a === 1 ? (nar ? 48 : 62) : a === 2 ? (nar ? 80 : 108) : 0;
+    b.style.transform = `translate(-50%,-50%) translateX(${sg * tx}%) translateZ(${-a * (innerWidth < 600 ? 120 : 170)}px) rotateY(${-sg * Math.min(a, 2) * 24}deg) scale(${a > 2 ? .6 : 1})`;
+    b.style.zIndex = 10 - a; b.style.opacity = a > 2 ? 0 : 1; b.style.filter = a ? `brightness(${1 - a * .16}) saturate(${1 - a * .12})` : "";
+    b.classList.toggle("cf-on", a === 0); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = a === 0 ? 0 : -1; b.style.pointerEvents = a > 2 ? "none" : "";
+  });
+  $$("#intents [data-cf]").forEach(c => c.setAttribute("aria-pressed", String(+c.dataset.cf === CF.i)));
+  const go = $("#intents [data-cf-go]"); if (go) go.textContent = `Quiero ${INTENTS[CF.i].n} →`;
+}
 function renderIntents() {
-  $("#intents").innerHTML = INTENTS.map(it => `<button data-intent="${it.id}" class="${S.intent === it.id ? "on" : ""}"><img src="/fundas/img/int-${it.id}.webp" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/fundas/img/${it.fb}.webp'}else this.remove()"><b>${it.n}</b><span>${it.d}</span></button>`).join("");
+  if (!CF.built) cfBuild(); cfLayout();
   const it = INTENTS.find(i => i.id === S.intent), bar = $("#intentBar");
   bar.hidden = !it; if (it) bar.innerHTML = `Elegiste <b>${it.n}</b>. Ahora elegí tu celular y te abrimos esa plantilla. <button type="button" class="link" data-intent-clear>Quitar</button>`;
   $("#finCompare").innerHTML = FIN.map(([v, n, d]) => `<div class="fin-card">${finDemo(v)}<b>${n}</b><span>${d}</span></div>`).join("");
@@ -1328,7 +1378,15 @@ async function init() {
   if (!CFG.ia) { const t = $('[data-tab="ia"]'); if (t) t.remove(); const p = $("#tab-ia"); if (p) p.remove(); }
   renderBrands(); renderModels(); renderOptions(); renderIntents(); if (CFG.ia) renderAI();
   $("#myName").value = S.myName || ""; $("#myName").addEventListener("input", e => setMyName(e.target.value));
-  $("#intents").addEventListener("click", e => { const b = e.target.closest("[data-intent]"); if (!b) return; S.intent = b.dataset.intent; save(); renderIntents(); track("CustomizeProduct", { content_name: "intent_" + S.intent }); if (S.model && S.step === 1) { /* ya eligió celular antes */ } $("#elegir").scrollIntoView({ behavior: "smooth" }); });
+  $("#intents").addEventListener("click", e => {
+    const st = e.target.closest("[data-cf-step]"); if (st) return cfGo(CF.i + +st.dataset.cfStep);
+    const ch = e.target.closest("[data-cf]"); if (ch) return cfGo(+ch.dataset.cf);
+    if (e.target.closest(".cf-stage[data-swiped]")) return;
+    const goB = e.target.closest("[data-cf-go]"), b = e.target.closest("[data-intent]"); if (!b && !goB) return;
+    const k = goB ? CF.i : +b.dataset.k, centro = k === CF.i;
+    S.intent = INTENTS[k].id; CF.i = k; save(); renderIntents(); track("CustomizeProduct", { content_name: "intent_" + S.intent });
+    if (centro) $("#elegir").scrollIntoView({ behavior: "smooth" }); // la de costado viene al frente; la del frente (o el botón) sigue al celular
+  });
   $("#intentBar").addEventListener("click", e => { if (e.target.closest("[data-intent-clear]")) { S.intent = null; save(); renderIntents(); } });
   $("#intentApply").addEventListener("click", e => { const it = INTENTS.find(i => i.id === S.intent); if (e.target.closest("[data-ia-yes]") && it) { S.intent = null; $("#intentApply").hidden = true; applyCombo(it); toast("Si querés volver a tu diseño anterior, tocá ↶", 3000); } if (e.target.closest("[data-ia-no]")) { S.intent = null; $("#intentApply").hidden = true; save(); renderIntents(); } });
   if (CFG.ia) {

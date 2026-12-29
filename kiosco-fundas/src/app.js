@@ -730,8 +730,34 @@ function renderOptions() {
 function finDemo(v) { return `<i class="fin-demo f-${v}"><img src="/fundas/img/${FIN_IMG[v]}.webp" alt="" loading="lazy" onerror="this.remove()"><em>Aa</em><u>★</u></i>`; }
 
 /* ---------- Intenciones (portada) ---------- */
+/* Carrusel 3D de categorías: la del centro adelante, dos a cada lado atrás */
+const CF = { i: 0, built: false };
+function cfBuild() {
+  const box = $("#intents"); if (S.intent) CF.i = Math.max(0, INTENTS.findIndex(x => x.id === S.intent));
+  box.innerHTML = `<div class="cf-stage">${INTENTS.map((it, k) => `<button type="button" class="cf-card" data-intent="${it.id}" data-k="${k}" aria-label="${it.n}: ${it.d}"><span class="cf-in" style="animation-delay:${-k * .7}s"><img src="/fundas/img/int-${it.id}.webp" alt="" ${k < 3 ? "" : 'loading="lazy"'} onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/fundas/img/${it.fb}.webp'}else this.remove()"><b>${it.n}</b><span>${it.d}</span></span></button>`).join("")}</div>
+  <div class="cf-nav"><button type="button" class="cf-arr" data-cf-step="-1" aria-label="Anterior">‹</button><div class="cf-chips">${INTENTS.map((it, k) => `<button type="button" data-cf="${k}">${it.n}</button>`).join("")}</div><button type="button" class="cf-arr" data-cf-step="1" aria-label="Siguiente">›</button></div>
+  <button type="button" class="btn big cf-go" data-cf-go></button>`;
+  const st = box.querySelector(".cf-stage"); let x0 = null;
+  st.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  st.addEventListener("pointerup", e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { cfGo(CF.i + (dx < 0 ? 1 : -1)); st.dataset.swiped = "1"; setTimeout(() => delete st.dataset.swiped, 50); } });
+  box.addEventListener("keydown", e => { if (e.key === "ArrowLeft") cfGo(CF.i - 1); if (e.key === "ArrowRight") cfGo(CF.i + 1); });
+  CF.built = true; addEventListener("resize", cfLayout);
+}
+function cfGo(k) { const n = INTENTS.length; CF.i = ((k % n) + n) % n; cfLayout(); }
+function cfLayout() {
+  const n = INTENTS.length;
+  $$("#intents .cf-card").forEach(b => {
+    let d = (+b.dataset.k - CF.i + n) % n; if (d > n / 2) d -= n; const a = Math.abs(d), sg = Math.sign(d);
+    const nar = innerWidth < 600, tx = a === 0 ? 0 : a === 1 ? (nar ? 48 : 62) : a === 2 ? (nar ? 80 : 108) : 0;
+    b.style.transform = `translate(-50%,-50%) translateX(${sg * tx}%) translateZ(${-a * (innerWidth < 600 ? 120 : 170)}px) rotateY(${-sg * Math.min(a, 2) * 24}deg) scale(${a > 2 ? .6 : 1})`;
+    b.style.zIndex = 10 - a; b.style.opacity = a > 2 ? 0 : 1; b.style.filter = a ? `brightness(${1 - a * .16}) saturate(${1 - a * .12})` : "";
+    b.classList.toggle("cf-on", a === 0); b.classList.toggle("on", S.intent === b.dataset.intent); b.tabIndex = a === 0 ? 0 : -1; b.style.pointerEvents = a > 2 ? "none" : "";
+  });
+  $$("#intents [data-cf]").forEach(c => c.setAttribute("aria-pressed", String(+c.dataset.cf === CF.i)));
+  const go = $("#intents [data-cf-go]"); if (go) go.textContent = `Quiero ${INTENTS[CF.i].n} →`;
+}
 function renderIntents() {
-  $("#intents").innerHTML = INTENTS.map(it => `<button data-intent="${it.id}" class="${S.intent === it.id ? "on" : ""}"><img src="/fundas/img/int-${it.id}.webp" alt="" loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='/fundas/img/${it.fb}.webp'}else this.remove()"><b>${it.n}</b><span>${it.d}</span></button>`).join("");
+  if (!CF.built) cfBuild(); cfLayout();
   const it = INTENTS.find(i => i.id === S.intent), bar = $("#intentBar");
   bar.hidden = !it; if (it) bar.innerHTML = `Elegiste <b>${it.n}</b>. Ahora elegí tu celular y te abrimos esa plantilla. <button type="button" class="link" data-intent-clear>Quitar</button>`;
   $("#finCompare").innerHTML = FIN.map(([v, n, d]) => `<div class="fin-card">${finDemo(v)}<b>${n}</b><span>${d}</span></div>`).join("");
@@ -846,7 +872,15 @@ async function init() {
   if (!CFG.ia) { const t = $('[data-tab="ia"]'); if (t) t.remove(); const p = $("#tab-ia"); if (p) p.remove(); }
   renderBrands(); renderModels(); renderOptions(); renderIntents(); if (CFG.ia) renderAI();
   $("#myName").value = S.myName || ""; $("#myName").addEventListener("input", e => setMyName(e.target.value));
-  $("#intents").addEventListener("click", e => { const b = e.target.closest("[data-intent]"); if (!b) return; S.intent = b.dataset.intent; save(); renderIntents(); track("CustomizeProduct", { content_name: "intent_" + S.intent }); if (S.model && S.step === 1) { /* ya eligió celular antes */ } $("#elegir").scrollIntoView({ behavior: "smooth" }); });
+  $("#intents").addEventListener("click", e => {
+    const st = e.target.closest("[data-cf-step]"); if (st) return cfGo(CF.i + +st.dataset.cfStep);
+    const ch = e.target.closest("[data-cf]"); if (ch) return cfGo(+ch.dataset.cf);
+    if (e.target.closest(".cf-stage[data-swiped]")) return;
+    const goB = e.target.closest("[data-cf-go]"), b = e.target.closest("[data-intent]"); if (!b && !goB) return;
+    const k = goB ? CF.i : +b.dataset.k, centro = k === CF.i;
+    S.intent = INTENTS[k].id; CF.i = k; save(); renderIntents(); track("CustomizeProduct", { content_name: "intent_" + S.intent });
+    if (centro) $("#elegir").scrollIntoView({ behavior: "smooth" }); // la de costado viene al frente; la del frente (o el botón) sigue al celular
+  });
   $("#intentBar").addEventListener("click", e => { if (e.target.closest("[data-intent-clear]")) { S.intent = null; save(); renderIntents(); } });
   $("#intentApply").addEventListener("click", e => { const it = INTENTS.find(i => i.id === S.intent); if (e.target.closest("[data-ia-yes]") && it) { S.intent = null; $("#intentApply").hidden = true; applyCombo(it); toast("Si querés volver a tu diseño anterior, tocá ↶", 3000); } if (e.target.closest("[data-ia-no]")) { S.intent = null; $("#intentApply").hidden = true; save(); renderIntents(); } });
   if (CFG.ia) {
