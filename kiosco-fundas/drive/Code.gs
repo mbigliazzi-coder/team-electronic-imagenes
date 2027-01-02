@@ -1,11 +1,14 @@
 /**
  * Team Electronic · Kiosco de fundas
  * 1) Pedidos → Google Drive, RETENIDOS hasta que el operador los autorice:
- *    - p_open: el servidor crea el código TF-DDMM-XXXX (uno por pedido, aunque el cliente reintente) y un ticket
- *      temporal (45 min). Sin ticket válido no se guarda nada.
- *    - p_put: guarda cada archivo en "Pedidos fundas/Pendientes/<código>/". Los datos del cliente
- *      (<código>-cliente.txt) van aparte, a "Pedidos fundas/Clientes/", y nunca viajan a la PC de la máquina.
- *    - p_done: verifica que estén todos los archivos y escribe "completo.txt". Carpeta sin completo.txt = pedido a medias.
+ *    - p_open: recibe la ficha (modelo y capas de cada funda), crea el código TF-DDMM-XXXX (nunca uno ya usado en
+ *      Pendientes, Para imprimir, Clientes o formato viejo) y un ticket temporal (45 min). Sin ticket no se guarda nada.
+ *    - p_put: acepta SOLO los archivos de la lista exacta de la ficha y los guarda en "Pedidos fundas/Pendientes/<código>/".
+ *      Los datos del cliente (<código>-cliente.txt) van aparte, a "Pedidos fundas/Clientes/", y nunca viajan a la máquina.
+ *      Reenviar un archivo lo reemplaza (no duplica ni suma al límite).
+ *    - p_done: exige la lista exacta (ni parcial ni repetida), verifica que esté todo y escribe "completo.txt".
+ *      Es idempotente: si la respuesta se pierde, repetirlo devuelve ok. Después del cierre no se acepta ningún cambio.
+ *      Carpeta sin completo.txt = pedido a medias. Completar o reintentar NUNCA autoriza.
  *    AUTORIZAR = el operador mueve a mano la carpeta del pedido de Pendientes a "Pedidos fundas/Para imprimir/".
  *    En la PC de la máquina, Drive para escritorio sincroniza SOLO "Para imprimir". Este script nunca escribe ahí.
  *    Nota: la URL /exec es pública (la usa una página pública), así que el ticket limita abusos pero no es secreto;
@@ -26,7 +29,7 @@ const CODIGO = /^TF-[0-9]{4}-[A-Z0-9]{4}$/;
 const PERMITIDOS = /^TF-[0-9]{4}-[A-Z0-9]{4}(-funda[0-9]{1,2})?-(vista\.jpg|impresion-[a-z0-9-]+\.png|capa-blanco\.png|capa-barniz\.png)$|^TF-[0-9]{4}-[A-Z0-9]{4}-(pedido|cliente)\.txt$/;
 const MAX_BYTES = 25 * 1024 * 1024;
 const P_TTL = 45 * 60;        // segundos de vida del ticket de un pedido
-const P_MAX_ARCH = 40;        // archivos por pedido (hasta 9 fundas)
+const P_MAX_FUNDAS = 9;       // fundas por pedido
 const P_MAX_HORA = 40;        // pedidos nuevos por hora (freno a abusos)
 
 // Buzón efímero
@@ -53,58 +56,90 @@ function raiz() { return sub(DriveApp.getRootFolder(), CARPETA); }
 function azar(n) { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let t = ''; const r = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); for (let i = 0; i < n; i++) t += a[parseInt(r.substr(i * 2, 2), 16) % a.length]; return t; }
 function pGet(c, code) { const v = c.get('p:' + code); return v ? JSON.parse(v) : null; }
 function pSet(c, code, m) { c.put('p:' + code, JSON.stringify(m), Math.max(5, Math.min(P_TTL, Math.ceil((m.exp - Date.now()) / 1000)))); }
+function hay(dir, nombre) { return dir.getFilesByName(nombre).hasNext(); }
+function carpeta(padre, nombre) { const it = padre.getFoldersByName(nombre); return it.hasNext() ? it.next() : null; }
+const esCliente = n => /-cliente\.txt$/.test(n);
+
+// Lista EXACTA de archivos según la ficha declarada al abrir el pedido (no se acepta ningún otro).
+function esperados(code, fundas) {
+  const l = [code + '-pedido.txt', code + '-cliente.txt'];
+  fundas.forEach((f, i) => {
+    const pre = fundas.length > 1 ? code + '-funda' + (i + 1) : code;
+    l.push(pre + '-vista.jpg', pre + '-impresion-' + f.m + '.png');
+    if (f.b) l.push(pre + '-capa-blanco.png');
+    if (f.z) l.push(pre + '-capa-barniz.png');
+  });
+  return l;
+}
+function fichaOk(f) { return Array.isArray(f) && f.length >= 1 && f.length <= P_MAX_FUNDAS && f.every(x => x && /^[a-z0-9-]{2,60}$/.test(String(x.m)) && typeof x.b === 'boolean' && typeof x.z === 'boolean'); }
+// Un código ya usado en cualquier lado (pendiente, autorizado, formato viejo o ficha de cliente) no se vuelve a dar.
+function codigoUsado(c, r, code) {
+  if (pGet(c, code)) return true;
+  if (carpeta(r, code)) return true; // formato viejo
+  const pend = carpeta(r, PENDIENTES), aut = carpeta(r, AUTORIZADOS), cli = carpeta(r, CLIENTES);
+  return !!((pend && carpeta(pend, code)) || (aut && carpeta(aut, code)) || (cli && hay(cli, code + '-cliente.txt')));
+}
 
 function pedido(b) {
   const c = CacheService.getScriptCache();
-  if (b.op === 'p_open') {
-    const lock = LockService.getScriptLock(); lock.waitLock(20000);
-    try {
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try { // todo pasa bajo el mismo lock: apertura, archivos y cierre
+    const r = raiz();
+    if (b.op === 'p_open') {
+      if (!fichaOk(b.fundas)) return { ok: false, error: 'ficha' };
       const hora = 'p:h:' + Utilities.formatDate(new Date(), 'GMT', 'yyyyMMddHH'), usados = +(c.get(hora) || 0);
       if (usados >= P_MAX_HORA) return { ok: false, error: 'limite' };
-      const r = raiz(), pend = sub(r, PENDIENTES); sub(r, CLIENTES); sub(r, AUTORIZADOS);
+      sub(r, PENDIENTES); sub(r, CLIENTES); sub(r, AUTORIZADOS);
       const dia = Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'ddMM');
       let code = '';
-      for (let i = 0; i < 8 && !code; i++) { const k = 'TF-' + dia + '-' + azar(4); if (!pGet(c, k) && !pend.getFoldersByName(k).hasNext()) code = k; }
+      for (let i = 0; i < 12 && !code; i++) { const k = 'TF-' + dia + '-' + azar(4); if (!codigoUsado(c, r, k)) code = k; }
       if (!code) return { ok: false, error: 'error' };
-      const t = azar(32);
-      pSet(c, code, { t: hash(t), exp: Date.now() + P_TTL * 1000, n: 0 });
+      const t = azar(32), fundas = b.fundas.map(x => ({ m: String(x.m), b: x.b, z: x.z }));
+      pSet(c, code, { t: hash(t), exp: Date.now() + P_TTL * 1000, esp: esperados(code, fundas), got: [], cerrado: false });
       c.put(hora, String(usados + 1), 3700);
       return { ok: true, code: code, t: t };
-    } finally { lock.releaseLock(); }
-  }
-  const code = String(b.code || '');
-  if (!CODIGO.test(code)) return { ok: false, error: 'nombre' };
-  const m = pGet(c, code);
-  if (!m || Date.now() > m.exp || !b.t || hash(b.t) !== m.t) return { ok: false, error: 'ticket' };
-  if (b.op === 'p_put') {
-    const name = String(b.name || '');
-    if (!PERMITIDOS.test(name) || name.indexOf(code) !== 0) return { ok: false, error: 'nombre' };
-    const bytes = Utilities.base64Decode(b.data);
-    if (bytes.length > MAX_BYTES) return { ok: false, error: 'tamaño' };
-    const lock = LockService.getScriptLock(); lock.waitLock(20000);
-    try {
-      const mm = pGet(c, code); if (!mm || mm.n >= P_MAX_ARCH) return { ok: false, error: 'limite' };
-      const r = raiz(), cliente = /-cliente\.txt$/.test(name);
-      const dir = cliente ? sub(r, CLIENTES) : sub(sub(r, PENDIENTES), code);
+    }
+    const code = String(b.code || '');
+    if (!CODIGO.test(code)) return { ok: false, error: 'nombre' };
+    const m = pGet(c, code);
+    if (!m || Date.now() > m.exp || !b.t || hash(b.t) !== m.t) return { ok: false, error: 'ticket' };
+    const aut = carpeta(r, AUTORIZADOS);
+    if (aut && carpeta(aut, code)) return { ok: false, error: 'autorizado' }; // el operador ya lo movió: nada lo modifica
+    const pend = sub(r, PENDIENTES), dirExiste = carpeta(pend, code);
+    const cerrado = m.cerrado || !!(dirExiste && hay(dirExiste, 'completo.txt'));
+
+    if (b.op === 'p_put') {
+      if (cerrado) return { ok: false, error: 'cerrado' };
+      const name = String(b.name || '');
+      if (m.esp.indexOf(name) < 0) return { ok: false, error: 'nombre' };
+      const bytes = Utilities.base64Decode(String(b.data || ''));
+      if (!bytes.length || bytes.length > MAX_BYTES) return { ok: false, error: 'tamaño' };
+      if (/-pedido\.txt$/.test(name)) { // ficha técnica mínima: código y modelo de cada funda
+        const txt = Utilities.newBlob(bytes).getDataAsString();
+        if (txt.indexOf(code) < 0 || m.esp.filter(n => /-impresion-/.test(n)).some(n => txt.indexOf(n.replace(/^.*-impresion-|\.png$/g, '')) < 0)) return { ok: false, error: 'ficha' };
+      }
+      const dir = esCliente(name) ? sub(r, CLIENTES) : (dirExiste || pend.createFolder(code));
       const viejos = dir.getFilesByName(name); while (viejos.hasNext()) viejos.next().setTrashed(true); // reintento: reemplaza, no duplica
       dir.createFile(Utilities.newBlob(bytes, b.mime || 'application/octet-stream', name));
-      mm.n++; pSet(c, code, mm);
-    } finally { lock.releaseLock(); }
-    return { ok: true };
-  }
-  if (b.op === 'p_done') {
-    const lista = Array.isArray(b.names) ? b.names.map(String) : [];
-    if (!lista.length || lista.length > P_MAX_ARCH || lista.some(n => !PERMITIDOS.test(n) || n.indexOf(code) !== 0)) return { ok: false, error: 'nombre' };
-    const r = raiz(), dir = sub(sub(r, PENDIENTES), code), cli = sub(r, CLIENTES);
-    const falta = lista.filter(n => !(/-cliente\.txt$/.test(n) ? cli : dir).getFilesByName(n).hasNext());
-    if (falta.length) return { ok: false, error: 'faltan', faltan: falta };
-    const viejos = dir.getFilesByName('completo.txt'); while (viejos.hasNext()) viejos.next().setTrashed(true);
-    dir.createFile('completo.txt', 'Pedido ' + code + ' completo (' + Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm') + ').\n' +
-      lista.filter(n => !/-cliente\.txt$/.test(n)).join('\n') + '\n\nPara autorizar: mover esta carpeta a "' + CARPETA + '/' + AUTORIZADOS + '".\n', MimeType.PLAIN_TEXT);
-    c.remove('p:' + code);
-    return { ok: true };
-  }
-  return { ok: false, error: 'op' };
+      if (m.got.indexOf(name) < 0) m.got.push(name); // reintentar el mismo archivo no suma
+      pSet(c, code, m);
+      return { ok: true };
+    }
+    if (b.op === 'p_done') {
+      const lista = Array.isArray(b.names) ? b.names.map(String) : [];
+      const exacta = lista.length === m.esp.length && new Set(lista).size === lista.length && m.esp.every(n => lista.indexOf(n) >= 0);
+      if (!exacta) return { ok: false, error: 'lista' };
+      if (cerrado) return { ok: true, ya: true }; // cierre idempotente: la respuesta anterior se pudo perder
+      const cli = sub(r, CLIENTES), dir = dirExiste;
+      const faltan = m.esp.filter(n => !(esCliente(n) ? hay(cli, n) : (dir && hay(dir, n))));
+      if (faltan.length) return { ok: false, error: 'faltan', faltan: faltan };
+      dir.createFile('completo.txt', 'Pedido ' + code + ' completo (' + Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm') + ').\n' +
+        m.esp.filter(n => !esCliente(n)).join('\n') + '\n\nCompletar el pedido NO lo autoriza. Para autorizar: el operador revisa el TF completo y mueve esta carpeta a "' + CARPETA + '/' + AUTORIZADOS + '".\n', MimeType.PLAIN_TEXT);
+      m.cerrado = true; pSet(c, code, m); // el ticket queda vivo solo para responder el cierre de nuevo; no admite cambios
+      return { ok: true };
+    }
+    return { ok: false, error: 'op' };
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------- Buzón efímero cifrado ---------- */
