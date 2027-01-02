@@ -674,7 +674,10 @@ async function sendOrder(e) {
   if (!$("#ok1").checked || !$("#ok2").checked) { toast("Antes de enviar, marcá las dos casillas de aprobación"); $(".approve").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
   save(); const btn = $("#send"); btn.disabled = true; btn.textContent = "Preparando tu diseño…";
   await fontsReady(allLayers());
-  const code = orderCode(); const txt = orderText(code);
+  const sig = JSON.stringify(S.cart.concat([currentItem()]).map(it => { const o = { ...it }; delete o.id; return o; })) + "|" + [S.name, S.phone, S.note, S.mejora, S.envio].join("|");
+  let tk = null; // ticket del servidor: mismo código en cada reintento del mismo pedido
+  if (CFG.drive) { if (PEND && PEND.sig === sig) tk = PEND; else { PEND = null; tk = await pedidoOpen(sig); } }
+  const code = tk ? tk.code : orderCode(); const txt = orderText(code);
   try {
     const all = S.cart.concat([currentItem()]), files = [];
     for (let i = 0; i < all.length; i++) {
@@ -689,13 +692,22 @@ async function sendOrder(e) {
     if (CFG.drive) {
       let ok = 0; const all2 = S.cart.concat([currentItem()]);
       const tech = all2.map((it, i) => withItem(it, () => itemTech(all2.length > 1 ? i + 1 : 0, all2.length > 1 ? `${code}-funda${i + 1}` : code))).join("\n");
-      const info = `${txt}\n\n--- Para el taller ---\nCódigo: ${code}\nOrigen: ${KIOSK ? "kiosco del local" : "web"}\n${tech}\n\nNo imprimir hasta confirmar el pedido con el cliente por WhatsApp.`;
-      const todo = files.concat([new File([info], `${code}-pedido.txt`, { type: "text/plain" })]);
+      let todo;
+      if (tk) { // pedido retenido: el taller no recibe datos personales; el cliente va en un archivo aparte
+        const taller = `Pedido ${code} · ${KIOSK ? "kiosco del local" : "web"} · ${all2.length > 1 ? all2.length + " fundas" : "1 funda"}\nEntrega: ${S.envio === "retiro" ? "retiro en el local" : "envío"}${S.mejora ? "\nPidió retoque de foto: no imprimir hasta que apruebe la versión retocada." : ""}\n\n${tech}\n\nRetenido: imprimir solo cuando el operador mueva esta carpeta a "Para imprimir", después de confirmar con el cliente.`;
+        todo = files.concat([new File([taller], `${code}-pedido.txt`, { type: "text/plain" }), new File([txt], `${code}-cliente.txt`, { type: "text/plain" })]);
+      } else {
+        const info = `${txt}\n\n--- Para el taller ---\nCódigo: ${code}\nOrigen: ${KIOSK ? "kiosco del local" : "web"}\n${tech}\n\nNo imprimir hasta confirmar el pedido con el cliente por WhatsApp.`;
+        todo = files.concat([new File([info], `${code}-pedido.txt`, { type: "text/plain" })]);
+      }
       for (const f of todo) {
         btn.textContent = `Enviando tu diseño a Team… ${ok + 1}/${todo.length}`;
-        if (await driveUpload(code, f)) ok++; else break;
+        if (tk && tk.sent.has(f.name)) { ok++; continue; } // ya llegó en un intento anterior
+        if (await driveUpload(code, f, tk)) { ok++; if (tk) tk.sent.add(f.name); } else break;
       }
+      if (ok === todo.length && tk && !(await pedidoDone(tk, todo.map(f => f.name)))) ok = -1;
       if (ok === todo.length) {
+        PEND = null;
         const t2 = orderText(code, true);
         $("#done").hidden = false; $("#doneShare").hidden = true; $("#doneCode").textContent = code;
         $("#doneMsg").textContent = "¡Tu diseño ya llegó a Team en máxima calidad! Último paso: avisanos por WhatsApp para confirmar el pedido y coordinar la entrega.";
@@ -724,11 +736,23 @@ async function sendOrder(e) {
   } catch (err) { console.error(err); toast("No pudimos preparar el diseño. Probá de nuevo."); }
   btn.disabled = false; btn.textContent = "Aprobar y seguir por WhatsApp";
 }
-async function driveUpload(code, f) {
+// Pedido retenido (Apps Script v3): el servidor da el código y un ticket; reintentar el mismo pedido reutiliza ambos.
+let PEND = null;
+const driveCall = o => fetch(CFG.drive, { method: "POST", body: JSON.stringify(o), credentials: "omit", referrerPolicy: "no-referrer" }).then(r => r.json()); // text/plain: sin preflight
+async function pedidoOpen(sig) {
+  try { const j = await driveCall({ op: "p_open" }); if (j.ok && /^TF-\d{4}-[A-Z0-9]{4}$/.test(j.code) && j.t) return (PEND = { sig, code: j.code, t: j.t, sent: new Set() }); } catch (_) { }
+  return null; // script viejo o sin red: sigue el flujo anterior
+}
+async function pedidoDone(tk, names) {
+  for (let i = 0; i < 2; i++) { try { const j = await driveCall({ op: "p_done", code: tk.code, t: tk.t, names }); if (j.ok) return true; if (j.faltan) j.faltan.forEach(n => tk.sent.delete(n)); } catch (_) { } }
+  return false;
+}
+async function driveUpload(code, f, tk) {
   try {
     const data = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(f); });
-    for (let i = 0; i < 2; i++) { // text/plain evita el preflight de CORS de Apps Script
-      try { const r = await fetch(CFG.drive, { method: "POST", body: JSON.stringify({ code, name: f.name, mime: f.type, data }) }); const j = await r.json(); if (j.ok) return true; } catch (_) { }
+    const body = tk ? { op: "p_put", code, t: tk.t, name: f.name, mime: f.type, data } : { code, name: f.name, mime: f.type, data };
+    for (let i = 0; i < 2; i++) {
+      try { const j = await driveCall(body); if (j.ok) return true; if (j.error === "ticket") { PEND = null; return false; } } catch (_) { }
     }
   } catch (_) { }
   return false;

@@ -1,7 +1,15 @@
 /**
  * Team Electronic · Kiosco de fundas
- * 1) Pedidos → Google Drive: recibe los archivos originales de cada pedido APROBADO y los guarda en
- *    "Pedidos fundas/<código>/". En la PC de la máquina, Drive para escritorio sincroniza esa carpeta.
+ * 1) Pedidos → Google Drive, RETENIDOS hasta que el operador los autorice:
+ *    - p_open: el servidor crea el código TF-DDMM-XXXX (uno por pedido, aunque el cliente reintente) y un ticket
+ *      temporal (45 min). Sin ticket válido no se guarda nada.
+ *    - p_put: guarda cada archivo en "Pedidos fundas/Pendientes/<código>/". Los datos del cliente
+ *      (<código>-cliente.txt) van aparte, a "Pedidos fundas/Clientes/", y nunca viajan a la PC de la máquina.
+ *    - p_done: verifica que estén todos los archivos y escribe "completo.txt". Carpeta sin completo.txt = pedido a medias.
+ *    AUTORIZAR = el operador mueve a mano la carpeta del pedido de Pendientes a "Pedidos fundas/Para imprimir/".
+ *    En la PC de la máquina, Drive para escritorio sincroniza SOLO "Para imprimir". Este script nunca escribe ahí.
+ *    Nota: la URL /exec es pública (la usa una página pública), así que el ticket limita abusos pero no es secreto;
+ *    la barrera real es que nada llega a la máquina sin el movimiento manual del operador.
  * 2) Buzón efímero celu → pantalla del local (op "k_*"): el celu del cliente sube sus fotos YA CIFRADAS
  *    (AES-256-GCM, la clave viaja solo en el QR, nunca llega acá) y la pantalla las baja. Todo vive en
  *    CacheService (memoria temporal, nunca Drive), caduca a los 10 minutos y se borra al bajarse o al cancelar.
@@ -11,8 +19,15 @@
  * editar la implementación existente > Versión: Nueva versión > Implementar (la URL /exec no cambia).
  */
 const CARPETA = 'Pedidos fundas';
-const PERMITIDOS = /^TF-[0-9]{4}-[A-Z0-9]{4}(-funda[0-9]{1,2})?-(vista\.jpg|impresion-[a-z0-9-]+\.png|capa-blanco\.png|capa-barniz\.png|pedido\.txt)$/;
+const PENDIENTES = 'Pendientes';
+const CLIENTES = 'Clientes';
+const AUTORIZADOS = 'Para imprimir'; // solo lo crea; nunca escribe adentro
+const CODIGO = /^TF-[0-9]{4}-[A-Z0-9]{4}$/;
+const PERMITIDOS = /^TF-[0-9]{4}-[A-Z0-9]{4}(-funda[0-9]{1,2})?-(vista\.jpg|impresion-[a-z0-9-]+\.png|capa-blanco\.png|capa-barniz\.png)$|^TF-[0-9]{4}-[A-Z0-9]{4}-(pedido|cliente)\.txt$/;
 const MAX_BYTES = 25 * 1024 * 1024;
+const P_TTL = 45 * 60;        // segundos de vida del ticket de un pedido
+const P_MAX_ARCH = 40;        // archivos por pedido (hasta 9 fundas)
+const P_MAX_HORA = 40;        // pedidos nuevos por hora (freno a abusos)
 
 // Buzón efímero
 const K_TTL = 600;               // segundos de vida de una sesión
@@ -25,20 +40,72 @@ function doPost(e) {
   try {
     const b = JSON.parse(e.postData.contents);
     if (b && typeof b.op === 'string' && b.op.indexOf('k_') === 0) return res(buzon(b));
-    if (!/^TF-[0-9]{4}-[A-Z0-9]{4}$/.test(b.code) || !PERMITIDOS.test(b.name) || b.name.indexOf(b.code) !== 0) return res({ ok: false, error: 'nombre' });
-    const bytes = Utilities.base64Decode(b.data);
-    if (bytes.length > MAX_BYTES) return res({ ok: false, error: 'tamaño' });
-    const lock = LockService.getScriptLock(); lock.waitLock(20000);
-    let dir;
-    try { dir = sub(sub(DriveApp.getRootFolder(), CARPETA), b.code); } finally { lock.releaseLock(); }
-    const viejos = dir.getFilesByName(b.name); while (viejos.hasNext()) viejos.next().setTrashed(true);
-    dir.createFile(Utilities.newBlob(bytes, b.mime || 'application/octet-stream', b.name));
-    return res({ ok: true });
+    if (b && typeof b.op === 'string' && b.op.indexOf('p_') === 0) return res(pedido(b));
+    return res({ ok: false, error: 'version' }); // subida vieja sin ticket: ya no se acepta
   } catch (err) { return res({ ok: false, error: 'error' }); }
 }
-function doGet() { return res({ ok: true, servicio: 'kiosco-fundas', buzon: 1 }); }
+function doGet() { return res({ ok: true, servicio: 'kiosco-fundas', buzon: 1, pedidos: 2 }); }
 function sub(padre, nombre) { const it = padre.getFoldersByName(nombre); return it.hasNext() ? it.next() : padre.createFolder(nombre); }
 function res(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function raiz() { return sub(DriveApp.getRootFolder(), CARPETA); }
+
+/* ---------- Pedidos retenidos ---------- */
+function azar(n) { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let t = ''; const r = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); for (let i = 0; i < n; i++) t += a[parseInt(r.substr(i * 2, 2), 16) % a.length]; return t; }
+function pGet(c, code) { const v = c.get('p:' + code); return v ? JSON.parse(v) : null; }
+function pSet(c, code, m) { c.put('p:' + code, JSON.stringify(m), Math.max(5, Math.min(P_TTL, Math.ceil((m.exp - Date.now()) / 1000)))); }
+
+function pedido(b) {
+  const c = CacheService.getScriptCache();
+  if (b.op === 'p_open') {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const hora = 'p:h:' + Utilities.formatDate(new Date(), 'GMT', 'yyyyMMddHH'), usados = +(c.get(hora) || 0);
+      if (usados >= P_MAX_HORA) return { ok: false, error: 'limite' };
+      const r = raiz(), pend = sub(r, PENDIENTES); sub(r, CLIENTES); sub(r, AUTORIZADOS);
+      const dia = Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'ddMM');
+      let code = '';
+      for (let i = 0; i < 8 && !code; i++) { const k = 'TF-' + dia + '-' + azar(4); if (!pGet(c, k) && !pend.getFoldersByName(k).hasNext()) code = k; }
+      if (!code) return { ok: false, error: 'error' };
+      const t = azar(32);
+      pSet(c, code, { t: hash(t), exp: Date.now() + P_TTL * 1000, n: 0 });
+      c.put(hora, String(usados + 1), 3700);
+      return { ok: true, code: code, t: t };
+    } finally { lock.releaseLock(); }
+  }
+  const code = String(b.code || '');
+  if (!CODIGO.test(code)) return { ok: false, error: 'nombre' };
+  const m = pGet(c, code);
+  if (!m || Date.now() > m.exp || !b.t || hash(b.t) !== m.t) return { ok: false, error: 'ticket' };
+  if (b.op === 'p_put') {
+    const name = String(b.name || '');
+    if (!PERMITIDOS.test(name) || name.indexOf(code) !== 0) return { ok: false, error: 'nombre' };
+    const bytes = Utilities.base64Decode(b.data);
+    if (bytes.length > MAX_BYTES) return { ok: false, error: 'tamaño' };
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const mm = pGet(c, code); if (!mm || mm.n >= P_MAX_ARCH) return { ok: false, error: 'limite' };
+      const r = raiz(), cliente = /-cliente\.txt$/.test(name);
+      const dir = cliente ? sub(r, CLIENTES) : sub(sub(r, PENDIENTES), code);
+      const viejos = dir.getFilesByName(name); while (viejos.hasNext()) viejos.next().setTrashed(true); // reintento: reemplaza, no duplica
+      dir.createFile(Utilities.newBlob(bytes, b.mime || 'application/octet-stream', name));
+      mm.n++; pSet(c, code, mm);
+    } finally { lock.releaseLock(); }
+    return { ok: true };
+  }
+  if (b.op === 'p_done') {
+    const lista = Array.isArray(b.names) ? b.names.map(String) : [];
+    if (!lista.length || lista.length > P_MAX_ARCH || lista.some(n => !PERMITIDOS.test(n) || n.indexOf(code) !== 0)) return { ok: false, error: 'nombre' };
+    const r = raiz(), dir = sub(sub(r, PENDIENTES), code), cli = sub(r, CLIENTES);
+    const falta = lista.filter(n => !(/-cliente\.txt$/.test(n) ? cli : dir).getFilesByName(n).hasNext());
+    if (falta.length) return { ok: false, error: 'faltan', faltan: falta };
+    const viejos = dir.getFilesByName('completo.txt'); while (viejos.hasNext()) viejos.next().setTrashed(true);
+    dir.createFile('completo.txt', 'Pedido ' + code + ' completo (' + Utilities.formatDate(new Date(), 'America/Argentina/Cordoba', 'dd/MM/yyyy HH:mm') + ').\n' +
+      lista.filter(n => !/-cliente\.txt$/.test(n)).join('\n') + '\n\nPara autorizar: mover esta carpeta a "' + CARPETA + '/' + AUTORIZADOS + '".\n', MimeType.PLAIN_TEXT);
+    c.remove('p:' + code);
+    return { ok: true };
+  }
+  return { ok: false, error: 'op' };
+}
 
 /* ---------- Buzón efímero cifrado ---------- */
 function hash(t) { return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(t))); }
